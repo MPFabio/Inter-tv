@@ -3,13 +3,16 @@ package fr.mpfabio.intertv;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -38,13 +41,15 @@ public class MainActivity extends Activity {
     private static final int TAILLE_MAX = 4_000_000;
     private static final Set<String> SOURCES = new HashSet<>(Arrays.asList(
         "site.api.espn.com", "raw.githubusercontent.com", "api.github.com",
-        "www.fcinternews.it", "www.fcinter1908.it", "www.internews24.com", "www.gazzetta.it", "www.linterista.it", "www.tuttosport.com", "www.corrieredellosport.it"));
+        "www.fcinternews.it", "www.fcinter1908.it", "www.internews24.com", "www.linterista.it", "www.youtube.com"));
 
     private final ExecutorService reseau = Executors.newFixedThreadPool(6);
     private FrameLayout fond;
     private WebView vue;
     private LinearLayout lecteur;
     private WebView page;
+    private View pleinEcran;
+    private WebChromeClient.CustomViewCallback finPleinEcran;
 
     @Override protected void onCreate(Bundle etat) {
         super.onCreate(etat);
@@ -95,13 +100,53 @@ public class MainActivity extends Activity {
 
     /** Ouvre la page d'un site dans l'app. Cette vue n'a jamais accès au Pont. */
     private void ouvrirPage(String adresse) {
+        preparerPage(null);
+        page.loadUrl(adresse);
+    }
+
+    /** Lecteur officiel YouTube intégré ; les liens qu'il contient partent vers YouTube. */
+    private void ouvrirVideo(String id) {
+        Uri chez = Uri.parse("https://www.youtube.com/watch?v=" + id);
+        preparerPage(chez);
+        page.getSettings().setMediaPlaybackRequiresUserGesture(false);
+        page.setBackgroundColor(0xff05070d);
+        page.setWebChromeClient(new WebChromeClient() {
+            @Override public void onShowCustomView(View v, CustomViewCallback c) {
+                if (pleinEcran != null) { c.onCustomViewHidden(); return; }
+                pleinEcran = v;
+                finPleinEcran = c;
+                v.setBackgroundColor(0xff000000);
+                fond.addView(v);
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+            }
+            @Override public void onHideCustomView() { quitterPleinEcran(); }
+        });
+        String html = "<!DOCTYPE html><meta name=viewport content='width=device-width,initial-scale=1'><style>html,body{margin:0;height:100%;background:#05070d}"
+            + "body{display:flex;align-items:center}iframe{border:0;width:100%;aspect-ratio:16/9}</style><iframe src='https://www.youtube-nocookie.com/embed/" + id
+            + "?autoplay=1&playsinline=1&rel=0&hl=it' allow='autoplay; encrypted-media; fullscreen; picture-in-picture' allowfullscreen referrerpolicy='strict-origin-when-cross-origin'></iframe>";
+        page.loadDataWithBaseURL("https://fr.mpfabio.intertv/", html, "text/html", "utf-8", null);
+    }
+
+    private void quitterPleinEcran() {
+        if (pleinEcran == null) return;
+        fond.removeView(pleinEcran);
+        pleinEcran = null;
+        finPleinEcran.onCustomViewHidden();
+        finPleinEcran = null;
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+    }
+
+    /** Barre et vue communes. chez : adresse à ouvrir dehors, ou null pour suivre la page affichée. */
+    private void preparerPage(final Uri chez) {
         fermerPage();
         lecteur = new LinearLayout(this);
         lecteur.setOrientation(LinearLayout.VERTICAL);
         lecteur.setBackgroundColor(0xff05070d);
         lecteur.setClickable(true);
         LinearLayout barre = new LinearLayout(this);
-        TextView retour = bouton("‹ Indietro", Gravity.START), titre = bouton("", Gravity.CENTER), navigateur = bouton("Browser", Gravity.END);
+        TextView retour = bouton("‹ Indietro", Gravity.START), titre = bouton(chez == null ? "" : "Video", Gravity.CENTER), navigateur = bouton(chez == null ? "Browser" : "YouTube", Gravity.END);
         titre.setTextColor(0xff9aa7c0);
         titre.setSingleLine(true);
         barre.addView(retour);
@@ -114,8 +159,12 @@ public class MainActivity extends Activity {
         page.getSettings().setAllowContentAccess(false);
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) { return !"https".equals(q.getUrl().getScheme()); }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
+                if (chez != null && q.isForMainFrame()) { dehors(q.getUrl()); return true; }
+                return !"https".equals(q.getUrl().getScheme());
+            }
             @Override public void onPageStarted(WebView v, String u, Bitmap i) {
+                if (chez != null) return;
                 String h = Uri.parse(u).getHost();
                 titre.setText(h == null ? "" : h.replaceFirst("^www\\.", "") + " …");
             }
@@ -125,14 +174,14 @@ public class MainActivity extends Activity {
             }
         });
         retour.setOnClickListener(v -> fermerPage());
-        navigateur.setOnClickListener(v -> { if (page != null && page.getUrl() != null) dehors(Uri.parse(page.getUrl())); });
+        navigateur.setOnClickListener(v -> { if (chez != null) { dehors(chez); fermerPage(); } else if (page != null && page.getUrl() != null) dehors(Uri.parse(page.getUrl())); });
         lecteur.addView(barre);
         lecteur.addView(page, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         fond.addView(lecteur);
-        page.loadUrl(adresse);
     }
 
     private void fermerPage() {
+        quitterPleinEcran();
         if (lecteur == null) return;
         fond.removeView(lecteur);
         lecteur.removeAllViews();
@@ -166,6 +215,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void ouvrir(final String adresse) {
             if (adresse != null && adresse.startsWith("https://")) runOnUiThread(() -> ouvrirPage(adresse));
         }
+        @JavascriptInterface public void video(final String id) {
+            if (id != null && id.matches("[\\w-]{11}")) runOnUiThread(() -> ouvrirVideo(id));
+        }
         @JavascriptInterface public int version() {
             try { return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); }
             catch (Exception | NoSuchMethodError e) { return 0; }
@@ -195,6 +247,7 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
+        if (pleinEcran != null) { quitterPleinEcran(); return; }
         if (page != null) { if (page.canGoBack()) page.goBack(); else fermerPage(); return; }
         vue.evaluateJavascript("window.retour&&retour()", r -> { if (!"true".equals(r)) finish(); });
     }
