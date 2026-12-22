@@ -1,10 +1,11 @@
-"""Guide TV de l'Inter : cherche ses matchs dans des grilles XMLTV publiques et écrit guide.json.
-Aucune dépendance. Usage : python guide.py [feeds.json] [guide.json]"""
+"""Guide TV : cherche les matchs de chaque club dans des grilles XMLTV publiques et écrit un guide.json par club.
+Aucune dépendance. Usage : python guide.py [feeds.json] [dossier de sortie]"""
 import gzip, io, json, os, re, sys, unicodedata, urllib.request
 from datetime import datetime, timedelta, timezone
 from xml.etree.ElementTree import iterparse
 
 UTC = timezone.utc
+CLUBS = {"Inter": {"id": 110, "dossier": ""}, "Lazio": {"id": 112, "dossier": "lazio/"}}
 # Seuls ces pays apparaissent dans le guide.
 PAYS = ["France", "Italie", "Russie", "Norvège", "Danemark", "Suède", "Suisse", "Roumanie", "Pays-Bas", "Pologne", "Allemagne", "Espagne", "Portugal"]
 CODES = {"FR": "France", "IT": "Italie", "DE": "Allemagne", "AT": "Autriche", "CH": "Suisse", "BE": "Belgique", "ES": "Espagne",
@@ -30,11 +31,11 @@ ALIAS = {"Inter": ["inter milan", "inter mailand", "inter milano", "inter de mil
  "Monza": ["monza", "монца", "μοντσα"], "Como": ["como 1907", "como", "комо", "κομο"], "Lecce": ["lecce", "лечче", "λετσε"]}
 
 # Certaines grilles (Suède) donnent le stade au lieu des équipes.
-STADES = {"Inter": "san siro|meazza", "Milan": "san siro|meazza", "Lazio": "olimpico", "Roma": "olimpico", "Parma": "tardini", "Napoli": "maradona",
+STADES = {"Inter": "san siro|meazza", "Milan": "san siro|meazza", "Lazio": "olimpico(?! grande)(?! di torino)", "Roma": "olimpico(?! grande)(?! di torino)", "Parma": "tardini", "Napoli": "maradona",
  "Juventus": "allianz stadium|juventus stadium", "Fiorentina": "franchi", "Udinese": "friuli|bluenergy", "Torino": "olimpico grande torino", "Genoa": "ferraris|marassi",
  "Monza": "brianteo|u-power", "Como": "sinigaglia", "Sassuolo": "mapei|citta del tricolore", "Slovan Bratislava": "tehelne pole"}
 FOOT_ITALIEN = re.compile(r"serie a\b|supercoppa|coppa italia|champions league|italien|italia")
-SANS_DIRECT = re.compile(r"^inter tv")  # chaîne du club : commentaires, pas les images du match
+SANS_DIRECT = re.compile(r"^inter tv|^lazio style")  # chaîne du club : commentaires, pas les images du match
 
 def plat(s):
     s = unicodedata.normalize("NFKD", (s or "").lower())
@@ -45,15 +46,16 @@ def motif(nom):
     return re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, noms)) + r")(?!\w)")
 
 INTER = re.compile(motif("Inter").pattern + r"(?! (?:miami|turku|zapre|d'?escaldes|майами|маями))")
+LAZIO = motif("Lazio")
 
-def concerne(titre, desc, adv):
+def concerne(titre, desc, dom, ext):
     """Vrai si les deux équipes sont dans le titre, ou côte à côte dans la description."""
-    m = motif(adv); t = plat(titre)
-    if INTER.search(t) and m.search(INTER.sub(" ", t)): return True
-    # « Inter Milan » ne doit pas compter pour l'AC Milan : on retire l'Inter avant de chercher l'adversaire.
-    d = INTER.sub("\x01", plat(desc))
-    for x in m.finditer(d):
-        for z in re.finditer("\x01", d):
+    # « Inter Milan » ne doit pas compter pour l'AC Milan : l'Inter est remplacé par un repère avant toute recherche.
+    a, b = (re.compile("\x01") if n == "Inter" else motif(n) for n in (dom, ext))
+    t, d = (INTER.sub("\x01", plat(x)) for x in (titre, desc))
+    if a.search(t) and b.search(t): return True
+    for x in a.finditer(d):
+        for z in b.finditer(d):
             entre = d[min(x.end(), z.end()):max(x.start(), z.start())]
             if len(entre) <= 12 and re.search(r"[-–—:/]|\bvs?\b|\bx\b|\bgegen\b|\bcontre\b", entre): return True
     return False
@@ -99,27 +101,27 @@ def lire(feed, matchs):
             if deb:
                 fin = max(fin or deb, deb); stop = stop or deb + timedelta(hours=2)
                 titre = " ".join([e.findtext("title") or "", e.findtext("sub-title") or ""]); desc = e.findtext("desc") or ""
-                nomme = INTER.search(plat(titre + " " + desc))
+                tout = plat(titre + " " + desc); nomme = INTER.search(tout) or LAZIO.search(tout)
                 for m in matchs:
                     if deb - timedelta(days=4) < m["ko"] < stop + timedelta(days=1):
-                        if (nomme and concerne(titre, desc, m["adv"])) or par_stade(titre, desc, m, deb):
+                        if (nomme and concerne(titre, desc, m["domicile"], m["exterieur"])) or par_stade(titre, desc, m, deb):
                             ch = chaines.get(e.get("channel"), e.get("channel")); p = pays_de(ch, feed.get("pays"))
                             if p in PAYS and not SANS_DIRECT.search(plat(ch)):
                                 direct = deb <= m["ko"] + timedelta(minutes=15) and stop >= m["ko"] + timedelta(minutes=60)
                                 if direct or deb > m["ko"]:
-                                    trouves.append((m["id"], p, nom_court(ch), direct, deb.isoformat(), titre.strip(), feed["nom"]))
+                                    trouves.append((m["club"], m["id"], p, nom_court(ch), direct, deb.isoformat(), titre.strip(), feed["nom"]))
             racine.clear()
     return trouves, {"programmes": n, "jusqu_au": fin and fin.isoformat()}
 
 COMPETITIONS = {"ita.1": "Serie A", "uefa.champions": "Ligue des champions", "ita.coppa_italia": "Coppa Italia", "ita.super_cup": "Supercoupe d'Italie"}
 COURTS = {"Internazionale": "Inter", "AC Milan": "Milan", "AS Roma": "Roma"}
 
-def calendrier():
+def calendrier(ident, dossier):
     """Prochains matchs, lus en ligne. matchs.json garde la dernière version connue et sert de secours."""
-    l = json.load(open("matchs.json", encoding="utf-8"))
+    l = json.load(open(dossier + "matchs.json", encoding="utf-8"))
     for code, nom in COMPETITIONS.items():
         try:
-            ev = json.load(ouvrir(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/teams/110/schedule?fixture=true"))["events"]
+            ev = json.load(ouvrir(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/teams/{ident}/schedule?fixture=true"))["events"]
         except Exception as ex:
             print("calendrier", nom, "indisponible :", ex); continue
         neufs = []
@@ -128,41 +130,43 @@ def calendrier():
             neufs.append({"date": e["date"], "competition": nom, "domicile": eq["home"], "exterieur": eq["away"], "date_confirmee": c.get("timeValid") is not False})
         if neufs: l = [m for m in l if m["competition"] != nom] + neufs
     l.sort(key=lambda m: m["date"])
-    open("matchs.json", "w", encoding="utf-8").write("[\n" + ",\n".join(" " + json.dumps(m, ensure_ascii=False) for m in l) + "\n]\n")
+    open(dossier + "matchs.json", "w", encoding="utf-8").write("[\n" + ",\n".join(" " + json.dumps(m, ensure_ascii=False) for m in l) + "\n]\n")
     return l
 
-def main(feeds="feeds.json", sortie="guide.json"):
-    maintenant = datetime.now(UTC); conf = json.load(open(feeds, encoding="utf-8"))
-    tous = calendrier(); matchs = []
-    for m in tous:
-        if m["date_confirmee"]:
-            ko = datetime.fromisoformat(m["date"].replace("Z", "+00:00"))
-            if -2 < (ko - maintenant).days < 15:
-                matchs.append({**m, "id": m["date"], "ko": ko, "adv": m["exterieur"] if m["domicile"] == "Inter" else m["domicile"]})
-    guide = {m["id"]: {"domicile": m["domicile"], "exterieur": m["exterieur"], "competition": m["competition"], "pays": {}} for m in matchs}; sources = {}
-    for f in conf:
-        try:
-            tr, info = lire(f, matchs); sources[f["nom"]] = {"ok": info["programmes"] > 0, **info, "trouves": len(tr)}
-        except Exception as ex:
-            tr = []; sources[f["nom"]] = {"ok": False, "erreur": f"{type(ex).__name__}: {ex}"[:160]}
-        for i, p, ch, direct, deb, titre, src in tr:
-            l = guide[i]["pays"].setdefault(p, [])
-            cle = lambda x: re.sub(r"\W", "", plat(x))
-            if not any(cle(x["chaine"]) == cle(ch) and (x["debut"] == deb or (x["direct"] and direct)) for x in l):
-                l.append({"chaine": ch, "direct": direct, "debut": deb, "titre": titre, "source": src})
-        print(f["nom"], sources[f["nom"]], flush=True)
-    for g in guide.values():
-        for l in g["pays"].values(): l.sort(key=lambda x: (not x["direct"], x["debut"], x["chaine"]))
+def ecrire(club, matchs, trouves, sources, maintenant, sortie):
+    guide = {m["id"]: {"domicile": m["domicile"], "exterieur": m["exterieur"], "competition": m["competition"], "pays": {}} for m in matchs if m["club"] == club}
+    cle = lambda x: re.sub(r"\W", "", plat(x))
+    for c, i, p, ch, direct, deb, titre, src in trouves:
+        if c != club: continue
+        l = guide[i]["pays"].setdefault(p, [])
+        if not any(cle(x["chaine"]) == cle(ch) and (x["debut"] == deb or (x["direct"] and direct)) for x in l):
+            l.append({"chaine": ch, "direct": direct, "debut": deb, "titre": titre, "source": src})
     # Sans annonce dans les grilles, on indique le diffuseur habituel, séparément et sans le dire confirmé.
     hab = json.load(open("habituels.json", encoding="utf-8"))
     for g in guide.values():
+        for l in g["pays"].values(): l.sort(key=lambda x: (not x["direct"], x["debut"], x["chaine"]))
         g["habituel"] = {p: hab[p][g["competition"]] for p in PAYS if hab.get(p, {}).get(g["competition"]) and not any(x["direct"] for x in g["pays"].get(p, []))}
-    if not any(s["ok"] for s in sources.values()): sys.exit("Aucune grille lisible : guide.json conservé tel quel.")
-    json.dump({"maj": maintenant.isoformat(timespec="seconds"), "matchs": guide, "sources": sources}, open(sortie, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    r = ["# Guide TV de l'Inter", ""]
+    json.dump({"maj": maintenant.isoformat(timespec="seconds"), "matchs": guide, "sources": sources}, open(sortie + "guide.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    r = [f"# Guide TV : {club}", ""]
     for i, g in guide.items():
         r += [f"## {g['domicile']} – {g['exterieur']} ({i})", ""] + ([f"- **{p}** : " + ", ".join(dict.fromkeys(x["chaine"] for x in l if x["direct"])) for p, l in sorted(g["pays"].items()) if any(x["direct"] for x in l)] or ["Pas encore dans les grilles."])
         r += ["", "Diffuseur habituel, non confirmé : " + " ; ".join(f"{p} ({c})" for p, c in g["habituel"].items()), ""] if g["habituel"] else [""]
     r += ["## Grilles", "", "| Grille | État | Jusqu'au |", "|---|---|---|"] + [f"| {k} | {'ok' if s['ok'] else s.get('erreur','vide')} | {(s.get('jusqu_au') or '')[:10]} |" for k, s in sources.items()]
-    open("RESUME.md", "w", encoding="utf-8").write("\n".join(r) + "\n")
+    open(sortie + "RESUME.md", "w", encoding="utf-8").write("\n".join(r) + "\n")
+
+def main(feeds="feeds.json", sortie="."):
+    maintenant = datetime.now(UTC); matchs = []
+    for club, c in CLUBS.items():
+        for m in calendrier(c["id"], c["dossier"]):
+            ko = datetime.fromisoformat(m["date"].replace("Z", "+00:00"))
+            if m["date_confirmee"] and -2 < (ko - maintenant).days < 15: matchs.append({**m, "id": m["date"], "ko": ko, "club": club})
+    trouves, sources = [], {}
+    for f in json.load(open(feeds, encoding="utf-8")):
+        try:
+            tr, info = lire(f, matchs); trouves += tr; sources[f["nom"]] = {"ok": info["programmes"] > 0, **info, "trouves": len(tr)}
+        except Exception as ex: sources[f["nom"]] = {"ok": False, "erreur": f"{type(ex).__name__}: {ex}"[:160]}
+        print(f["nom"], sources[f["nom"]], flush=True)
+    if not any(s["ok"] for s in sources.values()): sys.exit("Aucune grille lisible : guides conservés tels quels.")
+    for club, c in CLUBS.items():
+        d = os.path.join(sortie, c["dossier"]); os.makedirs(d, exist_ok=True); ecrire(club, matchs, trouves, sources, maintenant, d)
 if __name__ == "__main__": main(*sys.argv[1:])

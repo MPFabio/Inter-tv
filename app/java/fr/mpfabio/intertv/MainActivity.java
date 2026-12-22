@@ -41,7 +41,8 @@ public class MainActivity extends Activity {
     private static final int TAILLE_MAX = 4_000_000;
     private static final Set<String> SOURCES = new HashSet<>(Arrays.asList(
         "site.api.espn.com", "raw.githubusercontent.com", "api.github.com",
-        "www.fcinternews.it", "www.fcinter1908.it", "www.internews24.com", "www.linterista.it", "www.youtube.com"));
+        "www.fcinternews.it", "www.fcinter1908.it", "www.internews24.com", "www.linterista.it",
+        "www.lalaziosiamonoi.it", "www.lazionews24.com", "www.cittaceleste.it", "www.lazionews.eu", "www.youtube.com"));
 
     private final ExecutorService reseau = Executors.newFixedThreadPool(6);
     private FrameLayout fond;
@@ -54,7 +55,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle etat) {
         super.onCreate(etat);
         vue = new WebView(this);
-        vue.setBackgroundColor(0xff05070d);
+        vue.setBackgroundColor(couleurFond());
         WebSettings r = vue.getSettings();
         r.setJavaScriptEnabled(true);
         r.setDomStorageEnabled(true);
@@ -81,6 +82,8 @@ public class MainActivity extends Activity {
         setContentView(fond);
         vue.loadUrl("https://" + HOTE + "/index.html");
     }
+
+    private int couleurFond() { return getColor(getResources().getIdentifier("noir", "color", getPackageName())); }
 
     private void dehors(Uri u) {
         if (!"https".equals(u.getScheme())) return;
@@ -109,7 +112,7 @@ public class MainActivity extends Activity {
         Uri chez = Uri.parse("https://www.youtube.com/watch?v=" + id);
         preparerPage(chez);
         page.getSettings().setMediaPlaybackRequiresUserGesture(false);
-        page.setBackgroundColor(0xff05070d);
+        page.setBackgroundColor(couleurFond());
         page.setWebChromeClient(new WebChromeClient() {
             @Override public void onShowCustomView(View v, CustomViewCallback c) {
                 if (pleinEcran != null) { c.onCustomViewHidden(); return; }
@@ -122,10 +125,10 @@ public class MainActivity extends Activity {
             }
             @Override public void onHideCustomView() { quitterPleinEcran(); }
         });
-        String html = "<!DOCTYPE html><meta name=viewport content='width=device-width,initial-scale=1'><style>html,body{margin:0;height:100%;background:#05070d}"
+        String html = "<!DOCTYPE html><meta name=viewport content='width=device-width,initial-scale=1'><style>html,body{margin:0;height:100%;background:#06090f}"
             + "body{display:flex;align-items:center}iframe{border:0;width:100%;aspect-ratio:16/9}</style><iframe src='https://www.youtube-nocookie.com/embed/" + id
             + "?autoplay=1&playsinline=1&rel=0&hl=it' allow='autoplay; encrypted-media; fullscreen; picture-in-picture' allowfullscreen referrerpolicy='strict-origin-when-cross-origin'></iframe>";
-        page.loadDataWithBaseURL("https://fr.mpfabio.intertv/", html, "text/html", "utf-8", null);
+        page.loadDataWithBaseURL("https://" + getPackageName() + "/", html, "text/html", "utf-8", null);
     }
 
     private void quitterPleinEcran() {
@@ -143,7 +146,7 @@ public class MainActivity extends Activity {
         fermerPage();
         lecteur = new LinearLayout(this);
         lecteur.setOrientation(LinearLayout.VERTICAL);
-        lecteur.setBackgroundColor(0xff05070d);
+        lecteur.setBackgroundColor(couleurFond());
         lecteur.setClickable(true);
         LinearLayout barre = new LinearLayout(this);
         TextView retour = bouton("‹ Indietro", Gravity.START), titre = bouton(chez == null ? "" : "Video", Gravity.CENTER), navigateur = bouton(chez == null ? "Browser" : "YouTube", Gravity.END);

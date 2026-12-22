@@ -13,6 +13,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sh app/build.sh ${{ github.run_number }}
-      - run: gh release create "v${{ github.run_number }}" app/sortie/Inter-tv.apk --title "Inter TV 1.${{ github.run_number }}" --notes "Télécharger Inter-tv.apk sur le téléphone Android, puis l'ouvrir pour installer ou mettre à jour l'application." --latest
+      - run: gh release create "v${{ github.run_number }}" app/sortie/Inter-tv.apk app/sortie/Lazio-tv.apk --title "Version 1.${{ github.run_number }}" --notes "Télécharger Inter-tv.apk ou Lazio-tv.apk sur le téléphone Android, puis l'ouvrir pour installer ou mettre à jour l'application." --latest
         env:
           GH_TOKEN: ${{ github.token }}

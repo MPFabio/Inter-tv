@@ -1,18 +1,24 @@
 #!/bin/sh
-# Construit Inter-tv.apk avec les seuls outils du SDK Android. Usage : sh app/build.sh NUMERO_DE_VERSION
+# Construit une app par dossier de clubs/, avec les seuls outils du SDK Android. Usage : sh app/build.sh NUMERO_DE_VERSION
 set -eu
 cd "$(dirname "$0")"
 N="${1:-1}"
 OUTILS="$(ls -d "$ANDROID_HOME"/build-tools/36.* | sort -V | tail -1)"
 JAR="$ANDROID_HOME/platforms/android-36/android.jar"
 rm -rf sortie && mkdir -p sortie/classes
-cp ../habituels.json assets/habituels.json
-"$OUTILS/aapt2" compile --dir res -o sortie/res.zip
-"$OUTILS/aapt2" link -o sortie/base.apk -I "$JAR" --manifest AndroidManifest.xml -A assets --version-code "$N" --version-name "1.$N" sortie/res.zip
 javac --release 17 -encoding UTF-8 -classpath "$JAR" -d sortie/classes $(find java -name '*.java')
 "$OUTILS/d8" --release --min-api 26 --lib "$JAR" --output sortie $(find sortie/classes -name '*.class')
-(cd sortie && zip -q base.apk classes.dex)
-"$OUTILS/zipalign" -f 4 sortie/base.apk sortie/aligne.apk
-"$OUTILS/apksigner" sign --ks signature.keystore --ks-pass pass:inter-tv --out sortie/Inter-tv.apk sortie/aligne.apk
-"$OUTILS/apksigner" verify --verbose sortie/Inter-tv.apk | head -4
-"$OUTILS/aapt2" dump badging sortie/Inter-tv.apk | head -3
+for CLUB in inter lazio; do
+  T="sortie/$CLUB"; mkdir -p "$T"
+  cp -r assets "$T/assets"; cp "clubs/$CLUB/club.js" "clubs/$CLUB/theme.css" ../habituels.json "$T/assets/"
+  sed "s/PAQUET/fr.mpfabio.${CLUB}tv/" AndroidManifest.xml > "$T/AndroidManifest.xml"
+  "$OUTILS/aapt2" compile --dir res -o "$T/commun.zip"
+  "$OUTILS/aapt2" compile --dir "clubs/$CLUB/res" -o "$T/club.zip"
+  "$OUTILS/aapt2" link -o "$T/base.apk" -I "$JAR" --manifest "$T/AndroidManifest.xml" -A "$T/assets" --version-code "$N" --version-name "1.$N" "$T/commun.zip" "$T/club.zip"
+  (cd sortie && zip -q "$CLUB/base.apk" classes.dex)
+  "$OUTILS/zipalign" -f 4 "$T/base.apk" "$T/aligne.apk"
+  APK="sortie/$(echo "$CLUB" | cut -c1 | tr a-z A-Z)$(echo "$CLUB" | cut -c2-)-tv.apk"
+  "$OUTILS/apksigner" sign --ks signature.keystore --ks-pass pass:inter-tv --out "$APK" "$T/aligne.apk"
+  "$OUTILS/apksigner" verify --verbose "$APK" | head -1
+  "$OUTILS/aapt2" dump badging "$APK" | head -1
+done
