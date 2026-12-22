@@ -134,6 +134,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 let att=0;$('#q').addEventListener('input',e=>{clearTimeout(att);att=setTimeout(()=>{E.q=e.target.value.trim();E.nb=40;rendre();if(E.q.length>1&&E.site!=='+')chercherPartout()},250)});$('#cerca').addEventListener('submit',e=>{e.preventDefault();$('#q').blur()});
 document.addEventListener('change',e=>{if(e.target.id==='pays'){E.pays=e.target.value;noter('pays',E.pays);rendre()}});
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
-async function nouvelleVersion(){try{const v=window.Pont.version(),r=await json('https://api.github.com/repos/'+NOM_DEPOT+'/releases/latest'),n=+(r.tag_name||'').replace(/\D/g,'');if(v&&n>v&&r.assets?.some(a=>a.name===CLUB.apk)){E.maj=n;rendre()}}catch(e){}}
+async function nouvelleVersion(){try{const v=window.Pont.version(),n=+(await json('https://github.com/'+NOM_DEPOT+'/releases/latest/download/version.json')).version;if(v&&n>v){E.maj=n;rendre()}}catch(e){}}
 $('#club').textContent=CLUB.nom;
 rendre();actualiser();battement();nouvelleVersion();setInterval(nouvelleVersion,6*36e5);

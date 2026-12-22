@@ -6,6 +6,7 @@ N="${1:-1}"
 OUTILS="$(ls -d "$ANDROID_HOME"/build-tools/36.* | sort -V | tail -1)"
 JAR="$ANDROID_HOME/platforms/android-36/android.jar"
 rm -rf sortie && mkdir -p sortie/classes
+echo "{\"version\":$N}" > sortie/version.json
 javac --release 17 -encoding UTF-8 -classpath "$JAR" -d sortie/classes $(find java -name '*.java')
 "$OUTILS/d8" --release --min-api 26 --lib "$JAR" --output sortie $(find sortie/classes -name '*.class')
 for CLUB in inter lazio; do
