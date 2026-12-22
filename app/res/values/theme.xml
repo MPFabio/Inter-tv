@@ -1,0 +1,8 @@
+<resources>
+    <color name="noir">#05070d</color>
+    <style name="Theme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/noir</item>
+        <item name="android:statusBarColor">@color/noir</item>
+        <item name="android:navigationBarColor">@color/noir</item>
+    </style>
+</resources>
