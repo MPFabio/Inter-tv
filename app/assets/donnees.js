@@ -32,6 +32,8 @@ const json=async u=>JSON.parse(await lire(u));
 const D={};
 const CLES=['matchs','sa','ucl','coppa','stats','news','guide','hab'];
 for(const k of CLES)try{const v=JSON.parse(localStorage.getItem('d_'+k));if(v)D[k]=v}catch(e){}
+// Si la liste des sites a changé (mise à jour de l'app), les news en mémoire sont à recharger tout de suite.
+try{const s=SITES.join();if(localStorage.getItem('sites')!==s){if(D.news)D.news.t=0;localStorage.setItem('sites',s)}}catch(e){}
 function garder(k,v){D[k]={t:Date.now(),v};try{localStorage.setItem('d_'+k,JSON.stringify(D[k]))}catch(e){}}
 const age=k=>D[k]?Date.now()-D[k].t:Infinity;
 
@@ -71,10 +73,19 @@ const https=u=>/^https:\/\//.test(u||'')?u:'';
 function corpsArticle(h){if(!h)return;const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style,figure,iframe,table,.wp-block-embed').forEach(x=>x.remove());
  const b=[...d.body.querySelectorAll('p,h2,h3,h4,li,blockquote')].filter(x=>!x.parentElement.closest('p,li,blockquote')).map(x=>[/^H/.test(x.tagName)?'h':x.tagName==='LI'?'l':x.tagName==='BLOCKQUOTE'?'q':'p',x.textContent.replace(/\s+/g,' ').trim()]).filter(([,t])=>t&&!/^(leggi anche|l.articolo .* proviene da|segui .* su (google|whatsapp|telegram))/i.test(t));
  return b.reduce((n,x)=>n+x[1].length,0)>=450?b.slice(0,80):undefined}
+/** Mode lecture : seulement pour les sites qui déclarent leurs articles en accès libre. Rend une suite de [type, texte], ou rien. */
+const LECTURE=['FcInterNews',"L'Interista"];
+function extraire(h){const d=new DOMParser().parseFromString(h,'text/html');
+ const libre=[...d.querySelectorAll('script[type="application/ld+json"]')].some(x=>{try{const j=JSON.parse(x.textContent);return(Array.isArray(j)?j:j['@graph']||[j]).some(y=>/Article/.test(y['@type'])&&String(y.isAccessibleForFree).toLowerCase()==='true')}catch(e){return false}});if(!libre)return;
+ d.querySelectorAll('script,style,noscript,figure,iframe,table,form,ul,aside,nav,header,footer').forEach(x=>x.remove());
+ const poids=x=>x.textContent.replace(/\s+/g,' ').length-2*[...x.querySelectorAll('a')].reduce((n,a)=>n+a.textContent.length,0);
+ const c=[...d.querySelectorAll('[itemprop=articleBody],div.text,span.text,div.testo')].map(x=>[poids(x),x]).sort((a,b)=>b[0]-a[0])[0];if(!c||c[0]<200)return;
+ c[1].querySelectorAll('br').forEach(x=>x.replaceWith('\n'));c[1].querySelectorAll('p,div,h2,h3,h4,li,blockquote').forEach(x=>{x.before('\n');x.after('\n')});
+ return c[1].textContent.split(/\n+/).map(t=>t.replace(/\s+/g,' ').trim()).filter(t=>t.length>1&&!/^(©|foto di|autore:|leggi anche|vedi anche|segui |clicca qui|condividi)/i.test(t)).slice(0,120).map(t=>['p',t])}
 function articles(site,xml){const d=new DOMParser().parseFromString(xml.trim(),'text/xml');if(d.querySelector('parsererror'))throw Error('flux illisible');
  return[...d.getElementsByTagName('item')].map(i=>{const g=n=>i.getElementsByTagName(n)[0],t=n=>g(n)?.textContent||'';
   const corps=t('description')+t('content:encoded'),img=https(g('media:thumbnail')?.getAttribute('url'))||https([...i.getElementsByTagName('media:content')].find(x=>/image|jpg|jpeg|png|webp/i.test((x.getAttribute('medium')||'')+(x.getAttribute('type')||'')+x.getAttribute('url')))?.getAttribute('url'))||https(g('enclosure')?.getAttribute('url'))||https(corps.match(/<img[^>]+src="([^"]+)"/)?.[1]);
-  return{s:site,t:texte(t('title')),u:https(t('link').trim()),d:Date.parse(t('pubDate'))||0,i:img,k:[...i.getElementsByTagName('category')].map(x=>x.textContent).join(' '),c:corpsArticle(t('content:encoded'))}}).filter(a=>a.t&&a.u&&a.d&&a.d<Date.now()+36e5&&(site!=='Gazzetta'||/(^|\W)Inter(\W|$)/.test(a.k))).map(({k,...a})=>a)}
+  return{s:site,t:texte(t('title')),u:https(t('link').trim()),d:Date.parse(t('pubDate'))||0,i:img,k:[...i.getElementsByTagName('category')].map(x=>x.textContent).join(' '),c:corpsArticle(t('content:encoded')),r:LECTURE.includes(site)?texte(t('description')).slice(0,300):undefined}}).filter(a=>a.t&&a.u&&a.d&&a.d<Date.now()+36e5&&(site!=='Gazzetta'||/(^|\W)Inter(\W|$)/.test(a.k))).map(({k,...a})=>a)}
 const VIDES=new Set('della delle dello degli dell nella sulla sono come dopo prima anche contro alla alle dalla inter nerazzurri nerazzurro live video foto news ultime questo quando perche cosa'.split(' '));
 const mots=t=>new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>3&&!VIDES.has(w)));
 /** Regroupe les articles de sites différents qui racontent la même chose à moins de 8 heures d'écart. */

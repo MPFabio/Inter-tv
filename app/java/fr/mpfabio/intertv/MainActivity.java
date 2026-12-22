@@ -7,6 +7,7 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
@@ -118,7 +119,10 @@ public class MainActivity extends Activity {
                 String h = Uri.parse(u).getHost();
                 titre.setText(h == null ? "" : h.replaceFirst("^www\\.", "") + " …");
             }
-            @Override public void onPageFinished(WebView v, String u) { titre.setText(titre.getText().toString().replace(" …", "")); }
+            @Override public void onPageFinished(WebView v, String u) {
+                titre.setText(titre.getText().toString().replace(" …", ""));
+                CookieManager.getInstance().flush();
+            }
         });
         retour.setOnClickListener(v -> fermerPage());
         navigateur.setOnClickListener(v -> { if (page != null && page.getUrl() != null) dehors(Uri.parse(page.getUrl())); });
@@ -133,6 +137,7 @@ public class MainActivity extends Activity {
         fond.removeView(lecteur);
         lecteur.removeAllViews();
         page.destroy();
+        CookieManager.getInstance().flush(); // garde les choix faits sur les sites (cookies refusés ou acceptés)
         page = null;
         lecteur = null;
     }

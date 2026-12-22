@@ -63,7 +63,7 @@ news(){let h=choix([['','Tutte'],...SITES.map(([s])=>[s,s])],E.site,'site');if(!
  if(pannes.size)h+=`<div class="info petit">Al momento non rispondono: ${esc([...pannes].join(', '))}.</div>`;if(!l.length)return h+'<p class="dim">Nessun articolo recente.</p>';
  const u=l.find(a=>a.i)&&!E.site&&l[0].i?l[0]:null;if(u)h+=lien(u,'une',image(u)+`<b lang="it">${esc(u.t)}</b>${signature(u)}`)+(u.plus.length?`<div class="aussi" style="margin-top:4px">Anche su ${u.plus.map(p=>lien(p,'',esc(p.s))).join(', ')}</div>`:'');
  return h+l.slice(u?1:0,E.nb).map(article).join('')+(l.length>E.nb?'<button class="lien" data-plus>Mostra altri articoli</button>':'')},
-article(){const a=E.art;return`<button class="retour" data-retour>‹ Indietro</button><article class="lettura"><h1>${esc(a.t)}</h1>${signature(a)}${image(a)}${a.c.map(([k,t])=>k==='h'?`<h3>${esc(t)}</h3>`:k==='q'?`<blockquote>${esc(t)}</blockquote>`:k==='l'?`<li>${esc(t)}</li>`:`<p>${esc(t)}</p>`).join('')}<button class="apri" data-page="${esc(a.u)}">Apri su ${esc(a.s)}</button></article>`},
+article(){const a=E.art;return`<button class="retour" data-retour>‹ Indietro</button><article class="lettura"><h1>${esc(a.t)}</h1>${signature(a)}${image(a)}${(a.c||[['p',a.r||'']]).map(([k,t])=>k==='h'?`<h3>${esc(t)}</h3>`:k==='q'?`<blockquote>${esc(t)}</blockquote>`:k==='l'?`<li>${esc(t)}</li>`:`<p>${esc(t)}</p>`).join('')}${a.att?'<p class="dim">Caricamento dell\'articolo…</p>':''}<button class="apri" data-page="${esc(a.u)}">Apri su ${esc(a.s)}</button></article>`},
 detail(){const m=M().find(x=>x.id===E.detail);if(!m)return'';const r=E.resume?.id===m.id?E.resume:null;let h=`<button class="retour" data-retour>‹ Indietro</button>`+affiche(m);
  const ou=m.etat==='post'?'':'<h2>Dove vederla</h2>'+[E.pays,...PAYS.filter(p=>p!==E.pays)].map(p=>`<div class="tv"><span>${PAYS_IT[p]}</span><span>${tele(m,p)}</span></div>`).join('');
  if(m.etat==='pre')return h+ou;if(!r)return h+'<p class="dim">Caricamento…</p>'+ou;if(r.err)return h+'<p class="dim">Il dettaglio della partita non risponde. Tocca Aggiorna.</p>'+ou;
@@ -71,6 +71,8 @@ detail(){const m=M().find(x=>x.id===E.detail);if(!m)return'';const r=E.resume?.i
  if(r.stats.length)h+=`<h2>Statistiche</h2><div class="stat"><div class="or"><span>${esc(m.h.n)}</span><span>${esc(m.a.n)}</span></div></div>`+r.stats.map(([n,a,b])=>`<div class="stat"><div><b>${esc(a)}</b><span class="dim">${n}</span><b>${esc(b)}</b></div><div class="barre"><i style="width:${(+a+ +b)?+a/(+a+ +b)*100:50}%"></i></div></div>`).join('');
  if(r.compo.length)h+='<h2>Formazioni</h2><div class="deux">'+r.compo.map(c=>`<div><h3>${esc(c.n)} ${esc(c.f)}</h3><ul>${c.j.map(j=>`<li><span class="dim">${esc(j[0])}</span> ${esc(j[1])}</li>`).join('')}</ul></div>`).join('')+'</div>';return h+ou}};
 
+const lus={};
+async function lireArticle(a){if(lus[a.u]&&Date.now()-lus[a.u].t<3e5){E.art={...a,c:lus[a.u].c};return rendre()}E.art={...a,att:1};rendre();let c;try{c=extraire(await lire(a.u))}catch(e){}if(c)lus[a.u]={t:Date.now(),c};if(E.art?.u===a.u){E.art={...a,c};rendre()}}
 async function chargerResume(){const m=M().find(x=>x.id===E.detail);if(!m||m.etat==='pre')return;try{const d=await json(ESPN+m.lg+'/summary?event='+m.id);
  const T={'yellow-card':'Ammonizione','red-card':'Espulsione',substitution:'Cambio'},genre=k=>/^goal|penalty---scored/.test(k)?'Gol':/^own-goal/.test(k)?'Autogol':/penalty.*(missed|saved)/.test(k)?'Rigore sbagliato':T[k];
  const nom=k=>k.participants?.map(p=>p.athlete?.displayName).filter(Boolean)||[];
@@ -98,7 +100,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){direct=0;
 function aller(v){E.vue=v;E.detail=E.art=null;E.nb=30;rendre();scrollTo(0,0)}
 window.retour=()=>{if(E.art){E.art=null;rendre();scrollTo(0,E.ya||0);return true}if(E.detail){E.detail=null;rendre();scrollTo(0,E.y||0);return true}if(E.vue!=='accueil'){aller('accueil');return true}return false};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.aller)aller(d.aller);else if(d.page)window.Pont.ouvrir(d.page);else if(d.art){const a=(D.news?.v||[]).find(x=>x.u===d.art);if(a?.c){E.ya=scrollY;E.art=a;rendre();scrollTo(0,0)}else window.Pont.ouvrir(d.art)}else if(d.match){if(E.detail===d.match)return;E.y=scrollY;E.detail=d.match;film=Date.now();rendre();scrollTo(0,0);chargerResume()}else if('retour'in d)retour();
+ if(d.aller)aller(d.aller);else if(d.page)window.Pont.ouvrir(d.page);else if(d.art){const a=(D.news?.v||[]).find(x=>x.u===d.art);if(a?.c||LECTURE.includes(a?.s)){E.ya=scrollY;E.art=a;rendre();scrollTo(0,0);if(!a.c)lireArticle(a)}else window.Pont.ouvrir(d.art)}else if(d.match){if(E.detail===d.match)return;E.y=scrollY;E.detail=d.match;film=Date.now();rendre();scrollTo(0,0);chargerResume()}else if('retour'in d)retour();
  else if(d.comp!==undefined){E.comp=d.comp;rendre()}else if(d.mois!==undefined){if(d.mois){E.mois=d.mois;rendre()}}else if(d.tv){E.tv=d.tv;rendre()}else if(d.table){E.table=d.table;rendre()}else if(d.site!==undefined){E.site=d.site;E.nb=30;rendre()}else if('plus'in d){E.nb+=30;rendre()}
  else if(b.id==='rafraichir'){direct=0;actualiser(true);battement();if(E.detail)chargerResume()}});
 document.addEventListener('change',e=>{if(e.target.id==='pays'){E.pays=e.target.value;noter('pays',E.pays);rendre()}});
