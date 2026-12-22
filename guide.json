@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-22T21:44:39+00:00",
+ "maj": "2026-12-22T22:51:43+00:00",
  "matchs": {
   "2026-12-22T20:00Z": {
    "domicile": "Inter",
@@ -484,55 +484,55 @@
    "ok": true,
    "programmes": 48308,
    "jusqu_au": "2026-12-26T03:46:00+00:00",
-   "trouves": 4
+   "trouves": 8
   },
   "IT1": {
    "ok": true,
    "programmes": 20617,
    "jusqu_au": "2026-12-25T22:05:00+00:00",
-   "trouves": 1
+   "trouves": 2
   },
   "DE1": {
    "ok": true,
    "programmes": 26095,
    "jusqu_au": "2026-12-26T23:30:00+00:00",
-   "trouves": 1
+   "trouves": 2
   },
   "CH1": {
    "ok": true,
    "programmes": 84326,
    "jusqu_au": "2026-12-25T04:00:00+00:00",
-   "trouves": 1
+   "trouves": 2
   },
   "ES1": {
    "ok": true,
    "programmes": 21243,
    "jusqu_au": "2026-12-24T23:59:00+00:00",
-   "trouves": 2
+   "trouves": 4
   },
   "NL1": {
    "ok": true,
    "programmes": 22454,
    "jusqu_au": "2026-12-26T03:00:00+00:00",
-   "trouves": 12
+   "trouves": 24
   },
   "PT1": {
    "ok": true,
    "programmes": 21301,
    "jusqu_au": "2026-12-25T00:00:00+00:00",
-   "trouves": 8
+   "trouves": 16
   },
   "PL1": {
    "ok": true,
    "programmes": 106355,
    "jusqu_au": "2026-12-27T05:59:00+00:00",
-   "trouves": 13
+   "trouves": 26
   },
   "DK1": {
    "ok": true,
    "programmes": 13015,
    "jusqu_au": "2026-12-26T04:55:00+00:00",
-   "trouves": 4
+   "trouves": 8
   },
   "NO1": {
    "ok": true,
@@ -568,7 +568,7 @@
    "ok": true,
    "programmes": 297110,
    "jusqu_au": "2026-12-24T08:29:00+00:00",
-   "trouves": 33
+   "trouves": 66
   }
  }
 }
