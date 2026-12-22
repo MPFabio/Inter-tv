@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
     private static final String HOTE = "appassets.androidplatform.net";
     private static final int TAILLE_MAX = 4_000_000;
     private static final Set<String> SOURCES = new HashSet<>(Arrays.asList(
-        "site.api.espn.com", "raw.githubusercontent.com", "api.github.com",
+        "site.api.espn.com", "raw.githubusercontent.com", "github.com",
         "www.fcinternews.it", "www.fcinter1908.it", "www.internews24.com", "www.linterista.it",
         "www.lalaziosiamonoi.it", "www.lazionews24.com", "www.cittaceleste.it", "www.lazionews.eu", "www.youtube.com"));
 
