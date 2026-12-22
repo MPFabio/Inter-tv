@@ -1,4 +1,4 @@
-# Guide TV de l'Inter
+# Guide TV : Inter
 
 ## Inter – Lazio (2026-12-22T20:00Z)
 
