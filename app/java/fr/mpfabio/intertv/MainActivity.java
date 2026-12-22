@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -60,6 +61,8 @@ public class MainActivity extends Activity {
                 Uri u = q.getUrl();
                 return HOTE.equals(u.getHost()) ? fichier(u.getPath()) : null;
             }
+            /** Android peut couper le moteur d'affichage pour libérer de la mémoire : on repart au lieu de se fermer. */
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
                 Uri u = q.getUrl();
                 if (HOTE.equals(u.getHost())) return false;
@@ -109,6 +112,7 @@ public class MainActivity extends Activity {
         page.getSettings().setAllowFileAccess(false);
         page.getSettings().setAllowContentAccess(false);
         page.setWebViewClient(new WebViewClient() {
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) { return !"https".equals(q.getUrl().getScheme()); }
             @Override public void onPageStarted(WebView v, String u, Bitmap i) {
                 String h = Uri.parse(u).getHost();
