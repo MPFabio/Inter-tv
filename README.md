@@ -1,9 +1,9 @@
-# Inter TV et Lazio TV
+# Tutto Inter et Tutto Lazio
 
 Deux applications Android pour suivre l'Inter et la Lazio : score en direct, calendrier, chaînes TV dans 13 pays, classements, buteurs, news italiennes et résumés vidéo officiels.
 
-- **[Télécharger Inter TV](../../releases/latest/download/Inter-tv.apk)**
-- **[Télécharger Lazio TV](../../releases/latest/download/Lazio-tv.apk)**
+- **[Télécharger Tutto Inter](../../releases/latest/download/Tutto-Inter.apk)**
+- **[Télécharger Tutto Lazio](../../releases/latest/download/Tutto-Lazio.apk)**
 
 Android 8 ou plus récent. Les versions suivantes s'installent depuis l'application elle-même.
 
