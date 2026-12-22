@@ -3,9 +3,22 @@
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/soccer/',ESPN2='https://site.api.espn.com/apis/v2/sports/soccer/',DEPOT='https://raw.githubusercontent.com/MPFabio/Inter-tv/main/';
 const COMP={'ita.1':'Serie A','uefa.champions':'Ligue des champions','ita.coppa_italia':'Coppa Italia','ita.super_cup':"Supercoupe d'Italie"};
 const PAYS=['France','Italie','Russie','Norvège','Danemark','Suède','Suisse','Roumanie','Pays-Bas','Pologne','Allemagne','Espagne','Portugal'];
-const SITES=[['FCInter1908','https://www.fcinter1908.it/feed/'],['FcInterNews','https://www.fcinternews.it/rss/'],['Passione Inter','https://www.passioneinter.com/feed/'],['InterNews24','https://www.internews24.com/feed/'],
- ["L'Interista",'https://www.linterista.it/rss/'],['SpazioInter','https://www.spaziointer.it/feed/'],['Tuttosport','https://www.tuttosport.com/rss/calcio/serie-a/inter'],['Corriere dello Sport','https://www.corrieredellosport.it/rss/calcio/serie-a/inter']];
+const SITES=[['FCInter1908','https://www.fcinter1908.it/feed/'],['FcInterNews','https://www.fcinternews.it/rss/'],['Gazzetta','https://www.gazzetta.it/dynamic-feed/rss/section/Calcio/Serie-A.xml'],['InterNews24','https://www.internews24.com/feed/'],
+ ["L'Interista",'https://www.linterista.it/rss/'],['Tuttosport','https://www.tuttosport.com/rss/calcio/serie-a/inter'],['Corriere dello Sport','https://www.corrieredellosport.it/rss/calcio/serie-a/inter']];
 const COURTS={Internazionale:'Inter','AC Milan':'Milan','AS Roma':'Roma','Paris Saint-Germain':'Paris SG','Borussia Dortmund':'Dortmund','Feyenoord Rotterdam':'Feyenoord','Bayern Munich':'Bayern','Manchester United':'Man. United','Manchester City':'Man. City','Slovan Bratislava':'Slovan','FC Porto':'Porto','VfB Stuttgart':'Stuttgart','LASK Linz':'LASK','Shakhtar Donetsk':'Shakhtar','Hellas Verona':'Verona'};
+// Affichage en italien ; les clés françaises restent celles du guide TV.
+const COMP_IT={'ita.1':'Serie A','uefa.champions':'Champions League','ita.coppa_italia':'Coppa Italia','ita.super_cup':'Supercoppa Italiana'};
+const PAYS_IT={France:'Francia',Italie:'Italia',Russie:'Russia','Norvège':'Norvegia',Danemark:'Danimarca','Suède':'Svezia',Suisse:'Svizzera',Roumanie:'Romania','Pays-Bas':'Paesi Bassi',Pologne:'Polonia',Allemagne:'Germania',Espagne:'Spagna',Portugal:'Portogallo'};
+// Couleurs des maillots : [principale, seconde, motif] ; r = rayures, m = moitiés, c = cerceaux, u = uni avec col et manches.
+const MAILLOTS={Inter:['#0a5bd3','#000','r'],Milan:['#d8102a','#000','r'],Juventus:['#fff','#000','r'],Lazio:['#86cdf5','#fff','u'],Roma:['#8c1d2f','#f3b43f','u'],Napoli:['#12a0e0','#fff','u'],Atalanta:['#1c6cc4','#000','r'],
+ Fiorentina:['#5b2a91','#fff','u'],Bologna:['#a81e2d','#152c55','r'],Torino:['#7d1722','#fff','u'],Genoa:['#b3122a','#0e2350','m'],Udinese:['#fff','#000','r'],Cagliari:['#b3122a','#0e2350','m'],Como:['#1c4fa3','#fff','u'],Lecce:['#ffdd00','#d5121e','r'],
+ Parma:['#fff','#000','u'],Sassuolo:['#00a34f','#000','r'],Monza:['#e0102a','#fff','u'],Venezia:['#101010','#f08023','u'],Frosinone:['#ffd800','#0a4fa3','u'],Cremonese:['#c8102e','#a9abb0','r'],Palermo:['#f5b3cc','#000','u'],Verona:['#0b3b8c','#ffd400','u'],Pisa:['#0b3b8c','#000','r'],
+ Sampdoria:['#1555a8','#fff','c'],Empoli:['#0a5bb5','#fff','u'],Bari:['#fff','#d5121e','u'],
+ 'Real Madrid':['#fff','#d9b14a','u'],Barcelona:['#a50044','#0b4ea2','r'],'Atlético Madrid':['#d5202f','#fff','r'],'Real Betis':['#0a9b4b','#fff','r'],Villarreal:['#ffe14d','#0b4ea2','u'],'Athletic Club':['#e0102a','#fff','r'],'Paris SG':['#0b2a5b','#d8102a','u'],Lille:['#d8102a','#14264f','u'],Lens:['#ffd400','#d8102a','u'],Marseille:['#fff','#2faee0','u'],Monaco:['#e0102a','#fff','m'],
+ Liverpool:['#c8102e','#fff','u'],Arsenal:['#e0102a','#fff','u'],'Man. City':['#7fbfea','#fff','u'],'Man. United':['#d8202c','#000','u'],Chelsea:['#0a44a8','#fff','u'],'Aston Villa':['#701c3c','#a3c8ee','u'],'Tottenham Hotspur':['#fff','#14214d','u'],'Newcastle United':['#fff','#000','r'],
+ Bayern:['#dc0a2d','#fff','u'],Dortmund:['#ffe000','#000','u'],Stuttgart:['#fff','#e0102a','c'],'RB Leipzig':['#fff','#dc0a3c','u'],'Bayer Leverkusen':['#e0102a','#000','u'],Sporting:['#0a8a4a','#fff','c'],'Sporting CP':['#0a8a4a','#fff','c'],Porto:['#1555b5','#fff','r'],Benfica:['#e0102a','#fff','u'],
+ 'Club Brugge':['#0a62b5','#000','r'],Feyenoord:['#e0102a','#fff','m'],'PSV Eindhoven':['#e0102a','#fff','r'],Ajax:['#fff','#d2122e','u'],Galatasaray:['#fdb912','#a32638','m'],Fenerbahce:['#ffed00','#14264f','r'],'AEK Athens':['#ffd800','#000','u'],Shakhtar:['#f58220','#000','r'],Slovan:['#6cc0ee','#fff','u'],
+ 'Slavia Prague':['#e0102a','#fff','m'],LASK:['#000','#fff','r'],'Bodo/Glimt':['#ffe000','#000','u'],'Viking FK':['#14264f','#fff','u']};
 const court=n=>COURTS[n]||n||'?';
 
 // --- réseau : le téléphone télécharge, puis rappelle __recu ---
@@ -54,10 +67,14 @@ function chaines(m,p){const l=D.guide?.v?.matchs?.[m.date]?.pays?.[p]||[];return
 // --- news ---
 const texte=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim();
 const https=u=>/^https:\/\//.test(u||'')?u:'';
+/** Texte de l'article quand le flux du site le fournit en entier : une suite de [type, texte]. Sinon rien, et l'app ouvre la page. */
+function corpsArticle(h){if(!h)return;const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style,figure,iframe,table,.wp-block-embed').forEach(x=>x.remove());
+ const b=[...d.body.querySelectorAll('p,h2,h3,h4,li,blockquote')].filter(x=>!x.parentElement.closest('p,li,blockquote')).map(x=>[/^H/.test(x.tagName)?'h':x.tagName==='LI'?'l':x.tagName==='BLOCKQUOTE'?'q':'p',x.textContent.replace(/\s+/g,' ').trim()]).filter(([,t])=>t&&!/^(leggi anche|l.articolo .* proviene da|segui .* su (google|whatsapp|telegram))/i.test(t));
+ return b.reduce((n,x)=>n+x[1].length,0)>=450?b.slice(0,80):undefined}
 function articles(site,xml){const d=new DOMParser().parseFromString(xml.trim(),'text/xml');if(d.querySelector('parsererror'))throw Error('flux illisible');
  return[...d.getElementsByTagName('item')].map(i=>{const g=n=>i.getElementsByTagName(n)[0],t=n=>g(n)?.textContent||'';
   const corps=t('description')+t('content:encoded'),img=https(g('media:thumbnail')?.getAttribute('url'))||https([...i.getElementsByTagName('media:content')].find(x=>/image|jpg|jpeg|png|webp/i.test((x.getAttribute('medium')||'')+(x.getAttribute('type')||'')+x.getAttribute('url')))?.getAttribute('url'))||https(g('enclosure')?.getAttribute('url'))||https(corps.match(/<img[^>]+src="([^"]+)"/)?.[1]);
-  return{s:site,t:texte(t('title')),u:https(t('link').trim()),d:Date.parse(t('pubDate'))||0,i:img,k:[...i.getElementsByTagName('category')].map(x=>x.textContent).join(' ').slice(0,120)}}).filter(a=>a.t&&a.u&&a.d&&a.d<Date.now()+36e5)}
+  return{s:site,t:texte(t('title')),u:https(t('link').trim()),d:Date.parse(t('pubDate'))||0,i:img,k:[...i.getElementsByTagName('category')].map(x=>x.textContent).join(' '),c:corpsArticle(t('content:encoded'))}}).filter(a=>a.t&&a.u&&a.d&&a.d<Date.now()+36e5&&(site!=='Gazzetta'||/(^|\W)Inter(\W|$)/.test(a.k))).map(({k,...a})=>a)}
 const VIDES=new Set('della delle dello degli dell nella sulla sono come dopo prima anche contro alla alle dalla inter nerazzurri nerazzurro live video foto news ultime questo quando perche cosa'.split(' '));
 const mots=t=>new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>3&&!VIDES.has(w)));
 /** Regroupe les articles de sites différents qui racontent la même chose à moins de 8 heures d'écart. */
@@ -65,6 +82,5 @@ function regrouper(l){const g=[];for(const a of l){const m=mots(a.t);const x=g.f
  if(x){x.plus.push({s:a.s,u:a.u});if(!x.i)x.i=a.i}else g.push({...a,m,plus:[]})}return g.map(({m,...a})=>a)}
 const pannes=new Set();
 async function chargerNews(){const r=await Promise.allSettled(SITES.map(async([s,u])=>articles(s,await lire(u))));pannes.clear();
- const vieux=D.news?.v||[];const l=r.flatMap((x,i)=>{if(x.status==='fulfilled')return x.value;pannes.add(SITES[i][0]);return vieux.filter(a=>a.s===SITES[i][0])});if(pannes.size===SITES.length)throw Error('injoignable');
+ const noms=SITES.map(s=>s[0]),vieux=(D.news?.v||[]).filter(a=>noms.includes(a.s)&&Date.now()-a.d<4*864e5);const l=r.flatMap((x,i)=>{if(x.status==='fulfilled')return x.value;pannes.add(noms[i]);return[]}).concat(vieux);if(pannes.size===SITES.length)throw Error('injoignable');
  const vus=new Set();garder('news',l.filter(a=>!vus.has(a.u)&&vus.add(a.u)).sort((a,b)=>b.d-a.d).slice(0,220).map(({plus,...a})=>a))}
-const SANTE=/infortun|infermeria|indisponibil|squalific|diffidat|lesion|affaticamento|risentimento|distorsion|stirament|\bai box\b|\bout\b|tempi di recupero|rientr[oai]\b|\bko\b|si ferma|guai fisic|problema (fisico|muscolare)/i;
