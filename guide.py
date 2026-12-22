@@ -111,11 +111,31 @@ def lire(feed, matchs):
             racine.clear()
     return trouves, {"programmes": n, "jusqu_au": fin and fin.isoformat()}
 
+COMPETITIONS = {"ita.1": "Serie A", "uefa.champions": "Ligue des champions", "ita.coppa_italia": "Coppa Italia", "ita.super_cup": "Supercoupe d'Italie"}
+COURTS = {"Internazionale": "Inter", "AC Milan": "Milan", "AS Roma": "Roma"}
+
+def calendrier():
+    """Prochains matchs, lus en ligne. matchs.json garde la dernière version connue et sert de secours."""
+    l = json.load(open("matchs.json", encoding="utf-8"))
+    for code, nom in COMPETITIONS.items():
+        try:
+            ev = json.load(ouvrir(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/teams/110/schedule?fixture=true"))["events"]
+        except Exception as ex:
+            print("calendrier", nom, "indisponible :", ex); continue
+        neufs = []
+        for e in ev:
+            c = e["competitions"][0]; eq = {x["homeAway"]: COURTS.get(x["team"]["displayName"], x["team"]["displayName"]) for x in c["competitors"]}
+            neufs.append({"date": e["date"], "competition": nom, "domicile": eq["home"], "exterieur": eq["away"], "date_confirmee": c.get("timeValid") is not False})
+        if neufs: l = [m for m in l if m["competition"] != nom] + neufs
+    l.sort(key=lambda m: m["date"])
+    open("matchs.json", "w", encoding="utf-8").write("[\n" + ",\n".join(" " + json.dumps(m, ensure_ascii=False) for m in l) + "\n]\n")
+    return l
+
 def main(feeds="feeds.json", sortie="guide.json"):
     maintenant = datetime.now(UTC); conf = json.load(open(feeds, encoding="utf-8"))
-    tous = json.load(open("matchs.json", encoding="utf-8")); matchs = []
+    tous = calendrier(); matchs = []
     for m in tous:
-        if "T" in m["date"]:
+        if m["date_confirmee"]:
             ko = datetime.fromisoformat(m["date"].replace("Z", "+00:00"))
             if -2 < (ko - maintenant).days < 15:
                 matchs.append({**m, "id": m["date"], "ko": ko, "adv": m["exterieur"] if m["domicile"] == "Inter" else m["domicile"]})
