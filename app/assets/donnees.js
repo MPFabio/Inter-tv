@@ -1,6 +1,6 @@
 'use strict';
 // Sources, lecture et mise en forme des données. Rien ici ne touche à l'affichage.
-const ESPN='https://site.api.espn.com/apis/site/v2/sports/soccer/',ESPN2='https://site.api.espn.com/apis/v2/sports/soccer/',DEPOT='https://raw.githubusercontent.com/MPFabio/Inter-tv/main/';
+const ESPN='https://site.api.espn.com/apis/site/v2/sports/soccer/',ESPN2='https://site.api.espn.com/apis/v2/sports/soccer/',BRUT='https://raw.githubusercontent.com/'+NOM_DEPOT,DEPOT=BRUT+'/main/';
 const COMP={'ita.1':'Serie A','uefa.champions':'Ligue des champions','ita.coppa_italia':'Coppa Italia','ita.super_cup':"Supercoupe d'Italie"};
 const PAYS=['France','Italie','Russie','Norvège','Danemark','Suède','Suisse','Roumanie','Pays-Bas','Pologne','Allemagne','Espagne','Portugal'];
 const SITES=CLUB.sites;
@@ -86,13 +86,12 @@ const https=u=>/^https:\/\//.test(u||'')?u:'';
 function corpsArticle(h){if(!h)return;const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style,figure,iframe,table,.wp-block-embed').forEach(x=>x.remove());
  const b=[...d.body.querySelectorAll('p,h2,h3,h4,li,blockquote')].filter(x=>!x.parentElement.closest('p,li,blockquote')).map(x=>[/^H/.test(x.tagName)?'h':x.tagName==='LI'?'l':x.tagName==='BLOCKQUOTE'?'q':'p',x.textContent.replace(/\s+/g,' ').trim()]).filter(([,t])=>t&&!/^(leggi anche|l.articolo .* proviene da|segui .* su (google|whatsapp|telegram))/i.test(t));
  return b.reduce((n,x)=>n+x[1].length,0)>=120?b.slice(0,80):undefined}
-/** Mode lecture : seulement pour les sites qui déclarent leurs articles en accès libre. Rend une suite de [type, texte], ou rien. */
-const LECTURE=CLUB.lecture;
+/** Mode lecture : le texte de la page, sauf si le site la réserve à ses abonnés. Rend une suite de [type, texte], ou rien. */
 function extraire(h){const d=new DOMParser().parseFromString(h,'text/html');
- const libre=[...d.querySelectorAll('script[type="application/ld+json"]')].some(x=>{try{const j=JSON.parse(x.textContent);return(Array.isArray(j)?j:j['@graph']||[j]).some(y=>/Article/.test(y['@type'])&&String(y.isAccessibleForFree).toLowerCase()==='true')}catch(e){return false}});if(!libre)return;
+ const reserve=[...d.querySelectorAll('script[type="application/ld+json"]')].some(x=>{try{const j=JSON.parse(x.textContent);return(Array.isArray(j)?j:j['@graph']||[j]).some(y=>/Article/.test(y['@type'])&&String(y.isAccessibleForFree).toLowerCase()==='false')}catch(e){return false}});if(reserve)return;
  d.querySelectorAll('script,style,noscript,figure,iframe,table,form,ul,aside,nav,header,footer').forEach(x=>x.remove());
  const poids=x=>x.textContent.replace(/\s+/g,' ').length-2*[...x.querySelectorAll('a')].reduce((n,a)=>n+a.textContent.length,0);
- const c=[...d.querySelectorAll('[itemprop=articleBody],div.text,span.text,div.testo')].map(x=>[poids(x),x]).sort((a,b)=>b[0]-a[0])[0];if(!c||c[0]<200)return;
+ const c=[...d.querySelectorAll('#article-content,[itemprop=articleBody],div.text,span.text,div.testo,div.entry-content')].map(x=>[poids(x),x]).sort((a,b)=>b[0]-a[0])[0];if(!c||c[0]<120)return;
  c[1].querySelectorAll('br').forEach(x=>x.replaceWith('\n'));c[1].querySelectorAll('p,div,h2,h3,h4,li,blockquote').forEach(x=>{x.before('\n');x.after('\n')});
  let l=c[1].textContent.split(/\n+/).map(t=>t.replace(/\s+/g,' ').trim());const deb=l.findIndex(t=>/^vedi letture$/i.test(t)),fin=l.findIndex(t=>/^autore$/i.test(t));l=l.slice(deb+1,fin>deb?fin:undefined);
  return l.filter(t=>t.length>1&&!/^(©|foto di|autore:|leggi anche|vedi anche|segui |clicca qui|condividi|fonte:|visualizza questo post|un post condiviso|tweet$)/i.test(t)).slice(0,120).map(t=>['p',t])}
@@ -103,9 +102,25 @@ function articles(site,xml){const d=new DOMParser().parseFromString(xml.trim(),'
 const VIDES=new Set('della delle dello degli dell nella sulla sono come dopo prima anche contro alla alle dalla live video foto news ultime questo quando perche cosa '.concat(CLUB.vides).split(' '));
 const mots=t=>new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>3&&!VIDES.has(w)));
 /** Regroupe les articles de sites différents qui racontent la même chose à moins de 8 heures d'écart. */
-function regrouper(l){const g=[];for(const a of l){const m=mots(a.t);const x=g.find(y=>y.d-a.d<288e5&&y.s!==a.s&&!y.plus.some(p=>p.s===a.s)&&(()=>{let c=0;for(const w of m)if(y.m.has(w))c++;return c>=3&&c/Math.min(m.size,y.m.size)>=.55})());
+function regrouper(l){const g=[];for(const a of l){const m=mots(a.t);let x=null;for(let i=g.length-1;i>=0&&g[i].d-a.d<288e5&&!x;i--){const y=g[i];if(y.s!==a.s&&!y.plus.some(p=>p.s===a.s)&&(()=>{let c=0;for(const w of m)if(y.m.has(w))c++;return c>=3&&c/Math.min(m.size,y.m.size)>=.55})())x=y}
  if(x){x.plus.push({s:a.s,u:a.u});if(!x.i)x.i=a.i}else g.push({...a,m,plus:[]})}return g.map(({m,...a})=>a)}
-const pannes=new Set();
+const ARCHIVE=BRUT+'/donnees/'+CLUB.nom.toLowerCase()+'/',propre=a=>({...a,u:https(a.u),d:a.d*1000,i:https(a.i)});
+const pannes=new Set(),SEMAINE=7*864e5;let archive=0;
 async function chargerNews(){const r=await Promise.allSettled(SITES.map(async([s,u])=>articles(s,await lire(u))));pannes.clear();
- const noms=SITES.map(s=>s[0]),vieux=(D.news?.v||[]).filter(a=>noms.includes(a.s)&&Date.now()-a.d<4*864e5);const l=r.flatMap((x,i)=>{if(x.status==='fulfilled')return x.value;pannes.add(noms[i]);return[]}).concat(vieux);if(pannes.size===SITES.length)throw Error('injoignable');
- const vus=new Set();garder('news',l.filter(a=>!vus.has(a.u)&&vus.add(a.u)).sort((a,b)=>b.d-a.d).slice(0,220).map(({plus,...a})=>a))}
+ const noms=SITES.map(s=>s[0]),vieux=(D.news?.v||[]).filter(a=>noms.includes(a.s));const l=r.flatMap((x,i)=>{if(x.status==='fulfilled')return x.value;pannes.add(noms[i]);return[]}).concat(vieux);
+ // Archive de la semaine, relue au plus une fois par heure : elle comble les heures où l'app était fermée.
+ let passe=[];if(Date.now()-archive>36e5)try{passe=JSON.parse(await lire(ARCHIVE+'semaine.json')).map(propre).filter(a=>noms.includes(a.s)&&a.u);archive=Date.now()}catch(e){}
+ if(pannes.size===SITES.length&&!passe.length)throw Error('injoignable');
+ const vus=new Set();const limite=Date.now()-SEMAINE;
+ // Le texte complet n'est gardé que deux jours, pour ne pas remplir la mémoire ; ensuite il est relu à la demande.
+ garder('news',l.concat(passe).filter(a=>a.d>limite&&!vus.has(a.u)&&vus.add(a.u)).sort((a,b)=>b.d-a.d).slice(0,4000).map(({plus,c,r,...a})=>Date.now()-a.d<2*864e5?{...a,c,r}:a))}
+// --- archive longue : un fichier par mois, lu seulement quand on en a besoin ---
+const ARCH={mois:null,l:{},err:false};
+async function listeMois(){if(!ARCH.mois)try{ARCH.mois=Object.keys(JSON.parse(await lire(ARCHIVE+'mois.json'))).filter(m=>/^\d{4}-\d\d$/.test(m)).sort().reverse();ARCH.err=false}catch(e){ARCH.err=true}return ARCH.mois||[]}
+async function chargerMois(m){if(!ARCH.l[m])try{ARCH.l[m]=JSON.parse(await lire(ARCHIVE+m+'.json')).map(propre).filter(a=>a.u&&SITES.some(s=>s[0]===a.s));ARCH.err=false}catch(e){ARCH.err=true}}
+let ens=null;
+/** Tous les articles connus de l'app : la semaine, plus les mois d'archive déjà lus. */
+function tous(){const k=D.news?.t+'|'+Object.keys(ARCH.l).join();if(ens?.k!==k){const vus=new Set();ens={k,v:[...(D.news?.v||[]),...Object.values(ARCH.l).flat()].filter(a=>!vus.has(a.u)&&vus.add(a.u)).sort((a,b)=>b.d-a.d)}}return ens.v}
+const plat=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’`]/g,"'"),PLAT=new WeakMap();
+function chercher(l,q,t){const w=plat(q).split(/\s+/).filter(Boolean);return l.filter(a=>{let p=PLAT.get(a);if(!p)PLAT.set(a,p=plat(t(a)));return w.every(x=>p.includes(x))})}
+let une=null;const groupes=()=>une?.t===D.news.t?une.g:(une={t:D.news.t,g:regrouper(D.news.v)}).g;

@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ONGLETS=[['accueil','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['matchs','Partite','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'],['tv','TV','M3 6h18v12H3zM8 21h8'],['classements','Classifiche','M5 20V11M12 20V4M19 20v-6'],['news','Notizie','M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7']];
 const reg=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},noter=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const E={vue:'accueil',pays:reg('pays','France'),comp:'',mois:null,table:'sa',site:'',tv:null,detail:null,resume:null,art:null,nb:30,maj:null};
+const E={vue:'accueil',pays:reg('pays','France'),comp:'',mois:null,table:'sa',site:'',q:'',arc:false,am:'',as:'',ag:'',tv:null,detail:null,resume:null,art:null,nb:40,maj:null};
 if(!PAYS.includes(E.pays))E.pays='France';
 const f=(d,o)=>new Intl.DateTimeFormat('it-IT',o).format(new Date(d));
 const heure=d=>f(d,{hour:'2-digit',minute:'2-digit'}),cle=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')},maj1=s=>s[0].toUpperCase()+s.slice(1);
@@ -30,16 +30,29 @@ const ligneCoppa=m=>ligne(m).replace('<button class="ligne" data-match="'+m.id+'
 const choix=(l,actif,att)=>`<div class="puces">${l.map(([k,n])=>`<button class="puce" data-${att}="${esc(k)}" aria-pressed="${k===actif}">${esc(n)}</button>`).join('')}</div>`;
 const lien=(a,cl,corps)=>`<button class="${cl}" data-art="${esc(a.u)}">${corps}</button>`,image=a=>a.i?`<img src="${esc(a.i)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
 const video=(v,m)=>`<button class="art" data-video="${esc(v.id)}"><span class="mini"><img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span><div><b>${m?genreVideo(v):esc(v.t.replace(/[\p{Extended_Pictographic}\uFE0F]/gu,'').replace(/\s+/g,' ').trim())}</b><span class="dim petit">${m?`Canale ufficiale ${esc(v.s)}`:`${esc(v.s)}, ${ilya(Date.parse(v.d))}`}</span></div></button>`;
+const jourDe=d=>{const j=Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);return j<=0?'Oggi':j===1?'Ieri':maj1(f(d,{weekday:'long',day:'numeric',month:'long'}))};
 const signature=a=>`<span class="dim petit">${esc(a.s)}, ${ilya(a.d)}</span>`;
 const article=a=>lien(a,'art',image(a)+`<div><b lang="it">${esc(a.t)}</b>${signature(a)}</div>`)+(a.plus?.length?`<div class="aussi">Anche su ${a.plus.map(p=>lien(p,'',esc(p.s))).join(', ')}</div>`:'');
 const vide=(k,t)=>`<p class="dim">${D[k]?t:navigator.onLine===false?'Nessuna connessione. Riprova quando sei online.':'Caricamento…'}</p>`;
+
+const minuit=d=>new Date(d).setHours(0,0,0,0),lundi=d=>{const x=new Date(minuit(d));x.setDate(x.getDate()-(x.getDay()+6)%7);return x.getTime()},finMois=m=>{const[a,b]=m.split('-').map(Number);return new Date(a,b,0,12).getTime()};
+const periode=(a,b)=>(minuit(a)===minuit(b)?'':f(a,{day:'numeric'})+'–')+f(b,{day:'numeric',month:'short'});
+let vus_=null,enRecherche=0;
+/** Articles à montrer selon le site, la période de l'archive et la recherche. */
+function articlesVus(){const base=tous(),k=[base.length,D.news?.t,E.site,E.arc&&E.am,E.arc&&E.as,E.arc&&E.ag,E.q].join('|');if(vus_?.k===k)return vus_.l;
+ let l=E.arc||E.q?base:D.news?.v||[];if(E.site)l=l.filter(a=>a.s===E.site);if(E.arc&&E.am)l=l.filter(a=>cle(a.d)===E.am&&(!E.as||lundi(a.d)===+E.as)&&(!E.ag||minuit(a.d)===+E.ag));if(E.q)l=chercher(l,E.q,a=>a.t+' '+a.s);
+ if(!E.site)l=regrouper(l);vus_={k,l};return l}
+async function choisirMois(m){E.am=m;E.as=E.ag='';rendre();await chargerMois(m);rendre()}
+async function ouvrirArchive(){rendre();const l=await listeMois();if(E.arc&&!E.am&&l.length)await choisirMois(l[0]);rendre()}
+/** La recherche commence dans la semaine, puis s'étend mois par mois à toute l'archive. */
+async function chercherPartout(){if(enRecherche||E.arc&&E.am)return;enRecherche=1;for(const m of await listeMois()){if(!E.q)break;if(!ARCH.l[m]){await chargerMois(m);rendre()}}enRecherche=0;rendre()}
 
 const V={
 accueil(){const l=M(),vif=enCours(),fini=l.filter(m=>m.etat==='post'&&!reporte(m)),der=fini.at(-1),av=l.filter(m=>m.etat==='pre'&&m!==vif&&!reporte(m)&&Date.parse(m.date)>Date.now()),recent=der&&Date.now()-Date.parse(der.date)<18*36e5,h=vif||(recent?der:av[0]);
  if(!h)return vide('matchs','Nessuna partita in programma.');const suite=av.filter(m=>m!==h);
  return(E.maj?`<div class="info">È disponibile una nuova versione dell'app. <a href="${esc(E.maj)}">Scarica</a></div>`:'')+affiche(h)+(h.etat!=='post'?`<div class="tv"><span>${PAYS_IT[E.pays]}</span><span>${tele(h,E.pays)}</span></div>`:'')
  +(()=>{const m=fini.slice(-3).reverse().find(x=>videosDe(x).length);return m?`<h2>Highlights</h2><p class="dim petit" style="margin:0">${esc(m.h.n)} – ${esc(m.a.n)}, ${esc(f(m.date,{day:'numeric',month:'long'}))}</p>`+videosDe(m).slice(0,2).map(v=>video(v,m)).join(''):''})()+`<h2>Prossime partite</h2>`+suite.slice(0,3).map(ligne).join('')+`<h2>Ultimi risultati</h2>`+fini.filter(m=>m!==h).slice(-4).reverse().map(ligne).join('')
- +`<h2>In primo piano</h2>`+(D.news?regrouper(D.news.v).slice(0,5).map(article).join('')+'<button class="lien" data-aller="news">Tutte le notizie</button>':vide('news',''))},
+ +`<h2>In primo piano</h2>`+(D.news?groupes().slice(0,5).map(article).join('')+'<button class="lien" data-aller="news">Tutte le notizie</button>':vide('news',''))},
 matchs(){const t=M();if(!t.length)return vide('matchs','Nessuna partita.');const mois=[...new Set(t.map(m=>cle(m.date)))].sort(),ici=cle(Date.now());if(!mois.includes(E.mois))E.mois=mois.includes(ici)?ici:mois.find(x=>x>ici)||mois.at(-1);
  const i=mois.indexOf(E.mois),[a,mo]=E.mois.split('-').map(Number),l=t.filter(m=>cle(m.date)===E.mois&&(!E.comp||m.lg===E.comp)),dec=(new Date(a,mo-1,1).getDay()+6)%7,nb=new Date(a,mo,0).getDate();
  let g='LMMJVSD'.split('').map(c=>`<span class="t">${c}</span>`).join('')+'<span class="t"></span>'.repeat(dec);
@@ -59,11 +72,19 @@ classements(){const T=[['sa','Serie A'],...(CLUB.comp.includes('uefa.champions')
   return h+'<p class="dim petit">I turni successivi compaiono appena si conoscono gli accoppiamenti.</p>'}
  const liste=(t,l,eq)=>`<h3>${t}</h3>`+(l?.length?l.map(x=>`<div class="tv${x.i&&eq?' nous':''}"><span>${esc(x.j)}${eq?`<br><span class="dim petit">${esc(x.e)}</span>`:''}</span><b>${x.v}</b></div>`).join(''):'<p class="dim">Nessuno per ora.</p>');
  return h+'<h2>'+CLUB.nom+'</h2>'+liste('Marcatori, Serie A',v['ita.1_b']?.inter)+liste('Assist, Serie A',v['ita.1_p']?.inter)+(CLUB.comp.includes('uefa.champions')?liste('Marcatori, Champions League',v['uefa.champions_b']?.inter):'')+'<p class="dim petit">Giocatori tra i primi 50 di ogni competizione.</p><h2>Serie A</h2>'+liste('Migliori marcatori',v['ita.1_b']?.top,1)+liste('Migliori assistman',v['ita.1_p']?.top,1)},
-news(){let h=choix([['','Tutte'],['+','Video'],...SITES.map(([s])=>[s,s])],E.site,'site');if(E.site==='+')return h+(D.videos?.v.length?D.videos.v.slice(0,E.nb).map(v=>video(v)).join('')+(D.videos.v.length>E.nb?'<button class="lien" data-plus>Mostra altri video</button>':''):vide('videos','Nessun video.'));if(!D.news)return h+vide('news','');let l=D.news.v;
- if(E.site)l=l.filter(a=>a.s===E.site);else l=regrouper(l);
- if(pannes.size)h+=`<div class="info petit">Al momento non rispondono: ${esc([...pannes].join(', '))}.</div>`;if(!l.length)return h+'<p class="dim">Nessun articolo recente.</p>';
- const u=l.find(a=>a.i)&&!E.site&&l[0].i?l[0]:null;if(u)h+=lien(u,'une',image(u)+`<b lang="it">${esc(u.t)}</b>${signature(u)}`)+(u.plus.length?`<div class="aussi" style="margin-top:4px">Anche su ${u.plus.map(p=>lien(p,'',esc(p.s))).join(', ')}</div>`:'');
- return h+l.slice(u?1:0,E.nb).map(article).join('')+(l.length>E.nb?'<button class="lien" data-plus>Mostra altri articoli</button>':'')},
+news(){let h='';const M1=m=>maj1(f(m+'-15T12:00',{month:'long',year:'numeric'})),J=E.as?+E.as:0;
+ if(E.arc){if(!ARCH.mois)h+=`<p class="dim petit">${ARCH.err?"L'archivio non risponde. Riprova tra poco.":'Caricamento…'}</p>`;else{h+=choix(ARCH.mois.map(m=>[m,M1(m)]),E.am,'am');
+  if(E.am&&ARCH.l[E.am]){const du=tous().filter(a=>cle(a.d)===E.am&&(!E.site||a.s===E.site)),sem=[...new Set(du.map(a=>lundi(a.d)))];
+   h+=choix(sem.map(s=>[String(s),periode(Math.max(s,Date.parse(E.am+'-01T00:00')),Math.min(s+6.5*864e5,finMois(E.am)))]),E.as,'as');
+   if(E.as){const js=[...new Set(du.filter(a=>lundi(a.d)===J).map(a=>minuit(a.d)))];h+=choix(js.map(x=>[String(x),maj1(f(x,{weekday:'short',day:'numeric'}))]),E.ag,'ag')}}}}
+ h+=choix([['','Tutte'],['+','Video'],...SITES.map(([s])=>[s,s])],E.site,'site');
+ if(E.site==='+'){let v=D.videos?.v||[];if(E.q)v=chercher(v,E.q,x=>x.t);return h+(v.length?v.slice(0,E.nb).map(x=>video(x)).join('')+(v.length>E.nb?'<button class="lien" data-plus>Mostra altri video</button>':''):vide('videos','Nessun video trovato.'))}
+ if(!D.news&&!Object.keys(ARCH.l).length)return h+vide('news','');
+ if(E.arc&&E.am&&!ARCH.l[E.am])return h+`<p class="dim">${ARCH.err?"L'archivio non risponde. Riprova tra poco.":'Caricamento…'}</p>`;
+ const l=articlesVus();if(E.q)h+=`<p class="dim petit">${l.length} ${l.length===1?'risultato':'risultati'}${E.arc&&E.am?'':', '+(enRecherche?'ricerca in corso…':ARCH.mois?.length?'da '+M1(ARCH.mois.at(-1)).toLowerCase()+' a oggi':'negli ultimi giorni')}</p>`;
+ if(pannes.size&&!E.q&&!E.arc)h+=`<div class="info petit">Al momento non rispondono: ${esc([...pannes].join(', '))}.</div>`;if(!l.length)return h+`<p class="dim">${E.q?'Nessuna notizia con queste parole.':'Nessun articolo.'}</p>`;
+ const u=!E.site&&!E.q&&!E.arc&&l[0].i?l[0]:null;if(u)h+=lien(u,'une',image(u)+`<b>${esc(u.t)}</b>${signature(u)}`)+(u.plus.length?`<div class="aussi" style="margin-top:4px">Anche su ${u.plus.map(p=>lien(p,'',esc(p.s))).join(', ')}</div>`:'');
+ let jour=u?jourDe(u.d):'';return h+l.slice(u?1:0,E.nb).map(a=>{const j=jourDe(a.d);return(j!==jour?`<h3>${esc(jour=j)}</h3>`:'')+article(a)}).join('')+(l.length>E.nb?'<button class="lien" data-plus>Mostra altri articoli</button>':'')},
 article(){const a=E.art;return`<button class="retour" data-retour>‹ Indietro</button><article class="lettura"><h1>${esc(a.t)}</h1>${signature(a)}${image(a)}${(a.c||[['p',a.r||'']]).map(([k,t])=>k==='h'?`<h3>${esc(t)}</h3>`:k==='q'?`<blockquote>${esc(t)}</blockquote>`:k==='l'?`<li>${esc(t)}</li>`:`<p>${esc(t)}</p>`).join('')}${a.att?'<p class="dim">Caricamento dell\'articolo…</p>':''}<button class="apri" data-page="${esc(a.u)}">Apri su ${esc(a.s)}</button></article>`},
 detail(){const m=M().find(x=>x.id===E.detail);if(!m)return'';const r=E.resume?.id===m.id?E.resume:null;let h=`<button class="retour" data-retour>‹ Indietro</button>`+affiche(m);
  const ou=m.etat==='post'?'':'<h2>Dove vederla</h2>'+[E.pays,...PAYS.filter(p=>p!==E.pays)].map(p=>`<div class="tv"><span>${PAYS_IT[p]}</span><span>${tele(m,p)}</span></div>`).join('');
@@ -83,7 +104,8 @@ async function chargerResume(){const m=M().find(x=>x.id===E.detail);if(!m||m.eta
  const compo=['h','a'].map(q=>(d.rosters||[]).find(r=>r.team?.id===m[q].id)).filter(r=>r?.roster?.length).map(r=>({n:court(r.team.displayName),f:r.formation||'',j:r.roster.filter(j=>j.starter).map(j=>[j.jersey||'',j.athlete?.shortName||j.athlete?.displayName])}));
  E.resume={id:m.id,faits,stats,compo}}catch(e){if(E.resume?.id!==m.id)E.resume={id:m.id,err:1}}if(E.detail===m.id)rendre()}
 
-function rendre(){const v=E.art?'article':E.detail?'detail':E.vue,html=V[v]();if(rendre.dernier?.replace(/mg\d+/g,'')!==html.replace(/mg\d+/g,'')){const px=$('.puces')?.scrollLeft;$('#vue').innerHTML=rendre.dernier=html;if(px&&$('.puces'))$('.puces').scrollLeft=px}
+function rendre(){const v=E.art?'article':E.detail?'detail':E.vue,html=V[v]();if(rendre.dernier?.replace(/mg\d+/g,'')!==html.replace(/mg\d+/g,'')){const px=[...document.querySelectorAll('.puces')].map(x=>[x.innerHTML.length,x.scrollLeft]);$('#vue').innerHTML=rendre.dernier=html;document.querySelectorAll('.puces').forEach((x,i)=>{const p=px.find((y,j)=>y[0]===x.innerHTML.length)||px[i];if(p)x.scrollLeft=p[1]})}
+ $('#cerca').hidden=v!=='news';$('#arc').setAttribute('aria-pressed',E.arc);
  $('#onglets').innerHTML=ONGLETS.map(([k,n,d])=>`<button data-aller="${k}"${k===E.vue?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('');
  const t=D.matchs?.t;$('#etat').textContent=charge?'Aggiornamento…':erreurs.size&&t?'Offline o fonte non raggiungibile. Dati: '+ilya(t):t?'Aggiornato '+ilya(t):''}
 
@@ -98,14 +120,15 @@ async function battement(){if(document.hidden)return;const m=enCours();if(m&&Dat
 setInterval(battement,1e4);setInterval(()=>actualiser(),min);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){direct=0;actualiser();battement()}});
 
-function aller(v){E.vue=v;E.detail=E.art=null;E.nb=30;rendre();scrollTo(0,0)}
-window.retour=()=>{if(E.art){E.art=null;rendre();scrollTo(0,E.ya||0);return true}if(E.detail){E.detail=null;rendre();scrollTo(0,E.y||0);return true}if(E.vue!=='accueil'){aller('accueil');return true}return false};
+function aller(v){E.vue=v;E.detail=E.art=null;E.nb=40;rendre();scrollTo(0,0)}
+window.retour=()=>{if(E.art){E.art=null;rendre();scrollTo(0,E.ya||0);return true}if(E.detail){E.detail=null;rendre();scrollTo(0,E.y||0);return true}if(E.vue==='news'&&(E.q||E.arc)){E.q=$('#q').value='';E.arc=false;E.nb=40;rendre();return true}if(E.vue!=='accueil'){aller('accueil');return true}return false};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.aller)aller(d.aller);else if(d.video)window.Pont.video(d.video);else if(d.page)window.Pont.ouvrir(d.page);else if(d.art){const a=(D.news?.v||[]).find(x=>x.u===d.art);if(a){E.ya=scrollY;E.art=a;rendre();scrollTo(0,0);if(!a.c&&LECTURE.includes(a.s))lireArticle(a)}}else if(d.match){if(E.detail===d.match)return;E.y=scrollY;E.detail=d.match;film=Date.now();rendre();scrollTo(0,0);chargerResume()}else if('retour'in d)retour();
- else if(d.comp!==undefined){E.comp=d.comp;rendre()}else if(d.mois!==undefined){if(d.mois){E.mois=d.mois;rendre()}}else if(d.tv){E.tv=d.tv;rendre()}else if(d.table){E.table=d.table;rendre()}else if(d.site!==undefined){E.site=d.site;E.nb=30;rendre()}else if('plus'in d){E.nb+=30;rendre()}
+ if(d.aller)aller(d.aller);else if(d.video)window.Pont.video(d.video);else if(d.page)window.Pont.ouvrir(d.page);else if(d.art){const a=tous().find(x=>x.u===d.art);if(a){E.ya=scrollY;E.art=a;rendre();scrollTo(0,0);if(!a.c)lireArticle(a)}}else if(d.match){if(E.detail===d.match)return;E.y=scrollY;E.detail=d.match;film=Date.now();rendre();scrollTo(0,0);chargerResume()}else if('retour'in d)retour();
+ else if(d.comp!==undefined){E.comp=d.comp;rendre()}else if(d.mois!==undefined){if(d.mois){E.mois=d.mois;rendre()}}else if(d.tv){E.tv=d.tv;rendre()}else if(d.table){E.table=d.table;rendre()}else if(b.id==='arc'){E.arc=!E.arc;E.am=E.as=E.ag='';E.nb=40;if(E.arc)ouvrirArchive();else rendre()}else if(d.am!==undefined){E.nb=40;choisirMois(d.am)}else if(d.as!==undefined){E.as=E.as===d.as?'':d.as;E.ag='';E.nb=40;rendre()}else if(d.ag!==undefined){E.ag=E.ag===d.ag?'':d.ag;E.nb=40;rendre()}else if(d.site!==undefined){E.site=d.site;E.nb=40;rendre()}else if('plus'in d){E.nb+=40;rendre()}
  else if(b.id==='rafraichir'){direct=0;actualiser(true);battement();if(E.detail)chargerResume()}});
+let att=0;$('#q').addEventListener('input',e=>{clearTimeout(att);att=setTimeout(()=>{E.q=e.target.value.trim();E.nb=40;rendre();if(E.q.length>1&&E.site!=='+')chercherPartout()},250)});$('#cerca').addEventListener('submit',e=>{e.preventDefault();$('#q').blur()});
 document.addEventListener('change',e=>{if(e.target.id==='pays'){E.pays=e.target.value;noter('pays',E.pays);rendre()}});
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
-async function nouvelleVersion(){try{const v=window.Pont.version(),r=await json('https://api.github.com/repos/MPFabio/Inter-tv/releases/latest'),n=+(r.tag_name||'').replace(/\D/g,'');if(v&&n>v){E.maj='https://github.com/MPFabio/Inter-tv/releases/latest/download/'+CLUB.apk;rendre()}}catch(e){}}
+async function nouvelleVersion(){try{const v=window.Pont.version(),r=await json('https://api.github.com/repos/'+NOM_DEPOT+'/releases/latest'),n=+(r.tag_name||'').replace(/\D/g,'');if(v&&n>v){E.maj='https://github.com/'+NOM_DEPOT+'/releases/latest/download/'+CLUB.apk;rendre()}}catch(e){}}
 $('#club').textContent=CLUB.nom;if(!CLUB.comp.includes('uefa.champions'))delete TACHES.ucl;
 rendre();actualiser();battement();nouvelleVersion();
