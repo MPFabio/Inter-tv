@@ -4,21 +4,27 @@
 
 - **Allemagne** : DAZN 1
 - **Danemark** : SPORT LIVE
-- **Espagne** : DAZN 1, DAZN 1 Bar
+- **Espagne** : DAZN 1
 - **France** : DAZN 1
-- **Italie** : Canale 5, Inter TV
+- **Italie** : Canale 5
 - **Pays-Bas** : Ziggo Sport 1
-- **Pologne** : Polsat Sport, Polsat Sport 1, Polsat Sport HD
-- **Portugal** : SPORT TV3 HD, Sport TV 3
+- **Pologne** : Polsat Sport, Polsat Sport 1
+- **Portugal** : SPORT TV3
 - **Russie** : Матч!, Матч! Футбол 1
+
+Diffuseur habituel, non confirmé : Norvège (VG TV) ; Suisse (Sunrise TV)
 
 ## Inter – Sassuolo (2027-01-03T11:30Z)
 
 Pas encore dans les grilles.
 
+Diffuseur habituel, non confirmé : France (DAZN) ; Italie (DAZN, Sky (certains matchs)) ; Russie (Match TV) ; Norvège (VG+) ; Danemark (TV 2 Sport) ; Suède (TV4) ; Suisse (DAZN, Sky Sport) ; Roumanie (Digi Sport, Prima Sport) ; Pays-Bas (Ziggo Sport) ; Pologne (Eleven Sports) ; Allemagne (DAZN) ; Espagne (DAZN) ; Portugal (Sport TV)
+
 ## Lazio – Inter (2027-01-06T19:45Z)
 
 Pas encore dans les grilles.
+
+Diffuseur habituel, non confirmé : France (DAZN) ; Italie (DAZN, Sky (certains matchs)) ; Russie (Match TV) ; Norvège (VG+) ; Danemark (TV 2 Sport) ; Suède (TV4) ; Suisse (DAZN, Sky Sport) ; Roumanie (Digi Sport, Prima Sport) ; Pays-Bas (Ziggo Sport) ; Pologne (Eleven Sports) ; Allemagne (DAZN) ; Espagne (DAZN) ; Portugal (Sport TV)
 
 ## Grilles
 
