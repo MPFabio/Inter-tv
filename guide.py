@@ -29,6 +29,13 @@ ALIAS = {"Inter": ["inter milan", "inter mailand", "inter milano", "inter de mil
  "Frosinone": ["frosinone", "фрозиноне", "φροζινονε"], "Genoa": ["genoa", "дженоа", "τζενοα"], "Roma": ["as roma", "roma", "rom", "рома", "ρομα"],
  "Monza": ["monza", "монца", "μοντσα"], "Como": ["como 1907", "como", "комо", "κομο"], "Lecce": ["lecce", "лечче", "λετσε"]}
 
+# Certaines grilles (Suède) donnent le stade au lieu des équipes.
+STADES = {"Inter": "san siro|meazza", "Milan": "san siro|meazza", "Lazio": "olimpico", "Roma": "olimpico", "Parma": "tardini", "Napoli": "maradona",
+ "Juventus": "allianz stadium|juventus stadium", "Fiorentina": "franchi", "Udinese": "friuli|bluenergy", "Torino": "olimpico grande torino", "Genoa": "ferraris|marassi",
+ "Monza": "brianteo|u-power", "Como": "sinigaglia", "Sassuolo": "mapei|citta del tricolore", "Slovan Bratislava": "tehelne pole"}
+FOOT_ITALIEN = re.compile(r"serie a\b|supercoppa|coppa italia|champions league|italien|italia")
+SANS_DIRECT = re.compile(r"^inter tv")  # chaîne du club : commentaires, pas les images du match
+
 def plat(s):
     s = unicodedata.normalize("NFKD", (s or "").lower())
     return re.sub(r"\s+", " ", "".join(c for c in s if not unicodedata.combining(c)))
@@ -51,6 +58,15 @@ def concerne(titre, desc, adv):
             if len(entre) <= 12 and re.search(r"[-–—:/]|\bvs?\b|\bx\b|\bgegen\b|\bcontre\b", entre): return True
     return False
 
+def par_stade(titre, desc, m, deb):
+    """Match reconnu à son stade : seulement si le programme commence autour du coup d'envoi."""
+    t = plat(titre + " " + desc); st = STADES.get(m["domicile"])
+    return bool(st and abs(deb - m["ko"]) <= timedelta(minutes=35) and FOOT_ITALIEN.search(t) and re.search(r"\b(?:" + st + ")", t))
+
+def nom_court(ch):
+    ch = re.sub(r"^\[[A-Z0-9]{4,}\]\s*|\s*(\[[A-Z]{2}\]|\([A-Z]{2}(,[\w-]+)?\))$", "", ch.strip())
+    return re.sub(r"\s*\(?\b(?:U?HD|FHD|4K|Bar)\)?$", "", ch).strip() or ch
+
 def date_xmltv(s):
     m = re.match(r"(\d{12})(\d\d)?\s*([+-]\d{4})?", s or "")
     if not m: return None
@@ -61,7 +77,7 @@ def pays_de(chaine, defaut):
     c = plat(chaine)
     for rx, p in PAR_NOM:
         if re.search(rx, c): return p
-    m = re.search(r"\[([A-Z]{2})\]|\(([A-Z]{2})(?:,[A-Z]{2})?\)", chaine)
+    m = re.search(r"\[([A-Z]{2})\]|\(([A-Z]{2})(?:,[\w-]+)?\)", chaine)
     if m: return CODES.get(m[1] or m[2])
     return defaut
 
@@ -83,14 +99,15 @@ def lire(feed, matchs):
             if deb:
                 fin = max(fin or deb, deb); stop = stop or deb + timedelta(hours=2)
                 titre = " ".join([e.findtext("title") or "", e.findtext("sub-title") or ""]); desc = e.findtext("desc") or ""
-                if INTER.search(plat(titre + " " + desc)):
-                    for m in matchs:
-                        if deb - timedelta(days=4) < m["ko"] < stop + timedelta(days=1) and concerne(titre, desc, m["adv"]):
+                nomme = INTER.search(plat(titre + " " + desc))
+                for m in matchs:
+                    if deb - timedelta(days=4) < m["ko"] < stop + timedelta(days=1):
+                        if (nomme and concerne(titre, desc, m["adv"])) or par_stade(titre, desc, m, deb):
                             ch = chaines.get(e.get("channel"), e.get("channel")); p = pays_de(ch, feed.get("pays"))
-                            if p in PAYS:
+                            if p in PAYS and not SANS_DIRECT.search(plat(ch)):
                                 direct = deb <= m["ko"] + timedelta(minutes=15) and stop >= m["ko"] + timedelta(minutes=60)
                                 if direct or deb > m["ko"]:
-                                    trouves.append((m["id"], p, re.sub(r"\s*(\[[A-Z]{2}\]|\([A-Z]{2}(,[A-Z]{2})?\))$", "", ch), direct, deb.isoformat(), titre.strip(), feed["nom"]))
+                                    trouves.append((m["id"], p, nom_court(ch), direct, deb.isoformat(), titre.strip(), feed["nom"]))
             racine.clear()
     return trouves, {"programmes": n, "jusqu_au": fin and fin.isoformat()}
 
@@ -110,16 +127,22 @@ def main(feeds="feeds.json", sortie="guide.json"):
             tr = []; sources[f["nom"]] = {"ok": False, "erreur": f"{type(ex).__name__}: {ex}"[:160]}
         for i, p, ch, direct, deb, titre, src in tr:
             l = guide[i]["pays"].setdefault(p, [])
-            if not any(plat(x["chaine"]) == plat(ch) and x["debut"] == deb for x in l):
+            cle = lambda x: re.sub(r"\W", "", plat(x))
+            if not any(cle(x["chaine"]) == cle(ch) and (x["debut"] == deb or (x["direct"] and direct)) for x in l):
                 l.append({"chaine": ch, "direct": direct, "debut": deb, "titre": titre, "source": src})
         print(f["nom"], sources[f["nom"]], flush=True)
     for g in guide.values():
         for l in g["pays"].values(): l.sort(key=lambda x: (not x["direct"], x["debut"], x["chaine"]))
+    # Sans annonce dans les grilles, on indique le diffuseur habituel, séparément et sans le dire confirmé.
+    hab = json.load(open("habituels.json", encoding="utf-8"))
+    for g in guide.values():
+        g["habituel"] = {p: hab[p][g["competition"]] for p in PAYS if hab.get(p, {}).get(g["competition"]) and not any(x["direct"] for x in g["pays"].get(p, []))}
     if not any(s["ok"] for s in sources.values()): sys.exit("Aucune grille lisible : guide.json conservé tel quel.")
     json.dump({"maj": maintenant.isoformat(timespec="seconds"), "matchs": guide, "sources": sources}, open(sortie, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     r = ["# Guide TV de l'Inter", ""]
     for i, g in guide.items():
-        r += [f"## {g['domicile']} – {g['exterieur']} ({i})", ""] + ([f"- **{p}** : " + ", ".join(dict.fromkeys(x["chaine"] for x in l if x["direct"])) for p, l in sorted(g["pays"].items()) if any(x["direct"] for x in l)] or ["Pas encore dans les grilles."]) + [""]
+        r += [f"## {g['domicile']} – {g['exterieur']} ({i})", ""] + ([f"- **{p}** : " + ", ".join(dict.fromkeys(x["chaine"] for x in l if x["direct"])) for p, l in sorted(g["pays"].items()) if any(x["direct"] for x in l)] or ["Pas encore dans les grilles."])
+        r += ["", "Diffuseur habituel, non confirmé : " + " ; ".join(f"{p} ({c})" for p, c in g["habituel"].items()), ""] if g["habituel"] else [""]
     r += ["## Grilles", "", "| Grille | État | Jusqu'au |", "|---|---|---|"] + [f"| {k} | {'ok' if s['ok'] else s.get('erreur','vide')} | {(s.get('jusqu_au') or '')[:10]} |" for k, s in sources.items()]
     open("RESUME.md", "w", encoding="utf-8").write("\n".join(r) + "\n")
 if __name__ == "__main__": main(*sys.argv[1:])

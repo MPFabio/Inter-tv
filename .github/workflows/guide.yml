@@ -4,7 +4,8 @@ on:
     - cron: "17 5,10,15,18 * * *"
   workflow_dispatch:
   push:
-    paths: ["guide.py", "feeds.json", "matchs.json"]
+    paths: ["guide.py", "feeds.json", "matchs.json", "habituels.json"]
+    branches: [main]
 permissions:
   contents: write
 concurrency: guide
