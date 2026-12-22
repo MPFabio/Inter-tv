@@ -1,0 +1,1 @@
+[{"nom": "reel UK", "pays": "Royaume-Uni", "url": "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/UK_lite.xml.gz"}, {"nom": "langues", "pays": null, "url": "file:tests/langues.xml"}, {"nom": "panne", "pays": "France", "url": "file:absent.xml"}]

@@ -1,0 +1,17 @@
+[
+ {"nom": "FR1", "pays": "France", "url": "https://epgshare01.online/epgshare01/epg_ripper_FR1.xml.gz"},
+ {"nom": "IT1", "pays": "Italie", "url": "https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz"},
+ {"nom": "DE1", "pays": "Allemagne", "url": "https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz"},
+ {"nom": "CH1", "pays": "Suisse", "url": "https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz"},
+ {"nom": "ES1", "pays": "Espagne", "url": "https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz"},
+ {"nom": "NL1", "pays": "Pays-Bas", "url": "https://epgshare01.online/epgshare01/epg_ripper_NL1.xml.gz"},
+ {"nom": "PT1", "pays": "Portugal", "url": "https://epgshare01.online/epgshare01/epg_ripper_PT1.xml.gz"},
+ {"nom": "PL1", "pays": "Pologne", "url": "https://epgshare01.online/epgshare01/epg_ripper_PL1.xml.gz"},
+ {"nom": "DK1", "pays": "Danemark", "url": "https://epgshare01.online/epgshare01/epg_ripper_DK1.xml.gz"},
+ {"nom": "NO1", "pays": "Norvège", "url": "https://epgshare01.online/epgshare01/epg_ripper_NO1.xml.gz"},
+ {"nom": "SE1", "pays": "Suède", "url": "https://epgshare01.online/epgshare01/epg_ripper_SE1.xml.gz"},
+ {"nom": "RO1", "pays": "Roumanie", "url": "https://epgshare01.online/epgshare01/epg_ripper_RO1.xml.gz"},
+ {"nom": "RO2", "pays": "Roumanie", "url": "https://epgshare01.online/epgshare01/epg_ripper_RO2.xml.gz"},
+ {"nom": "viva-russia.ru", "pays": "Russie", "url": "https://epgshare01.online/epgshare01/epg_ripper_viva-russia.ru.xml.gz"},
+ {"nom": "iptvx (tous pays)", "pays": null, "url": "https://iptvx.one/epg/epg_noarch.xml.gz"}
+]
