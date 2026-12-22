@@ -34,7 +34,7 @@ const EUROPE=['uefa.champions','uefa.europa','uefa.europa.conf'],QUALIF=EUROPE.m
 const CLES=['matchs','sa','sonde','europe',...EUROPE,'coppa','stats','news','guide','hab','videos'];
 for(const k of CLES)try{const v=JSON.parse(localStorage.getItem('d_'+k));if(v)D[k]=v}catch(e){}
 // Si la liste des sites a changé (mise à jour de l'app), les news en mémoire sont à recharger tout de suite.
-try{const s=SITES.join();if(localStorage.getItem('sites')!==s){if(D.news)D.news.t=0;localStorage.setItem('sites',s)}}catch(e){}
+try{const s=SITES.join()+' 2';if(localStorage.getItem('sites')!==s){if(D.news){D.news.t=0;(D.news.v||[]).forEach(a=>delete a.c)}localStorage.setItem('sites',s)}}catch(e){}
 function garder(k,v){D[k]={t:Date.now(),v};try{localStorage.setItem('d_'+k,JSON.stringify(D[k]))}catch(e){}}
 const age=k=>D[k]?Date.now()-D[k].t:Infinity;
 
@@ -90,21 +90,37 @@ const rang=v=>/cinematic/i.test(v.t)?5:v.s!=='Serie A'&&/extended/i.test(v.t)?0:
 const genreVideo=v=>/cinematic/i.test(v.t)?'A bordo campo':/sintesi/i.test(v.t)||(v.s==='Serie A'&&/extended/i.test(v.t))?'Maxi sintesi':/extended/i.test(v.t)?'Sintesi estesa':/highlight|(champions|europa|conference) league/i.test(v.t)?'Highlights':'Video';
 
 // --- news ---
-const texte=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim();
+/** Retire les codes de mise en page laissés par certains sites ([caption …]…[/caption], [gallery …]) sans toucher aux crochets du texte ([ndr], […]). */
+const sansCodes=h=>(h||'').replace(/\[(caption|embed|video|audio)\b[^\]]*\](?:(?!\[\1\b)[\s\S]){0,1500}?\[\/\1\]/gi,' ').replace(/\[\/?[a-z][\w-]*\s+[\w-]+\s*=[^\]]*\]|\[\/[a-z][\w-]*\]|\[(?:caption|gallery|embed|video|audio|playlist|nextpage|more|toc)\]/gi,' ');
+const texte=h=>(new DOMParser().parseFromString(sansCodes(h),'text/html').body.textContent||'').replace(/\s+/g,' ').trim();
 const https=u=>/^https:\/\//.test(u||'')?u:'';
 /** Texte de l'article quand le flux du site le fournit en entier : une suite de [type, texte]. Sinon rien, et l'app ouvre la page. */
-function corpsArticle(h){if(!h)return;const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style,figure,iframe,table,.wp-block-embed').forEach(x=>x.remove());
- const b=[...d.body.querySelectorAll('p,h2,h3,h4,li,blockquote')].filter(x=>!x.parentElement.closest('p,li,blockquote')).map(x=>[/^H/.test(x.tagName)?'h':x.tagName==='LI'?'l':x.tagName==='BLOCKQUOTE'?'q':'p',x.textContent.replace(/\s+/g,' ').trim()]).filter(([,t])=>t&&!/^(leggi anche|l.articolo .* proviene da|segui .* su (google|whatsapp|telegram))/i.test(t));
+function corpsArticle(h){if(!h)return;const d=new DOMParser().parseFromString(sansCodes(h),'text/html');d.querySelectorAll('script,style,figure,iframe,table,.wp-block-embed').forEach(x=>x.remove());
+ const b=[...d.body.querySelectorAll('p,h2,h3,h4,li,blockquote')].filter(x=>!x.parentElement.closest('p,li,blockquote')).flatMap(x=>{const k=/^H/.test(x.tagName)?'h':x.tagName==='LI'?'l':x.tagName==='BLOCKQUOTE'?'q':'p';x.querySelectorAll('br+br').forEach(y=>y.replaceWith('\n\n'));return x.textContent.split(/\n\s*\n/).map(t=>[k,t.replace(/\s+/g,' ').trim()])}).filter(([,t])=>t&&!/^(leggi anche|l.articolo .* proviene da|segui .* su (google|whatsapp|telegram))/i.test(t));
  return b.reduce((n,x)=>n+x[1].length,0)>=120?b.slice(0,80):undefined}
 /** Mode lecture : le texte de la page, sauf si le site la réserve à ses abonnés. Rend une suite de [type, texte], ou rien. */
-function extraire(h){const d=new DOMParser().parseFromString(h,'text/html');
+function extraire(h,min=120,images){const d=new DOMParser().parseFromString(sansCodes(h),'text/html');
  const reserve=[...d.querySelectorAll('script[type="application/ld+json"]')].some(x=>{try{const j=JSON.parse(x.textContent);return(Array.isArray(j)?j:j['@graph']||[j]).some(y=>/Article/.test(y['@type'])&&String(y.isAccessibleForFree).toLowerCase()==='false')}catch(e){return false}});if(reserve)return;
+ d.querySelectorAll('#article-content article,.dm-player-container').forEach(x=>x.remove());
+ const photos=images?[...d.querySelectorAll('#article-content img,[itemprop=articleBody] img,div.entry-content img')].map(x=>https(x.getAttribute('src'))).filter(Boolean):[];
  d.querySelectorAll('script,style,noscript,figure,iframe,table,form,ul,aside,nav,header,footer').forEach(x=>x.remove());
  const poids=x=>x.textContent.replace(/\s+/g,' ').length-2*[...x.querySelectorAll('a')].reduce((n,a)=>n+a.textContent.length,0);
- const c=[...d.querySelectorAll('#article-content,[itemprop=articleBody],div.text,span.text,div.testo,div.entry-content')].map(x=>[poids(x),x]).sort((a,b)=>b[0]-a[0])[0];if(!c||c[0]<120)return;
- c[1].querySelectorAll('br').forEach(x=>x.replaceWith('\n'));c[1].querySelectorAll('p,div,h2,h3,h4,li,blockquote').forEach(x=>{x.before('\n');x.after('\n')});
+ const c=[...d.querySelectorAll('#article-content,[itemprop=articleBody],div.text,span.text,div.testo,div.entry-content')].map(x=>[poids(x),x]).sort((a,b)=>b[0]-a[0])[0];if(!c||c[0]<min)return photos.length?photos.map(u=>['i',u]):undefined;
+ c[1].querySelectorAll('br').forEach(x=>x.replaceWith('\n'));c[1].querySelectorAll('p,div,h2,h3,h4,li,blockquote').forEach(x=>{if(/^H/.test(x.tagName))x.textContent='\u0001'+x.textContent.replace(/\s+/g,' ').trim();x.before('\n');x.after('\n')});
  let l=c[1].textContent.split(/\n+/).map(t=>t.replace(/\s+/g,' ').trim());const deb=l.findIndex(t=>/^vedi letture$/i.test(t)),fin=l.findIndex(t=>/^autore$/i.test(t));l=l.slice(deb+1,fin>deb?fin:undefined);
- return l.filter(t=>t.length>1&&!/^(©|foto di|autore:|leggi anche|vedi anche|segui |clicca qui|condividi|fonte:|visualizza questo post|un post condiviso|tweet$)/i.test(t)).slice(0,120).map(t=>['p',t])}
+ return l.filter(t=>t.length>1&&!/^(©|foto di|autore:|leggi anche|vedi anche|segui |clicca qui|condividi|fonte:|visualizza questo post|un post condiviso|tweet$)/i.test(t)).slice(0,120).map(t=>t[0]==='\u0001'?['h',t.slice(1).trim()]:['p',t]).filter(x=>x[1]).concat(photos.map(u=>['i',u]))}
+/** Article découpé en fiches (adresse/2/, adresse/3/…) : leur nombre, ou 1. */
+function nbFiches(h,u){const b=new URL(u).pathname.replace(/\/*$/,'/'),d=new DOMParser().parseFromString(h,'text/html');let n=1;
+ d.querySelectorAll('a[href]').forEach(a=>{let p;try{p=new URL(a.getAttribute('href'),u)}catch(e){return}const m=p.host===new URL(u).host&&p.pathname.startsWith(b)&&p.pathname.slice(b.length).match(/^(\d{1,2})\/?$/);if(m)n=Math.max(n,+m[1])});
+ if(n>1)d.querySelectorAll('nav p,nav span').forEach(x=>{const m=x.textContent.trim().match(/^\d+ di (\d{1,2})$/);if(m)n=Math.max(n,+m[1])});return Math.min(n,60)}
+/** Lit l'article en entier. Les fiches sont réunies à la suite ; vu(texte, lues, total) suit l'avancement. */
+async function lireTout(a,vu){const h=await lire(a.u),n=nbFiches(h,a.u);if(n<2)return{c:extraire(h)};
+ const p=[extraire(h,1,1)],b=a.u.replace(/[?#].*$/,'').replace(/\/*$/,'/');let k=2,lues=1,manque=0;
+ const nom=x=>x.split('/').pop().replace(/(-\d+x\d+)?\.\w+$/,''),suite=fin=>{const l=[];for(let i=0;i<n&&(fin||p[i]!==undefined);i++)l.push(...(p[i]||[]));
+  const nb={};l.forEach(([t,x])=>{if(t==='i')nb[nom(x)]=(nb[nom(x)]||0)+1});return l.filter(([t,x])=>t!=='i'||(nb[nom(x)]===1&&nom(x)!==nom(a.i||'')))};
+ vu(suite(),1,n);
+ await Promise.all([1,2,3].map(async()=>{while(k<=n){const i=k++;try{p[i-1]=extraire(await lire(b+i+'/'),1,1)||[]}catch(e){p[i-1]=null;manque++}lues++;vu(suite(),lues,n)}}));
+ return{c:suite(1),manque}}
 function articles(site,xml){const d=new DOMParser().parseFromString(xml.trim(),'text/xml');if(d.querySelector('parsererror'))throw Error('flux illisible');
  return[...d.getElementsByTagName('item')].map(i=>{const g=n=>i.getElementsByTagName(n)[0],t=n=>g(n)?.textContent||'';
   const corps=t('description')+t('content:encoded'),img=https(g('media:thumbnail')?.getAttribute('url'))||https([...i.getElementsByTagName('media:content')].find(x=>/image|jpg|jpeg|png|webp/i.test((x.getAttribute('medium')||'')+(x.getAttribute('type')||'')+x.getAttribute('url')))?.getAttribute('url'))||https(g('enclosure')?.getAttribute('url'))||https(corps.match(/<img[^>]+src="([^"]+)"/)?.[1]);
