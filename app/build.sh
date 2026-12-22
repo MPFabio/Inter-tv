@@ -12,14 +12,14 @@ javac --release 17 -encoding UTF-8 -classpath "$JAR" -d sortie/classes $(find ja
 for CLUB in inter lazio; do
   T="sortie/$CLUB"; mkdir -p "$T"
   cp -r assets "$T/assets"; cp "clubs/$CLUB/club.js" "clubs/$CLUB/theme.css" ../habituels.json "$T/assets/"
-  echo "const NOM_DEPOT='${GITHUB_REPOSITORY:-MPFabio/Inter-tv}';" > "$T/assets/depot.js"
+  echo "const NOM_DEPOT='${GITHUB_REPOSITORY:-MPFabio/calcio-tv}';" > "$T/assets/depot.js"
   sed "s/PAQUET/fr.mpfabio.${CLUB}tv/" AndroidManifest.xml > "$T/AndroidManifest.xml"
   "$OUTILS/aapt2" compile --dir res -o "$T/commun.zip"
   "$OUTILS/aapt2" compile --dir "clubs/$CLUB/res" -o "$T/club.zip"
   "$OUTILS/aapt2" link -o "$T/base.apk" -I "$JAR" --manifest "$T/AndroidManifest.xml" -A "$T/assets" --version-code "$N" --version-name "1.$N" "$T/commun.zip" "$T/club.zip"
   (cd sortie && zip -q "$CLUB/base.apk" classes.dex)
   "$OUTILS/zipalign" -f 4 "$T/base.apk" "$T/aligne.apk"
-  APK="sortie/$(echo "$CLUB" | cut -c1 | tr a-z A-Z)$(echo "$CLUB" | cut -c2-)-tv.apk"
+  APK="sortie/Tutto-$(echo "$CLUB" | cut -c1 | tr a-z A-Z)$(echo "$CLUB" | cut -c2-).apk"
   "$OUTILS/apksigner" sign --ks signature.keystore --ks-pass pass:inter-tv --out "$APK" "$T/aligne.apk"
   "$OUTILS/apksigner" verify --verbose "$APK" | head -1
   "$OUTILS/aapt2" dump badging "$APK" | head -1
