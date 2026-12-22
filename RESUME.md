@@ -18,13 +18,13 @@ Diffuseur habituel, non confirmé : Norvège (VG TV) ; Suisse (Sunrise TV)
 
 Pas encore dans les grilles.
 
-Diffuseur habituel, non confirmé : France (DAZN) ; Italie (DAZN, Sky (certains matchs)) ; Russie (Match TV) ; Norvège (VG+) ; Danemark (TV 2 Sport) ; Suède (TV4) ; Suisse (DAZN, Sky Sport) ; Roumanie (Digi Sport, Prima Sport) ; Pays-Bas (Ziggo Sport) ; Pologne (Eleven Sports) ; Allemagne (DAZN) ; Espagne (DAZN) ; Portugal (Sport TV)
+Diffuseur habituel, non confirmé : France (DAZN) ; Italie (DAZN, Sky (alcune partite)) ; Russie (Match TV) ; Norvège (VG+) ; Danemark (TV 2 Sport) ; Suède (TV4) ; Suisse (DAZN, Sky Sport) ; Roumanie (Digi Sport, Prima Sport) ; Pays-Bas (Ziggo Sport) ; Pologne (Eleven Sports) ; Allemagne (DAZN) ; Espagne (DAZN) ; Portugal (Sport TV)
 
 ## Lazio – Inter (2027-01-06T19:45Z)
 
 Pas encore dans les grilles.
 
-Diffuseur habituel, non confirmé : France (DAZN) ; Italie (DAZN, Sky (certains matchs)) ; Russie (Match TV) ; Norvège (VG+) ; Danemark (TV 2 Sport) ; Suède (TV4) ; Suisse (DAZN, Sky Sport) ; Roumanie (Digi Sport, Prima Sport) ; Pays-Bas (Ziggo Sport) ; Pologne (Eleven Sports) ; Allemagne (DAZN) ; Espagne (DAZN) ; Portugal (Sport TV)
+Diffuseur habituel, non confirmé : France (DAZN) ; Italie (DAZN, Sky (alcune partite)) ; Russie (Match TV) ; Norvège (VG+) ; Danemark (TV 2 Sport) ; Suède (TV4) ; Suisse (DAZN, Sky Sport) ; Roumanie (Digi Sport, Prima Sport) ; Pays-Bas (Ziggo Sport) ; Pologne (Eleven Sports) ; Allemagne (DAZN) ; Espagne (DAZN) ; Portugal (Sport TV)
 
 ## Grilles
 
