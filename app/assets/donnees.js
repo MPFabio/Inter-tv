@@ -1,12 +1,12 @@
 'use strict';
 // Sources, lecture et mise en forme des données. Rien ici ne touche à l'affichage.
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/soccer/',ESPN2='https://site.api.espn.com/apis/v2/sports/soccer/',BRUT='https://raw.githubusercontent.com/'+NOM_DEPOT,DEPOT=BRUT+'/main/';
-const COMP={'ita.1':'Serie A','uefa.champions':'Ligue des champions','ita.coppa_italia':'Coppa Italia','ita.super_cup':"Supercoupe d'Italie"};
+const COMP={'ita.1':'Serie A','uefa.champions':'Ligue des champions','uefa.europa':'Ligue Europa','uefa.europa.conf':'Ligue Conférence','uefa.champions_qual':'Ligue des champions','uefa.europa_qual':'Ligue Europa','uefa.europa.conf_qual':'Ligue Conférence','ita.coppa_italia':'Coppa Italia','ita.super_cup':"Supercoupe d'Italie"};
 const PAYS=['France','Italie','Russie','Norvège','Danemark','Suède','Suisse','Roumanie','Pays-Bas','Pologne','Allemagne','Espagne','Portugal'];
 const SITES=CLUB.sites;
 const COURTS={Internazionale:'Inter','AC Milan':'Milan','AS Roma':'Roma','Paris Saint-Germain':'Paris SG','Borussia Dortmund':'Dortmund','Feyenoord Rotterdam':'Feyenoord','Bayern Munich':'Bayern','Manchester United':'Man. United','Manchester City':'Man. City','Slovan Bratislava':'Slovan','FC Porto':'Porto','VfB Stuttgart':'Stuttgart','LASK Linz':'LASK','Shakhtar Donetsk':'Shakhtar','Hellas Verona':'Verona','TBD Home':'Da definire','TBD Away':'Da definire'};
 // Affichage en italien ; les clés françaises restent celles du guide TV.
-const COMP_IT={'ita.1':'Serie A','uefa.champions':'Champions League','ita.coppa_italia':'Coppa Italia','ita.super_cup':'Supercoppa Italiana'};
+const COMP_IT={'ita.1':'Serie A','uefa.champions':'Champions League','uefa.europa':'Europa League','uefa.europa.conf':'Conference League','uefa.champions_qual':'Champions League, preliminari','uefa.europa_qual':'Europa League, preliminari','uefa.europa.conf_qual':'Conference League, preliminari','ita.coppa_italia':'Coppa Italia','ita.super_cup':'Supercoppa Italiana'};
 const PAYS_IT={France:'Francia',Italie:'Italia',Russie:'Russia','Norvège':'Norvegia',Danemark:'Danimarca','Suède':'Svezia',Suisse:'Svizzera',Roumanie:'Romania','Pays-Bas':'Paesi Bassi',Pologne:'Polonia',Allemagne:'Germania',Espagne:'Spagna',Portugal:'Portogallo'};
 // Couleurs des maillots : [principale, seconde, motif] ; r = rayures, m = moitiés, c = cerceaux, u = uni avec col et manches.
 const MAILLOTS={Inter:['#0a5bd3','#000','r'],Milan:['#d8102a','#000','r'],Juventus:['#fff','#000','r'],Lazio:['#86cdf5','#fff','u'],Roma:['#8c1d2f','#f3b43f','u'],Napoli:['#12a0e0','#fff','u'],Atalanta:['#1c6cc4','#000','r'],
@@ -29,7 +29,9 @@ const json=async u=>JSON.parse(await lire(u));
 
 // --- mémoire : la dernière version connue s'affiche tout de suite, même hors connexion ---
 const D={};
-const CLES=['matchs','sa','ucl','coppa','stats','news','guide','hab','videos'];
+// Coupes d'Europe : aucune n'est fixée d'avance, l'app regarde chaque jour où le club est engagé.
+const EUROPE=['uefa.champions','uefa.europa','uefa.europa.conf'],QUALIF=EUROPE.map(l=>l+'_qual');
+const CLES=['matchs','sa','sonde','europe',...EUROPE,'coppa','stats','news','guide','hab','videos'];
 for(const k of CLES)try{const v=JSON.parse(localStorage.getItem('d_'+k));if(v)D[k]=v}catch(e){}
 // Si la liste des sites a changé (mise à jour de l'app), les news en mémoire sont à recharger tout de suite.
 try{const s=SITES.join();if(localStorage.getItem('sites')!==s){if(D.news)D.news.t=0;localStorage.setItem('sites',s)}}catch(e){}
@@ -43,9 +45,16 @@ function match(e,lg){const c=e.competitions[0],st=(c.status||e.status||{}),ty=st
  if(c.details)m.faits=c.details.filter(d=>(d.scoringPlay||d.redCard)&&!d.shootout).map(d=>({m:d.clock?.displayValue||'',eq:d.team?.id,j:d.athletesInvolved?.[0]?.shortName||'',g:!!d.scoringPlay,p:!!d.penaltyKick,csc:!!d.ownGoal}));
  return m}
 const parDate=(x,y)=>x.date<y.date?-1:x.date>y.date?1:0;
-function fusion(nouveaux){const t=new Map((D.matchs?.v||[]).map(m=>[m.id,m]));for(const m of nouveaux){const v=t.get(m.id);t.set(m.id,{...m,faits:m.faits||v?.faits,h:{...m.h,c:m.h.c||v?.h.c},a:{...m.a,c:m.a.c||v?.a.c}})}return[...t.values()].sort(parDate)}
-async function chargerMatchs(){const r=await Promise.allSettled(CLUB.comp.flatMap(l=>['','?fixture=true'].map(async s=>(await json(ESPN+l+'/teams/'+CLUB.id+'/schedule'+s)).events.map(e=>match(e,l)))));
- const ok=r.filter(x=>x.status==='fulfilled');if(!ok.length)throw r[0].reason;garder('matchs',fusion(ok.flatMap(x=>x.value)));const m=enCours();if(m)try{await chargerDirect(m)}catch(e){}}
+/** Saison d'une date : de juillet à juin, désignée par son année de départ. */
+const saison=d=>{const x=new Date(d);return x.getFullYear()-(x.getMonth()<6?1:0)};
+/** Dès que les matchs de la nouvelle saison sont connus et qu'elle a commencé, l'ancienne disparaît. */
+const garderSaison=l=>{const s=saison(Date.now());return l.some(m=>saison(m.date)>=s)?l.filter(m=>saison(m.date)>=s):l};
+const joue=l=>(D.matchs?.v||[]).some(m=>m.lg===l);
+/** Coupes d'Europe disputées cette saison, et toutes les compétitions du club. */
+const europe=()=>EUROPE.filter(joue),comps=()=>['ita.1',...QUALIF.filter(joue),...europe(),'ita.coppa_italia','ita.super_cup'];
+function fusion(nouveaux){const t=new Map((D.matchs?.v||[]).map(m=>[m.id,m]));for(const m of nouveaux){const v=t.get(m.id);t.set(m.id,{...m,faits:m.faits||v?.faits,h:{...m.h,c:m.h.c||v?.h.c},a:{...m.a,c:m.a.c||v?.a.c}})}return garderSaison([...t.values()].sort(parDate))}
+async function chargerMatchs(){const sonder=age('sonde')>864e5,r=await Promise.allSettled((sonder?['ita.1',...QUALIF,...EUROPE,'ita.coppa_italia','ita.super_cup']:comps()).flatMap(l=>['','?fixture=true'].map(async s=>(await json(ESPN+l+'/teams/'+CLUB.id+'/schedule'+s)).events.map(e=>match(e,l)))));
+ const ok=r.filter(x=>x.status==='fulfilled');if(!ok.length)throw r[0].reason;garder('matchs',fusion(ok.flatMap(x=>x.value)));if(sonder&&ok.length===r.length)garder('sonde',1);const m=enCours();if(m)try{await chargerDirect(m)}catch(e){}}
 const jourUS=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date(d)).replace(/-/g,'');
 async function chargerDirect(m){const e=(await json(ESPN+m.lg+'/scoreboard?dates='+jourUS(m.date))).events.find(x=>x.id===m.id);if(e)garder('matchs',fusion([match(e,m.lg)]))}
 /** Le match en cours, ou celui qui va commencer ou vient de finir sans que l'on ait son résultat. */
@@ -54,11 +63,12 @@ const enCours=()=>(D.matchs?.v||[]).find(m=>m.etat==='in'||(m.etat==='pre'&&m.su
 // --- classements et buteurs ---
 async function chargerTable(k,l){const en=(await json(ESPN2+l+'/standings')).children[0].standings.entries;
  garder(k,en.map(x=>{const s=Object.fromEntries(x.stats.map(y=>[y.name,y.displayValue]));return{id:x.team.id,n:court(x.team.displayName),r:+s.rank,j:s.gamesPlayed,v:s.wins,nu:s.ties,d:s.losses,df:s.pointDifferential,pt:s.points,z:x.note?.description||''}}).sort((a,b)=>a.r-b.r))}
-async function chargerStats(){const r={};await Promise.all(['ita.1','uefa.champions'].filter(l=>CLUB.comp.includes(l)).map(async l=>{for(const c of (await json(ESPN+l+'/statistics')).stats){
+async function chargerEurope(){const l=europe(),r=await Promise.allSettled(l.map(x=>chargerTable(x,x)));if(l.length&&r.every(x=>x.status==='rejected'))throw r[0].reason;garder('europe',l)}
+async function chargerStats(){const r={};await Promise.all(['ita.1',...europe()].map(async l=>{for(const c of (await json(ESPN+l+'/statistics')).stats){
  const t=c.leaders.map(x=>({j:x.athlete.displayName,e:court(x.athlete.team?.displayName),i:x.athlete.team?.id===CLUB.id,v:x.value}));r[l+(c.name==='goalsLeaders'?'_b':'_p')]={top:t.slice(0,15),inter:t.filter(x=>x.i)}}}));garder('stats',r)}
 function moisCoppa(){const s=D.matchs?.v?.find(m=>m.lg==='ita.1')?.date.slice(0,4)||new Date().getFullYear();return[s+'12',...['01','02','03','04','05'].map(m=>+s+1+m)]}
 async function chargerCoppa(){const r=await Promise.allSettled(moisCoppa().map(async m=>(await json(ESPN+'ita.coppa_italia/scoreboard?dates='+m)).events.map(e=>match(e,'ita.coppa_italia'))));
- const ok=r.filter(x=>x.status==='fulfilled');if(!ok.length)throw r[0].reason;const t=new Map((D.coppa?.v||[]).map(m=>[m.id,m]));ok.flatMap(x=>x.value).forEach(m=>t.set(m.id,m));garder('coppa',[...t.values()].sort(parDate))}
+ const ok=r.filter(x=>x.status==='fulfilled');if(!ok.length)throw r[0].reason;const t=new Map((D.coppa?.v||[]).map(m=>[m.id,m]));ok.flatMap(x=>x.value).forEach(m=>t.set(m.id,m));garder('coppa',garderSaison([...t.values()].sort(parDate)))}
 
 // --- guide TV ---
 async function chargerGuide(){garder('guide',JSON.parse(await lire(DEPOT+CLUB.dossier+'guide.json')));try{garder('hab',JSON.parse(await lire(DEPOT+'habituels.json')))}catch(e){if(!D.hab)garder('hab',await(await fetch('habituels.json')).json())}}
@@ -75,9 +85,9 @@ const maj_=s=>s.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),EN
 /** Vidéos d'un match : les deux équipes dans l'ordre du titre, publiées dans les dix jours, la plus complète d'abord. */
 function videosDe(m){if(m.etat!=='post')return[];const eq=t=>t.n==='Inter'?'INTER':(q=>'(?:'+[q.replace('.','\\.'),EN_IT[q]].filter(Boolean).join('|')+')')(maj_(t.n)),h=eq(m.h),a=eq(m.a);
  const re=new RegExp('\\b'+h+'[A-Z ]*?\\s?(?:(\\d+)\\s?[-–]\\s?(\\d+)|[-–])\\s?[A-Z ]*?'+a+'\\b(?: (\\d+)[-–](\\d+))?'),t0=Date.parse(m.date);
- return(D.videos?.v||[]).filter(v=>{const d=Date.parse(v.d)-t0;if(d<0||d>10*864e5||(/serie a\b/i.test(v.t)&&m.lg!=='ita.1')||(/coppa italia/i.test(v.t)&&m.lg!=='ita.coppa_italia')||!/highlight|sintesi|champions league/i.test(v.t))return false;const x=maj_(v.t).match(re);if(!x)return false;const s=[x[1]??x[3],x[2]??x[4]];return s[0]===undefined||(s[0]===String(m.h.s)&&s[1]===String(m.a.s))}).sort((x,y)=>rang(x)-rang(y))}
+ return(D.videos?.v||[]).filter(v=>{const d=Date.parse(v.d)-t0;if(d<0||d>10*864e5||(/serie a\b/i.test(v.t)&&m.lg!=='ita.1')||(/coppa italia/i.test(v.t)&&m.lg!=='ita.coppa_italia')||!/highlight|sintesi|(champions|europa|conference) league/i.test(v.t))return false;const x=maj_(v.t).match(re);if(!x)return false;const s=[x[1]??x[3],x[2]??x[4]];return s[0]===undefined||(s[0]===String(m.h.s)&&s[1]===String(m.a.s))}).sort((x,y)=>rang(x)-rang(y))}
 const rang=v=>/cinematic/i.test(v.t)?5:v.s!=='Serie A'&&/extended/i.test(v.t)?0:/sintesi/i.test(v.t)?1:v.s!=='Serie A'?2:/extended/i.test(v.t)?3:4;
-const genreVideo=v=>/cinematic/i.test(v.t)?'A bordo campo':/sintesi/i.test(v.t)||(v.s==='Serie A'&&/extended/i.test(v.t))?'Maxi sintesi':/extended/i.test(v.t)?'Sintesi estesa':/highlight|champions league/i.test(v.t)?'Highlights':'Video';
+const genreVideo=v=>/cinematic/i.test(v.t)?'A bordo campo':/sintesi/i.test(v.t)||(v.s==='Serie A'&&/extended/i.test(v.t))?'Maxi sintesi':/extended/i.test(v.t)?'Sintesi estesa':/highlight|(champions|europa|conference) league/i.test(v.t)?'Highlights':'Video';
 
 // --- news ---
 const texte=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim();
