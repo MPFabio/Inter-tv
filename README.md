@@ -2,8 +2,8 @@
 
 Deux applications Android pour suivre l'Inter et la Lazio : score en direct, calendrier, chaînes TV dans 13 pays, classements, buteurs, news italiennes et résumés vidéo officiels.
 
-- **[Télécharger Inter TV](https://github.com/MPFabio/Inter-tv/releases/latest/download/Inter-tv.apk)**
-- **[Télécharger Lazio TV](https://github.com/MPFabio/Inter-tv/releases/latest/download/Lazio-tv.apk)**
+- **[Télécharger Inter TV](../../releases/latest/download/Inter-tv.apk)**
+- **[Télécharger Lazio TV](../../releases/latest/download/Lazio-tv.apk)**
 
 Android 8 ou plus récent.
 
@@ -12,6 +12,7 @@ Android 8 ou plus récent.
 - Les applications lisent directement les scores, les classements et les news, sans compte ni serveur.
 - `guide.py`, quatre fois par jour, lit des grilles TV publiques (`feeds.json`), y cherche les prochains matchs et écrit `guide.json`. `RESUME.md` en donne une version lisible, avec l'état de chaque grille.
 - `videos.py`, toutes les deux heures, complète `videos.json` avec les résumés des chaînes YouTube officielles.
+- `news.py`, trois fois par heure, garde douze mois de titres et de liens dans la branche `donnees` : ne pas la supprimer. Le texte des articles n'y est jamais copié.
 - `habituels.json` contient les diffuseurs habituels, affichés tant qu'un match n'est pas dans les grilles.
 - Les fichiers de l'Inter sont à la racine, ceux de la Lazio dans `lazio`.
 

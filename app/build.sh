@@ -11,6 +11,7 @@ javac --release 17 -encoding UTF-8 -classpath "$JAR" -d sortie/classes $(find ja
 for CLUB in inter lazio; do
   T="sortie/$CLUB"; mkdir -p "$T"
   cp -r assets "$T/assets"; cp "clubs/$CLUB/club.js" "clubs/$CLUB/theme.css" ../habituels.json "$T/assets/"
+  echo "const NOM_DEPOT='${GITHUB_REPOSITORY:-MPFabio/Inter-tv}';" > "$T/assets/depot.js"
   sed "s/PAQUET/fr.mpfabio.${CLUB}tv/" AndroidManifest.xml > "$T/AndroidManifest.xml"
   "$OUTILS/aapt2" compile --dir res -o "$T/commun.zip"
   "$OUTILS/aapt2" compile --dir "clubs/$CLUB/res" -o "$T/club.zip"
