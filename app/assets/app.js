@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ONGLETS=[['accueil','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['matchs','Partite','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'],['tv','TV','M3 6h18v12H3zM8 21h8'],['classements','Classifiche','M5 20V11M12 20V4M19 20v-6'],['news','Notizie','M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7']];
 const reg=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},noter=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const E={vue:'accueil',pays:reg('pays','France'),comp:'',mois:null,table:'sa',site:'',q:'',arc:false,am:'',as:'',ag:'',tv:null,detail:null,resume:null,art:null,nb:40,maj:null};
+const E={vue:'accueil',pays:reg('pays','France'),comp:'',mois:null,table:'sa',site:'',q:'',arc:false,am:'',as:'',ag:'',tv:null,detail:null,resume:null,art:null,nb:40,maj:null,etatMaj:''};
 if(!PAYS.includes(E.pays))E.pays='France';
 const f=(d,o)=>new Intl.DateTimeFormat('it-IT',o).format(new Date(d));
 const heure=d=>f(d,{hour:'2-digit',minute:'2-digit'}),cle=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')},maj1=s=>s[0].toUpperCase()+s.slice(1);
@@ -47,31 +47,33 @@ async function ouvrirArchive(){rendre();const l=await listeMois();if(E.arc&&!E.a
 /** La recherche commence dans la semaine, puis s'étend mois par mois à toute l'archive. */
 async function chercherPartout(){if(enRecherche||E.arc&&E.am)return;enRecherche=1;for(const m of await listeMois()){if(!E.q)break;if(!ARCH.l[m]){await chargerMois(m);rendre()}}enRecherche=0;rendre()}
 
+const MAJ={scarico:'Scarico l\'aggiornamento…',installo:'Installo… L\'app si chiuderà da sola: riaprila tra qualche secondo.',permesso:'Attiva «Consenti da questa origine» nella schermata che si apre, poi torna qui. Serve solo la prima volta.',annullato:'Aggiornamento annullato.',errore:'Aggiornamento non riuscito. Controlla la connessione.'};
+window.__maj=e=>{E.etatMaj=e;rendre()};
 const V={
 accueil(){const l=M(),vif=enCours(),fini=l.filter(m=>m.etat==='post'&&!reporte(m)),der=fini.at(-1),av=l.filter(m=>m.etat==='pre'&&m!==vif&&!reporte(m)&&Date.parse(m.date)>Date.now()),recent=der&&Date.now()-Date.parse(der.date)<18*36e5,h=vif||(recent?der:av[0]);
  if(!h)return vide('matchs','Nessuna partita in programma.');const suite=av.filter(m=>m!==h);
- return(E.maj?`<div class="info">È disponibile una nuova versione dell'app. <a href="${esc(E.maj)}">Scarica</a></div>`:'')+affiche(h)+(h.etat!=='post'?`<div class="tv"><span>${PAYS_IT[E.pays]}</span><span>${tele(h,E.pays)}</span></div>`:'')
+ return(E.maj?`<div class="info maj"><span>${MAJ[E.etatMaj]||`È disponibile la versione ${E.maj} dell'app.`}</span>${/scarico|installo/.test(E.etatMaj)?'':`<button data-maj>${E.etatMaj==='permesso'?'Continua':E.etatMaj==='errore'?'Riprova':'Aggiorna'}</button>`}</div>`:'')+affiche(h)+(h.etat!=='post'?`<div class="tv"><span>${PAYS_IT[E.pays]}</span><span>${tele(h,E.pays)}</span></div>`:'')
  +(()=>{const m=fini.slice(-3).reverse().find(x=>videosDe(x).length);return m?`<h2>Highlights</h2><p class="dim petit" style="margin:0">${esc(m.h.n)} – ${esc(m.a.n)}, ${esc(f(m.date,{day:'numeric',month:'long'}))}</p>`+videosDe(m).slice(0,2).map(v=>video(v,m)).join(''):''})()+`<h2>Prossime partite</h2>`+suite.slice(0,3).map(ligne).join('')+`<h2>Ultimi risultati</h2>`+fini.filter(m=>m!==h).slice(-4).reverse().map(ligne).join('')
  +`<h2>In primo piano</h2>`+(D.news?groupes().slice(0,5).map(article).join('')+'<button class="lien" data-aller="news">Tutte le notizie</button>':vide('news',''))},
 matchs(){const t=M();if(!t.length)return vide('matchs','Nessuna partita.');const mois=[...new Set(t.map(m=>cle(m.date)))].sort(),ici=cle(Date.now());if(!mois.includes(E.mois))E.mois=mois.includes(ici)?ici:mois.find(x=>x>ici)||mois.at(-1);
  const i=mois.indexOf(E.mois),[a,mo]=E.mois.split('-').map(Number),l=t.filter(m=>cle(m.date)===E.mois&&(!E.comp||m.lg===E.comp)),dec=(new Date(a,mo-1,1).getDay()+6)%7,nb=new Date(a,mo,0).getDate();
  let g='LMMJVSD'.split('').map(c=>`<span class="t">${c}</span>`).join('')+'<span class="t"></span>'.repeat(dec);
  for(let d=1;d<=nb;d++){const m=l.find(x=>new Date(x.date).getDate()===d),auj=new Date().toDateString()===new Date(a,mo-1,d).toDateString();g+=m?`<button data-match="${m.id}" class="${m.h.id===CLUB.id?'':'ext'}" aria-label="${esc(m.h.n+' contro '+m.a.n)}">${d}<small>${esc(m.h.id===CLUB.id?m.a.ab:m.h.ab)}</small></button>`:`<span${auj?' class="auj"':''}>${d}</span>`}
- return choix([['','Tutte'],...CLUB.comp.map(c=>[c,COMP_IT[c]])],E.comp,'comp')+`<div class="mois"><button data-mois="${mois[i-1]||''}" aria-label="Mese precedente"${i?'':' disabled'}>‹</button><h3>${esc(maj1(f(new Date(a,mo-1,1),{month:'long',year:'numeric'})))}</h3><button data-mois="${mois[i+1]||''}" aria-label="Mese successivo"${mois[i+1]?'':' disabled'}>›</button></div><div class="grille">${g}</div><p class="dim petit">Pieno: in casa. Solo bordo: in trasferta.</p>`+(l.map(ligne).join('')||'<p class="dim">Nessuna partita di questa competizione nel mese.</p>')},
+ return choix([['','Tutte'],...comps().map(c=>[c,COMP_IT[c]])],E.comp,'comp')+`<div class="mois"><button data-mois="${mois[i-1]||''}" aria-label="Mese precedente"${i?'':' disabled'}>‹</button><h3>${esc(maj1(f(new Date(a,mo-1,1),{month:'long',year:'numeric'})))}</h3><button data-mois="${mois[i+1]||''}" aria-label="Mese successivo"${mois[i+1]?'':' disabled'}>›</button></div><div class="grille">${g}</div><p class="dim petit">Pieno: in casa. Solo bordo: in trasferta.</p>`+(l.map(ligne).join('')||'<p class="dim">Nessuna partita di questa competizione nel mese.</p>')},
 tv(){const av=M().filter(m=>m.etat!=='post'&&!reporte(m)&&(m===enCours()||m.etat==='in'||Date.parse(m.date)>Date.now())).slice(0,6);if(!av.length)return vide('matchs','Nessuna partita in arrivo.');const m=av.find(x=>x.id===E.tv)||av[0];
  const ordre=[E.pays,...PAYS.filter(p=>p!==E.pays).sort((a,b)=>(chaines(m,b).sur.length>0)-(chaines(m,a).sur.length>0)||a.localeCompare(b,'fr'))],proche=Date.parse(m.date)-Date.now()<4*864e5;
  return choix(av.map(x=>[x.id,(x.h.id===CLUB.id?x.a.n:x.h.n)+' '+f(x.date,{day:'numeric',month:'numeric'})]),m.id,'tv')+`<h2>${esc(m.h.n)} – ${esc(m.a.n)}</h2><div class="dim">${esc(COMP_IT[m.lg])}. ${esc(quand(m))}</div>`
  +(proche?'':`<div class="info petit">I palinsesti escono pochi giorni prima della partita. Nel frattempo, ecco le emittenti abituali.</div>`)+ordre.map(p=>`<div class="tv"><span>${PAYS_IT[p]}</span><span>${tele(m,p)}</span></div>`).join('')
  +`<h3>Il mio paese</h3><select id="pays" aria-label="Il mio paese">${PAYS.map(p=>`<option value="${p}"${p===E.pays?' selected':''}>${PAYS_IT[p]}</option>`).join('')}</select><p class="dim petit">«Confermato»: la partita è nel palinsesto del canale. «Abituale»: il canale ha i diritti, ma la partita non è ancora nel suo palinsesto.${D.guide?' Guida aggiornata: '+ilya(Date.parse(D.guide.v.maj))+'.':''}</p>`},
-classements(){const T=[['sa','Serie A'],...(CLUB.comp.includes('uefa.champions')?[['ucl','Champions League']]:[]),['coppa','Coppa Italia'],['stats','Marcatori']],k=E.table;let h=choix(T,k,'table');if(!D[k])return h+vide(k,'');const v=D[k].v;
- if(k==='sa'||k==='ucl'){const z=n=>/^Champions|round of 16/.test(n)?'z1':/^Europa|playoffs/.test(n)?'z2':/Conference/.test(n)?'z3':/Releg/.test(n)?'zr':'';
+classements(){const T=[['sa','Serie A'],...europe().map(l=>[l,COMP_IT[l]]),['coppa','Coppa Italia'],['stats','Marcatori']];if(!T.some(x=>x[0]===E.table))E.table='sa';const k=E.table;let h=choix(T,k,'table');if(!D[k])return h+vide(k,'');const v=D[k].v;
+ if(k==='sa'||EUROPE.includes(k)){const z=n=>/^Champions|round of 16/.test(n)?'z1':/^Europa|playoffs/.test(n)?'z2':/Conference/.test(n)?'z3':/Releg/.test(n)?'zr':'';
   h+=`<table><tr><th></th><th>Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>DR</th><th>Pt</th></tr>${v.map(x=>`<tr class="${x.id===CLUB.id?'nous ':''}${z(x.z)}"><td>${x.r}</td><td>${maglia(x,'p')}${esc(x.n)}</td><td>${x.j}</td><td>${x.v}</td><td>${x.nu}</td><td>${x.d}</td><td>${esc(x.df)}</td><td><b>${x.pt}</b></td></tr>`).join('')}</table>`;
   const L=k==='sa'?[['or','Champions League'],['ciel','Europa League'],['vert','Conference League'],['rouge','Retrocessione']]:[['or','Ottavi di finale'],['ciel','Spareggi']];return h+`<p class="legende">${L.map(([c,n])=>`<span><i style="background:var(--${c})"></i>${n}</span>`).join(' ')}</p>`}
  if(k==='coppa'){const N={'round-of-16':'Ottavi di finale',quarterfinals:'Quarti di finale',semifinals:'Semifinali',final:'Finale'};
   for(const[s,n]of Object.entries(N)){const l=v.filter(m=>m.tour===s);if(l.length)h+=`<h3>${n}</h3>`+l.map(ligneCoppa).join('')}
   return h+'<p class="dim petit">I turni successivi compaiono appena si conoscono gli accoppiamenti.</p>'}
  const liste=(t,l,eq)=>`<h3>${t}</h3>`+(l?.length?l.map(x=>`<div class="tv${x.i&&eq?' nous':''}"><span>${esc(x.j)}${eq?`<br><span class="dim petit">${esc(x.e)}</span>`:''}</span><b>${x.v}</b></div>`).join(''):'<p class="dim">Nessuno per ora.</p>');
- return h+'<h2>'+CLUB.nom+'</h2>'+liste('Marcatori, Serie A',v['ita.1_b']?.inter)+liste('Assist, Serie A',v['ita.1_p']?.inter)+(CLUB.comp.includes('uefa.champions')?liste('Marcatori, Champions League',v['uefa.champions_b']?.inter):'')+'<p class="dim petit">Giocatori tra i primi 50 di ogni competizione.</p><h2>Serie A</h2>'+liste('Migliori marcatori',v['ita.1_b']?.top,1)+liste('Migliori assistman',v['ita.1_p']?.top,1)},
+ return h+'<h2>'+CLUB.nom+'</h2>'+liste('Marcatori, Serie A',v['ita.1_b']?.inter)+liste('Assist, Serie A',v['ita.1_p']?.inter)+europe().map(l=>liste('Marcatori, '+COMP_IT[l],v[l+'_b']?.inter)).join('')+'<p class="dim petit">Giocatori tra i primi 50 di ogni competizione.</p><h2>Serie A</h2>'+liste('Migliori marcatori',v['ita.1_b']?.top,1)+liste('Migliori assistman',v['ita.1_p']?.top,1)},
 news(){let h='';const M1=m=>maj1(f(m+'-15T12:00',{month:'long',year:'numeric'})),J=E.as?+E.as:0;
  if(E.arc){if(!ARCH.mois)h+=`<p class="dim petit">${ARCH.err?"L'archivio non risponde. Riprova tra poco.":'Caricamento…'}</p>`;else{h+=choix(ARCH.mois.map(m=>[m,M1(m)]),E.am,'am');
   if(E.am&&ARCH.l[E.am]){const du=tous().filter(a=>cle(a.d)===E.am&&(!E.site||a.s===E.site)),sem=[...new Set(du.map(a=>lundi(a.d)))];
@@ -111,11 +113,14 @@ function rendre(){const v=E.art?'article':E.detail?'detail':E.vue,html=V[v]();if
 
 // --- rythme : direct 30 s, classements 5 min les soirs de match, le reste plus rarement ---
 const erreurs=new Set(),dernier={};let charge=0,occupe={};
-const min=6e4,TACHES={matchs:[chargerMatchs,20,20],sa:[()=>chargerTable('sa','ita.1'),30,5],ucl:[()=>chargerTable('ucl','uefa.champions'),60,5],stats:[chargerStats,120,10],coppa:[chargerCoppa,360,60],guide:[chargerGuide,60,30],news:[chargerNews,10,10],videos:[chargerVideos,30,15]};
-async function tache(k){if(occupe[k])return;occupe[k]=1;charge++;dernier[k]=Date.now();rendre();try{await TACHES[k][0]();erreurs.delete(k)}catch(e){erreurs.add(k)}occupe[k]=0;charge--;$('#rafraichir').classList.toggle('charge',charge>0);rendre()}
+const min=6e4,TACHES={matchs:[chargerMatchs,20,20],sa:[()=>chargerTable('sa','ita.1'),30,5],europe:[chargerEurope,60,5],stats:[chargerStats,120,10],coppa:[chargerCoppa,360,60],guide:[chargerGuide,60,30],news:[chargerNews,10,10],videos:[chargerVideos,30,15]};
+async function tache(k){if(occupe[k])return;const avant=europe().join();occupe[k]=1;charge++;dernier[k]=Date.now();rendre();try{await TACHES[k][0]();erreurs.delete(k);}catch(e){erreurs.add(k)}occupe[k]=0;charge--;
+ // Le club a changé de coupe d'Europe : classement et buteurs suivent tout de suite.
+ if((k==='matchs'&&europe().join()!==(D.europe?.v||[]).join())||(k==='europe'&&europe().join()!==avant)){tache('europe');tache('stats')}
+ $('#rafraichir').classList.toggle('charge',charge>0);rendre()}
 function actualiser(force){if(document.hidden)return;const vif=!!enCours();for(const k in TACHES){const d=TACHES[k][vif?2:1]*min;if(force||(age(k)>d&&Date.now()-(dernier[k]||0)>Math.min(d,2*min)))tache(k)}$('#rafraichir').classList.toggle('charge',charge>0)}
 let direct=0,film=0;
-async function battement(){if(document.hidden)return;const m=enCours();if(m&&Date.now()-direct>28e3){direct=Date.now();try{await chargerDirect(m);const n=M().find(x=>x.id===m.id);if(n?.etat==='post')for(const k of['sa','ucl','stats','coppa'])if(TACHES[k])tache(k)}catch(e){}}
+async function battement(){if(document.hidden)return;const m=enCours();if(m&&Date.now()-direct>28e3){direct=Date.now();try{await chargerDirect(m);const n=M().find(x=>x.id===m.id);if(n?.etat==='post')for(const k of['sa','europe','stats','coppa'])tache(k)}catch(e){}}
  const x=E.detail&&M().find(y=>y.id===E.detail);if(x?.etat==='in'&&Date.now()-film>58e3){film=Date.now();chargerResume()}rendre()}
 setInterval(battement,1e4);setInterval(()=>actualiser(),min);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){direct=0;actualiser();battement()}});
@@ -123,12 +128,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){direct=0;
 function aller(v){E.vue=v;E.detail=E.art=null;E.nb=40;rendre();scrollTo(0,0)}
 window.retour=()=>{if(E.art){E.art=null;rendre();scrollTo(0,E.ya||0);return true}if(E.detail){E.detail=null;rendre();scrollTo(0,E.y||0);return true}if(E.vue==='news'&&(E.q||E.arc)){E.q=$('#q').value='';E.arc=false;E.nb=40;rendre();return true}if(E.vue!=='accueil'){aller('accueil');return true}return false};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.aller)aller(d.aller);else if(d.video)window.Pont.video(d.video);else if(d.page)window.Pont.ouvrir(d.page);else if(d.art){const a=tous().find(x=>x.u===d.art);if(a){E.ya=scrollY;E.art=a;rendre();scrollTo(0,0);if(!a.c)lireArticle(a)}}else if(d.match){if(E.detail===d.match)return;E.y=scrollY;E.detail=d.match;film=Date.now();rendre();scrollTo(0,0);chargerResume()}else if('retour'in d)retour();
+ if('maj'in d)window.Pont.mettreAJour(NOM_DEPOT,CLUB.apk);else if(d.aller)aller(d.aller);else if(d.video)window.Pont.video(d.video);else if(d.page)window.Pont.ouvrir(d.page);else if(d.art){const a=tous().find(x=>x.u===d.art);if(a){E.ya=scrollY;E.art=a;rendre();scrollTo(0,0);if(!a.c)lireArticle(a)}}else if(d.match){if(E.detail===d.match)return;E.y=scrollY;E.detail=d.match;film=Date.now();rendre();scrollTo(0,0);chargerResume()}else if('retour'in d)retour();
  else if(d.comp!==undefined){E.comp=d.comp;rendre()}else if(d.mois!==undefined){if(d.mois){E.mois=d.mois;rendre()}}else if(d.tv){E.tv=d.tv;rendre()}else if(d.table){E.table=d.table;rendre()}else if(b.id==='arc'){E.arc=!E.arc;E.am=E.as=E.ag='';E.nb=40;if(E.arc)ouvrirArchive();else rendre()}else if(d.am!==undefined){E.nb=40;choisirMois(d.am)}else if(d.as!==undefined){E.as=E.as===d.as?'':d.as;E.ag='';E.nb=40;rendre()}else if(d.ag!==undefined){E.ag=E.ag===d.ag?'':d.ag;E.nb=40;rendre()}else if(d.site!==undefined){E.site=d.site;E.nb=40;rendre()}else if('plus'in d){E.nb+=40;rendre()}
  else if(b.id==='rafraichir'){direct=0;actualiser(true);battement();if(E.detail)chargerResume()}});
 let att=0;$('#q').addEventListener('input',e=>{clearTimeout(att);att=setTimeout(()=>{E.q=e.target.value.trim();E.nb=40;rendre();if(E.q.length>1&&E.site!=='+')chercherPartout()},250)});$('#cerca').addEventListener('submit',e=>{e.preventDefault();$('#q').blur()});
 document.addEventListener('change',e=>{if(e.target.id==='pays'){E.pays=e.target.value;noter('pays',E.pays);rendre()}});
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
-async function nouvelleVersion(){try{const v=window.Pont.version(),r=await json('https://api.github.com/repos/'+NOM_DEPOT+'/releases/latest'),n=+(r.tag_name||'').replace(/\D/g,'');if(v&&n>v){E.maj='https://github.com/'+NOM_DEPOT+'/releases/latest/download/'+CLUB.apk;rendre()}}catch(e){}}
-$('#club').textContent=CLUB.nom;if(!CLUB.comp.includes('uefa.champions'))delete TACHES.ucl;
-rendre();actualiser();battement();nouvelleVersion();
+async function nouvelleVersion(){try{const v=window.Pont.version(),r=await json('https://api.github.com/repos/'+NOM_DEPOT+'/releases/latest'),n=+(r.tag_name||'').replace(/\D/g,'');if(v&&n>v&&r.assets?.some(a=>a.name===CLUB.apk)){E.maj=n;rendre()}}catch(e){}}
+$('#club').textContent=CLUB.nom;
+rendre();actualiser();battement();nouvelleVersion();setInterval(nouvelleVersion,6*36e5);

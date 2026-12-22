@@ -1,12 +1,19 @@
 package fr.mpfabio.intertv;
 
 import android.app.Activity;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageInstaller;
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.webkit.CookieManager;
@@ -25,6 +32,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -51,6 +59,8 @@ public class MainActivity extends Activity {
     private WebView page;
     private View pleinEcran;
     private WebChromeClient.CustomViewCallback finPleinEcran;
+    private String majEnAttente;
+    private BroadcastReceiver suiviMaj;
 
     @Override protected void onCreate(Bundle etat) {
         super.onCreate(etat);
@@ -206,7 +216,61 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void direMaj(String etat) { runOnUiThread(() -> { if (vue != null) vue.evaluateJavascript("__maj('" + etat + "')", null); }); }
+
+    /** Télécharge la dernière version et la confie à l'installateur d'Android, sans passer par le dossier Téléchargements. */
+    private void mettreAJour(final String adresse) {
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            majEnAttente = adresse;
+            direMaj("permesso");
+            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+            return;
+        }
+        majEnAttente = null;
+        direMaj("scarico");
+        reseau.execute(() -> {
+            try { installer(octets(adresse, 40_000_000)); } catch (Exception e) { direMaj("errore"); }
+        });
+    }
+
+    private void installer(byte[] apk) throws IOException {
+        PackageInstaller usine = getPackageManager().getPackageInstaller();
+        PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        p.setAppPackageName(getPackageName());
+        if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+        int id = usine.createSession(p);
+        try (PackageInstaller.Session s = usine.openSession(id)) {
+            try (OutputStream o = s.openWrite("app", 0, apk.length)) { o.write(apk); s.fsync(o); }
+            String action = getPackageName() + ".MAJ";
+            runOnUiThread(() -> suivreMaj(action));
+            direMaj("installo");
+            s.commit(PendingIntent.getBroadcast(this, id, new Intent(action).setPackage(getPackageName()),
+                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)).getIntentSender());
+        }
+    }
+
+    private void suivreMaj(String action) {
+        if (suiviMaj != null) return;
+        suiviMaj = new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) {
+                int etat = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+                if (etat == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                    Intent demande = i.getParcelableExtra(Intent.EXTRA_INTENT);
+                    if (demande != null) startActivity(demande);
+                } else if (etat == PackageInstaller.STATUS_FAILURE_ABORTED) direMaj("annullato");
+                else if (etat != PackageInstaller.STATUS_SUCCESS) direMaj("errore");
+            }
+        };
+        IntentFilter f = new IntentFilter(action);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(suiviMaj, f, Context.RECEIVER_NOT_EXPORTED); else registerReceiver(suiviMaj, f);
+    }
+
     private final class Pont {
+        @JavascriptInterface public void mettreAJour(String depot, String apk) {
+            if (depot == null || apk == null || !depot.matches("MPFabio/[\\w.-]+") || !apk.matches("[\\w-]+\\.apk")) return;
+            final String u = "https://github.com/" + depot + "/releases/latest/download/" + apk;
+            runOnUiThread(() -> MainActivity.this.mettreAJour(u));
+        }
         @JavascriptInterface public void lire(final int id, final String adresse) {
             reseau.execute(() -> {
                 String corps = null;
@@ -230,6 +294,11 @@ public class MainActivity extends Activity {
     private static String telecharger(String adresse) throws IOException {
         URL u = new URL(adresse);
         if (!"https".equals(u.getProtocol()) || !SOURCES.contains(u.getHost())) throw new IOException("source non prévue");
+        return new String(octets(adresse, TAILLE_MAX), StandardCharsets.UTF_8);
+    }
+
+    private static byte[] octets(String adresse, int max) throws IOException {
+        URL u = new URL(adresse);
         HttpURLConnection c = (HttpURLConnection) u.openConnection();
         try {
             c.setConnectTimeout(12000);
@@ -242,10 +311,10 @@ public class MainActivity extends Activity {
                 byte[] t = new byte[16384];
                 for (int n; (n = e.read(t)) > 0; ) {
                     b.write(t, 0, n);
-                    if (b.size() > TAILLE_MAX) throw new IOException("réponse trop lourde");
+                    if (b.size() > max) throw new IOException("réponse trop lourde");
                 }
             }
-            return new String(b.toByteArray(), StandardCharsets.UTF_8);
+            return b.toByteArray();
         } finally { c.disconnect(); }
     }
 
@@ -255,6 +324,6 @@ public class MainActivity extends Activity {
         vue.evaluateJavascript("window.retour&&retour()", r -> { if (!"true".equals(r)) finish(); });
     }
     @Override protected void onPause() { super.onPause(); vue.onPause(); if (page != null) page.onPause(); }
-    @Override protected void onResume() { super.onResume(); vue.onResume(); if (page != null) page.onResume(); }
-    @Override protected void onDestroy() { reseau.shutdownNow(); fermerPage(); vue.destroy(); vue = null; super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); vue.onResume(); if (page != null) page.onResume(); if (majEnAttente != null && getPackageManager().canRequestPackageInstalls()) mettreAJour(majEnAttente); }
+    @Override protected void onDestroy() { reseau.shutdownNow(); if (suiviMaj != null) unregisterReceiver(suiviMaj); fermerPage(); vue.destroy(); vue = null; super.onDestroy(); }
 }

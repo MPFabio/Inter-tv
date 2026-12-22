@@ -5,7 +5,7 @@ Deux applications Android pour suivre l'Inter et la Lazio : score en direct, cal
 - **[Télécharger Inter TV](../../releases/latest/download/Inter-tv.apk)**
 - **[Télécharger Lazio TV](../../releases/latest/download/Lazio-tv.apk)**
 
-Android 8 ou plus récent.
+Android 8 ou plus récent. Les versions suivantes s'installent depuis l'application elle-même.
 
 ## Fonctionnement
 
@@ -15,6 +15,7 @@ Android 8 ou plus récent.
 - `news.py`, trois fois par heure, garde douze mois de titres et de liens dans la branche `donnees` : ne pas la supprimer. Le texte des articles n'y est jamais copié.
 - `habituels.json` contient les diffuseurs habituels, affichés tant qu'un match n'est pas dans les grilles.
 - Les fichiers de l'Inter sont à la racine, ceux de la Lazio dans `lazio`.
+- Les coupes d'Europe ne sont pas fixées d'avance : l'application vérifie chaque jour dans laquelle le club est engagé et adapte ses onglets. Chaque nouvelle saison remplace la précédente à partir du 1er juillet.
 
 ## Modifier
 

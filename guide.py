@@ -34,7 +34,7 @@ ALIAS = {"Inter": ["inter milan", "inter mailand", "inter milano", "inter de mil
 STADES = {"Inter": "san siro|meazza", "Milan": "san siro|meazza", "Lazio": "olimpico(?! grande)(?! di torino)", "Roma": "olimpico(?! grande)(?! di torino)", "Parma": "tardini", "Napoli": "maradona",
  "Juventus": "allianz stadium|juventus stadium", "Fiorentina": "franchi", "Udinese": "friuli|bluenergy", "Torino": "olimpico grande torino", "Genoa": "ferraris|marassi",
  "Monza": "brianteo|u-power", "Como": "sinigaglia", "Sassuolo": "mapei|citta del tricolore", "Slovan Bratislava": "tehelne pole"}
-FOOT_ITALIEN = re.compile(r"serie a\b|supercoppa|coppa italia|champions league|italien|italia")
+FOOT_ITALIEN = re.compile(r"serie a\b|supercoppa|coppa italia|champions league|europa league|conference league|italien|italia")
 SANS_DIRECT = re.compile(r"^inter tv|^lazio style")  # chaîne du club : commentaires, pas les images du match
 
 def plat(s):
@@ -113,7 +113,7 @@ def lire(feed, matchs):
             racine.clear()
     return trouves, {"programmes": n, "jusqu_au": fin and fin.isoformat()}
 
-COMPETITIONS = {"ita.1": "Serie A", "uefa.champions": "Ligue des champions", "ita.coppa_italia": "Coppa Italia", "ita.super_cup": "Supercoupe d'Italie"}
+COMPETITIONS = {"ita.1": "Serie A", "uefa.champions": "Ligue des champions", "uefa.europa": "Ligue Europa", "uefa.europa.conf": "Ligue Conférence", "ita.coppa_italia": "Coppa Italia", "ita.super_cup": "Supercoupe d'Italie"}
 COURTS = {"Internazionale": "Inter", "AC Milan": "Milan", "AS Roma": "Roma"}
 
 def calendrier(ident, dossier):
