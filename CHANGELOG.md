@@ -2,6 +2,13 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.40, 23 décembre 2026
+
+- Avis dessinés dans le style des animations : une bannière quand le but tombe, un grand dessin quand on déplie l'avis. But, but adverse, but annulé, carton rouge, avant-match et résultat final.
+- Chaque avis reste séparé : le téléphone ne les empile plus.
+- Nouvelle icône sur l'écran du téléphone.
+- Cette version demande une réinstallation, proposée par l'app.
+
 ## Version 1.39, 23 décembre 2026
 
 - Nouveau style pour toute l'app, celui des animations : fond aux couleurs du club, trames de points, contours à l'encre, lettres d'affiche. L'Inter en bleu et noir, le Milan en rouge et noir, la Lazio en clair, blanc et celeste.

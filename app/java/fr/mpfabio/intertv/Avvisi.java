@@ -86,7 +86,30 @@ final class Avvisi {
             .setStyle(new Notification.BigTextStyle().bigText(testo)).setContentIntent(apri(c, partita)).setAutoCancel(true).setOnlyAlertOnce(true);
     }
 
-    private static void inviare(Context c, String tag, Notification.Builder b) { if (permis(c)) gestore(c).notify(tag, 2, b.build()); }
+    /** Chaque avis forme son propre groupe : Android ne les empile pas et montre le dessin en grand. */
+    private static void inviare(Context c, String tag, Notification.Builder b) { if (permis(c)) gestore(c).notify(tag, 2, b.setGroup(tag).build()); }
+
+    /** Ajoute le dessin : la petite image à droite du texte, la grande quand l'avis est déplié. */
+    private static Notification.Builder disegna(Context c, Notification.Builder b, String[] tinta, boolean noi, String titolo, String sinistra, String destra, int simbolo, String testo) {
+        android.graphics.Bitmap g = Vignetta.grande(c, tinta, noi, Vignetta.su(titolo), Vignetta.su(sinistra), Vignetta.su(destra), simbolo), p = Vignetta.piccola(tinta, noi, simbolo);
+        if (p != null) b.setLargeIcon(p);
+        android.graphics.Bitmap s = Vignetta.striscia(c, tinta, noi, Vignetta.su(titolo), Vignetta.su(sinistra), Vignetta.su(destra), simbolo);
+        if (s != null) {
+            android.widget.RemoteViews v = new android.widget.RemoteViews(c.getPackageName(), c.getResources().getIdentifier("striscia", "layout", c.getPackageName()));
+            int id = c.getResources().getIdentifier("striscia", "id", c.getPackageName());
+            v.setImageViewBitmap(id, s);
+            v.setContentDescription(id, titolo + " " + sinistra + ", " + destra);
+            b.setCustomHeadsUpContentView(v);
+        }
+        return g == null ? b : b.setStyle(new Notification.BigPictureStyle().bigPicture(g).bigLargeIcon((android.graphics.Bitmap) null).setSummaryText(testo));
+    }
+    private static String[] tinta(Context c, Partite.Partita p, String q) {
+        JSONObject e = Partite.equipe(c, p, q, true);
+        return new String[]{e.optString("a", "#56617a"), e.optString("b", "#ffffff"), e.optString("k", "u")};
+    }
+    private static boolean noi(Context c, Partite.Partita p, String q) { return Partite.testo(c, "club_id").equals(p.squadra(q)); }
+    private static String nostra(Context c, Partite.Partita p) { return noi(c, p, "h") ? "h" : "a"; }
+    private static String punti(Partite.Partita p) { return p.score().replace(" ", ""); }
 
     /** L'app vient d'être mise à jour à la demande de l'utilisateur ; l'avis part dès qu'elle est rouverte. */
     static void aggiornata(Context c) { inviare(c, "app", base(c, "app", null, "Aggiornamento completato", "Tocca per riaprire " + Partite.testo(c, "nom") + ".").setTimeoutAfter(10 * 60_000L)); }
@@ -100,8 +123,9 @@ final class Avvisi {
         long m = Math.max(1, Math.round((p.t - System.currentTimeMillis()) / 60_000.0));
         String fra = m < 60 ? m + (m == 1 ? " minuto" : " minuti") : m % 60 == 0 ? m / 60 + (m == 60 ? " ora" : " ore") : m / 60 + " h " + m % 60 + " min";
         String[] tv = Partite.canale(c, p);
-        inviare(c, "prima" + p.id, base(c, "partite", p.id, duello(c, p) + ", " + ora(p.t),
-            "Tra " + fra + ", " + p.comp() + ". " + (tv == null ? "Canale TV non ancora annunciato." : "In TV: " + tv[0] + ("Confermato".equals(tv[1]) ? "." : " (abituale, da confermare)."))));
+        String testo = "Tra " + fra + ", " + p.comp() + ". " + (tv == null ? "Canale TV non ancora annunciato." : "In TV: " + tv[0] + ("Confermato".equals(tv[1]) ? "." : " (abituale, da confermare)."));
+        inviare(c, "prima" + p.id, disegna(c, base(c, "partite", p.id, duello(c, p) + ", " + ora(p.t), testo), tinta(c, p, nostra(c, p)), true,
+            "SI GIOCA!", duello(c, p).replace(" – ", "–"), ora(p.t), Vignetta.OROLOGIO, testo));
     }
 
     /** Compositions officielles, si la source les a publiées. Rend faux sinon. */
@@ -148,18 +172,34 @@ final class Avvisi {
         return n >= attesi ? u : "";
     }
 
+    /** Pour le dessin : « M.Zaccagni 38' », comme dans les animations. */
+    private static String firma(Partite.Partita p, String q, boolean gol) {
+        JSONArray f = p.o.optJSONArray("faits");
+        String u = "";
+        for (int i = 0; f != null && i < f.length(); i++) {
+            JSONObject x = f.optJSONObject(i);
+            if (x.optBoolean("g") == gol && p.squadra(q).equals(x.optString("eq"))) u = x.optString("j").replaceFirst("^(\\p{Lu}\\.)\\s+", "$1") + " " + x.optString("m");
+        }
+        return u.trim();
+    }
+
     static void gol(Context c, Partite.Partita p, String q, String chi) {
-        boolean noi = Partite.testo(c, "club_id").equals(p.squadra(q));
+        boolean noi = noi(c, p, q);
         String n = Partite.nome(c, p, q);
-        inviare(c, "gol" + p.id + q + p.punti(q), base(c, "gol", p.id, (noi ? "⚽ GOL " + n.toUpperCase(Locale.ITALY) + "!" : "Gol " + n), punteggio(c, p) + (chi.isEmpty() ? "" : "\n" + chi)));
+        String testo = punteggio(c, p) + (chi.isEmpty() ? "" : ", " + chi);
+        inviare(c, "gol" + p.id + q + p.punti(q), disegna(c, base(c, "gol", p.id, noi ? "⚽ GOL " + n.toUpperCase(Locale.ITALY) + "!" : "Gol " + n, testo),
+            tinta(c, p, q), noi, noi ? "GOAL!" : "GOAL", chi.isEmpty() ? n : noi ? firma(p, q, true) : n + ", " + firma(p, q, true), punti(p), Vignetta.PALLA, testo));
     }
     /** Le but annulé disparaît : le prochain au même score doit sonner comme un but nouveau. */
     static void annullato(Context c, Partite.Partita p, String q, int era) {
         for (int n = era; n > 0 && n > era - 3; n--) if (!String.valueOf(n).equals(p.punti(q))) gestore(c).cancel("gol" + p.id + q + n, 2);
-        inviare(c, "ann" + p.id + q + p.punti(q), base(c, "gol", p.id, "Gol annullato (" + Partite.nome(c, p, q) + ")", punteggio(c, p)));
+        String n = Partite.nome(c, p, q);
+        inviare(c, "ann" + p.id + q + p.punti(q), disegna(c, base(c, "gol", p.id, "Gol annullato (" + n + ")", punteggio(c, p)),
+            new String[]{"#8a909c", "#b9bec9", "u"}, false, "NON VALE!", n, punti(p), Vignetta.ANNULLATA, punteggio(c, p)));
     }
     static void rosso(Context c, Partite.Partita p, String q, int n) {
-        inviare(c, "rosso" + p.id + q + n, base(c, "gol", p.id, "Cartellino rosso, " + Partite.nome(c, p, q), ultimo(p, q, false, n) + "\n" + punteggio(c, p)));
+        String s = Partite.nome(c, p, q), chi = ultimo(p, q, false, n), testo = (chi.isEmpty() ? "" : chi + ". ") + punteggio(c, p);
+        inviare(c, "rosso" + p.id + q + n, disegna(c, base(c, "gol", p.id, "Cartellino rosso, " + s, testo), tinta(c, p, q), noi(c, p, q), "ROSSO!", chi.isEmpty() ? s : s + ", " + firma(p, q, false), punti(p), Vignetta.CARTA, testo));
     }
 
     private static String marcatori(Context c, Partite.Partita p) {
@@ -173,9 +213,20 @@ final class Avvisi {
         return String.join("\n", r);
     }
 
+    /** Buts d'écart en notre faveur ; les tirs au but départagent un match nul. */
+    private static int differenza(Partite.Partita p, String noi, String loro) {
+        try {
+            int d = Integer.parseInt(p.punti(noi)) - Integer.parseInt(p.punti(loro));
+            return d != 0 || !p.o.has("hp") || !p.o.has("ap") ? d : p.o.optInt(noi + "p") - p.o.optInt(loro + "p");
+        } catch (NumberFormatException e) { return 0; }
+    }
+
     static void finale(Context c, Partite.Partita p) {
         String rig = p.o.has("hp") && p.o.has("ap") ? " (" + p.o.optString("hp") + " – " + p.o.optString("ap") + " d.c.r.)" : "", m = marcatori(c, p);
-        inviare(c, "fine" + p.id, base(c, "partite", p.id, "Finale: " + punteggio(c, p) + rig, m.isEmpty() ? p.comp() : m));
+        String q = nostra(c, p), altra = "h".equals(q) ? "a" : "h", testo = m.isEmpty() ? p.comp() : m.replace("\n", ". ");
+        int d = differenza(p, q, altra);
+        inviare(c, "fine" + p.id, disegna(c, base(c, "partite", p.id, "Finale: " + punteggio(c, p) + rig, m.isEmpty() ? p.comp() : m), tinta(c, p, q), d >= 0,
+            d > 0 ? "VITTORIA!" : d == 0 ? "PAREGGIO" : "SCONFITTA", duello(c, p).replace(" – ", "–"), punti(p), Vignetta.PALLA, testo));
     }
 
     /** Avis permanent pendant le match. */
@@ -184,11 +235,15 @@ final class Avvisi {
         Notification.Builder b = p == null ? base(c, "diretta", null, Partite.testo(c, "nom"), "Collegamento con la partita…")
             : p.viva() || p.finita() ? base(c, "diretta", p.id, punteggio(c, p), (p.finita() ? "Finita" : p.fase()) + ", " + p.comp() + (m.isEmpty() ? "" : "\n" + m))
             : base(c, "diretta", p.id, duello(c, p), "Inizio alle " + ora(p.t) + ", " + p.comp());
-        b.setAutoCancel(false).setOngoing(true).setCategory(Notification.CATEGORY_STATUS);
+        b.setGroup("diretta").setAutoCancel(false).setOngoing(true).setCategory(Notification.CATEGORY_STATUS);
         if (android.os.Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         return b.setDeleteIntent(PendingIntent.getService(c, 9, new Intent(c, Diretta.class).setAction("nascondi"), PendingIntent.FLAG_IMMUTABLE)).build();
     }
     static void aggiornaVivo(Context c, Partite.Partita p) { if (permis(c)) gestore(c).notify(DIRETTA, punteggioVivo(c, p)); }
 
-    static void prova(Context c) { inviare(c, "prova", base(c, "gol", null, "⚽ GOL " + Partite.testo(c, "club_nom").toUpperCase(Locale.ITALY) + "!", "Gli avvisi funzionano. Durante le partite li riceverai così.").setOnlyAlertOnce(false)); }
+    static void prova(Context c) {
+        String n = Partite.testo(c, "club_nom"), testo = "Gli avvisi funzionano. Durante le partite li riceverai così.";
+        String[] t = "Inter".equals(n) ? new String[]{"#0a5bd3", "#000000", "r"} : "Milan".equals(n) ? new String[]{"#d8102a", "#000000", "r"} : new String[]{"#86cdf5", "#ffffff", "u"};
+        inviare(c, "prova", disegna(c, base(c, "gol", null, "⚽ GOL " + n.toUpperCase(Locale.ITALY) + "!", testo), t, true, "GOAL!", "Avviso di prova", "1–0", Vignetta.PALLA, testo).setOnlyAlertOnce(false));
+    }
 }
