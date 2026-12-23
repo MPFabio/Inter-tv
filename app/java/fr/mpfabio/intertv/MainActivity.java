@@ -347,19 +347,11 @@ public class MainActivity extends Activity {
     }
 
     private void installer(byte[] apk) throws IOException {
-        PackageInstaller usine = getPackageManager().getPackageInstaller();
-        PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        p.setAppPackageName(getPackageName());
-        if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
-        int id = usine.createSession(p);
-        try (PackageInstaller.Session s = usine.openSession(id)) {
-            try (OutputStream o = s.openWrite("app", 0, apk.length)) { o.write(apk); s.fsync(o); }
-            String action = getPackageName() + ".MAJ";
-            runOnUiThread(() -> suivreMaj(action));
-            direMaj("installo");
-            s.commit(PendingIntent.getBroadcast(this, id, new Intent(action).setPackage(getPackageName()),
-                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)).getIntentSender());
-        }
+        String action = getPackageName() + ".MAJ";
+        runOnUiThread(() -> suivreMaj(action));
+        direMaj("installo");
+        Aggiorna.riaprire(this);
+        Aggiorna.installa(this, apk, PendingIntent.getBroadcast(this, 8, new Intent(action).setPackage(getPackageName()), Aggiorna.mutabile()).getIntentSender());
     }
 
     private void suivreMaj(String action) {
@@ -381,7 +373,7 @@ public class MainActivity extends Activity {
     private final class Pont {
         @JavascriptInterface public void mettreAJour(String depot, String apk) {
             if (depot == null || apk == null || !depot.matches("MPFabio/[\\w.-]+") || !apk.matches("[\\w-]+\\.apk")) return;
-            final String u = "https://github.com/" + depot + "/releases/latest/download/" + apk;
+            final String u = Aggiorna.indirizzo(depot, apk);
             runOnUiThread(() -> MainActivity.this.mettreAJour(u));
         }
         @JavascriptInterface public void lire(final int id, final String adresse) {
@@ -438,10 +430,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void prova() { Avvisi.prova(getApplicationContext()); }
         /** Match à ouvrir au démarrage, demandé par un avis ou par le widget. */
         @JavascriptInterface public String partita() { String p = partita; partita = null; return p == null ? "" : p; }
-        @JavascriptInterface public int version() {
-            try { return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); }
-            catch (Exception | NoSuchMethodError e) { return 0; }
-        }
+        @JavascriptInterface public int version() { return Aggiorna.installata(MainActivity.this); }
+        /** Les mises à jour s'installent-elles seules sur ce téléphone ? */
+        @JavascriptInterface public boolean daSola() { return Aggiorna.daSola(MainActivity.this); }
     }
 
     private void ouvrirReglage(Intent i) { try { startActivity(i); } catch (ActivityNotFoundException e) { /* réglage absent de ce téléphone */ } }
@@ -485,6 +476,8 @@ public class MainActivity extends Activity {
         if (page != null) { if (page.canGoBack()) page.goBack(); else fermerPage(); return; }
         vue.evaluateJavascript("window.retour&&retour()", r -> { if (!"true".equals(r)) finish(); });
     }
+    @Override protected void onStart() { super.onStart(); Aggiorna.visibile = true; Avvisi.riaperta(this); }
+    @Override protected void onStop() { super.onStop(); Aggiorna.visibile = false; Aggiorna.traPoco(getApplicationContext()); }
     @Override protected void onPause() { super.onPause(); vue.onPause(); if (page != null) page.onPause(); }
     @Override protected void onResume() { super.onResume(); vue.onResume(); vue.evaluateJavascript("window.__avvisi&&__avvisi()", null); if (page != null) page.onResume(); if (majEnAttente != null && getPackageManager().canRequestPackageInstalls()) mettreAJour(majEnAttente); }
     @Override protected void onDestroy() { reseau.shutdownNow(); if (suiviMaj != null) unregisterReceiver(suiviMaj); fermerPage(); vue.destroy(); vue = null; super.onDestroy(); }

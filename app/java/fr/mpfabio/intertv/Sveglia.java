@@ -13,7 +13,13 @@ public final class Sveglia extends BroadcastReceiver {
         final PowerManager.WakeLock v = ((PowerManager) app.getSystemService(Context.POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "tutto:giro");
         v.acquire(55_000);
         new Thread(() -> {
-            try { Motore.giro(app); }
+            try {
+                if (Aggiorna.FATTO.equals(i.getAction())) Aggiorna.esito(app, i);
+                else {
+                    if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) Aggiorna.dopo(app);
+                    Motore.giro(app);
+                }
+            }
             catch (RuntimeException e) { android.util.Log.w("Tutto", "giro", e); }
             finally { if (v.isHeld()) v.release(); fine.finish(); }
         }).start();
