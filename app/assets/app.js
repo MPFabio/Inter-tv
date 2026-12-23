@@ -195,12 +195,12 @@ const leggiAvvisi=()=>{try{E.av=JSON.parse(window.Pont.avvisi())}catch(e){E.av=n
 window.__avvisi=()=>{leggiAvvisi();rendre()};
 const imposta=o=>{window.Pont.imposta(JSON.stringify(o));setTimeout(window.__avvisi,250)};
 const invito=()=>E.av&&!E.av.on&&reg('avvisiNo','')!=='1'?`<div class="info maj"><span>Vuoi un avviso prima delle partite e a ogni gol?</span><span class="due"><button data-attiva>Attiva</button><button class="no" data-rifiuta>No</button></span></div>`:'';
-const VOCI=[['prima','Prima della partita','Orario e canale TV nel tuo paese'],['formazioni','Formazioni ufficiali','Appena escono, circa un\'ora prima'],['gol','Gol e cartellini rossi','Delle due squadre, durante la partita'],['finale','Risultato finale','Con i marcatori']];
+const VOCI=[['prima','Promemoria della partita','Orario e canale TV nel tuo paese'],['formazioni','Formazioni ufficiali','Appena escono, circa un\'ora prima'],['gol','Gol e cartellini rossi','In diretta, delle due squadre'],['finale','Risultato finale','Al fischio finale, con i marcatori']];
 V.avvisi=()=>{const a=E.av;let h='<button class="retour" data-retour>‹ Indietro</button><h2>Avvisi</h2>';if(!a)return h+'<p class="dim">Gli avvisi non sono disponibili.</p>';
  const att=a.on&&a.permesso,sw=(k,t,d,v,dis)=>`<label class="tv voce${dis?' spento':''}"><span>${t}${d?`<br><span class="dim petit">${d}</span>`:''}</span><input type="checkbox" role="switch" data-voce="${k}"${v?' checked':''}${dis?' disabled':''}></label>`;
  h+=sw('on','<b>Ricevi gli avvisi</b>','',att);if(a.on&&!a.permesso)h+=`<div class="info maj"><span>Android blocca le notifiche di questa app.</span><button data-permesso>Consenti</button></div>`;
- h+=VOCI.map(([k,t,d])=>sw(k,t,d,a[k],!att)).join('');
- if(att){if(a.prima)h+='<h3>Quanto prima</h3>'+choix([['15','15 min'],['30','30 min'],['60','1 ora'],['180','3 ore'],['1440','1 giorno']],String(a.anticipo),'anticipo');
+ h+=VOCI.map(([k,t,d])=>sw(k,t,d,a[k],!att)+(k==='prima'&&att&&a.prima?'<div class="quando"><span class="dim petit">Ricordamelo</span>'+choix([['15','15 min prima'],['30','30 min prima'],['60','1 ora prima'],['180','3 ore prima'],['1440','1 giorno prima']],String(a.anticipo),'anticipo')+'</div>':'')).join('');
+ if(att){
   if(!a.batteria)h+=`<div class="info maj"><span>Per ricevere i gol in tempo, permetti all'app di lavorare in background: alcuni telefoni la bloccano.</span><button data-batteria>Permetti</button></div>`;
   h+='<p class="dim petit">Durante la partita il punteggio resta nella barra delle notifiche. È il telefono che controlla la partita: un gol può arrivare con un minuto di ritardo.</p><button class="lien" data-prova>Invia un avviso di prova</button>'}
  return h+`<h3>Canale TV mostrato</h3>${paese()}<h2>Widget</h2><p>Prossima partita, orario, canale e punteggio sulla schermata del telefono.</p>`+(a.widget?'<button class="apri" data-widget>Aggiungi il widget</button>':'<p class="dim petit">Tieni premuto sulla schermata del telefono, scegli Widget, poi '+esc('Tutto '+CLUB.nom)+'.</p>')};
