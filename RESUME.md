@@ -2,17 +2,13 @@
 
 ## Inter – Lazio (2026-12-22T20:00Z)
 
-- **Allemagne** : DAZN 1
-- **Danemark** : SPORT LIVE
 - **Espagne** : DAZN 1
 - **France** : DAZN 1
 - **Italie** : Canale 5
-- **Pays-Bas** : Ziggo Sport 1
-- **Pologne** : Polsat Sport, Polsat Sport 1
+- **Pologne** : Polsat Sport
 - **Portugal** : SPORT TV3
-- **Russie** : Матч!, Матч! Футбол 1
 
-Diffuseur habituel, non confirmé : Norvège (VG TV) ; Suisse (Sunrise TV)
+Diffuseur habituel, non confirmé : Russie (Match TV, Match! Football 1) ; Norvège (VG TV) ; Danemark (Sport Live) ; Suisse (Sunrise TV) ; Pays-Bas (Ziggo Sport) ; Allemagne (DAZN)
 
 ## Inter – Sassuolo (2027-01-03T11:30Z)
 
@@ -30,18 +26,18 @@ Diffuseur habituel, non confirmé : France (DAZN) ; Italie (DAZN, Sky (alcune pa
 
 | Grille | État | Jusqu'au |
 |---|---|---|
-| FR1 | ok | 2026-12-26 |
+| FR1 | ok | 2026-12-27 |
 | IT1 | ok | 2026-12-26 |
-| DE1 | ok | 2026-12-26 |
+| DE1 | ok | 2026-12-27 |
 | CH1 | ok | 2026-12-26 |
 | ES1 | ok | 2026-12-25 |
-| NL1 | ok | 2026-12-26 |
+| NL1 | ok | 2026-12-27 |
 | PT1 | ok | 2026-12-26 |
 | PL1 | ok | 2026-12-27 |
-| DK1 | ok | 2026-12-26 |
+| DK1 | ok | 2026-12-27 |
 | NO1 | ok | 2026-12-25 |
-| SE1 | ok | 2026-12-26 |
+| SE1 | ok | 2026-12-27 |
 | RO1 | ok | 2026-12-26 |
-| RO2 | ok | 2026-12-25 |
-| viva-russia.ru | ok | 2026-12-27 |
-| iptvx (tous pays) | ok | 2026-12-24 |
+| RO2 | ok | 2026-12-26 |
+| viva-russia.ru | ok | 2027-01-03 |
+| iptvx (tous pays) | ok | 2026-12-25 |
