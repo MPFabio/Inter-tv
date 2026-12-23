@@ -1,14 +1,5 @@
 # Guide TV : Lazio
 
-## Inter – Lazio (2026-12-22T20:00Z)
-
-- **Espagne** : DAZN 1
-- **France** : DAZN 1
-- **Italie** : Canale 5
-- **Portugal** : SPORT TV3
-
-Diffuseur habituel, non confirmé : Russie (Match TV, Match! Football 1) ; Norvège (VG TV) ; Danemark (Sport Live) ; Suisse (Sunrise TV) ; Pays-Bas (Ziggo Sport) ; Pologne (Polsat) ; Allemagne (DAZN)
-
 ## Fiorentina – Lazio (2027-01-02T14:00Z)
 
 Pas encore dans les grilles.
