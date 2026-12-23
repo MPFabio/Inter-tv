@@ -78,6 +78,7 @@ public class MainActivity extends Activity {
         super.onCreate(etat);
         vue = new WebView(this);
         vue.setBackgroundColor(couleurFond());
+        vue.setOverScrollMode(View.OVER_SCROLL_NEVER); // tirer la page l'actualise : pas d'effet élastique par-dessus
         WebSettings r = vue.getSettings();
         r.setJavaScriptEnabled(true);
         r.setDomStorageEnabled(true);
