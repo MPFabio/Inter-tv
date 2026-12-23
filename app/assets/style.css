@@ -17,9 +17,10 @@ header h1{font-size:30px}#etat{flex:1;margin:0;font-size:13px;color:var(--gris)}
 #campana{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,color-mix(in srgb,var(--campana,var(--or)) 70%,#fff),var(--campana,var(--or)) 45%,color-mix(in srgb,var(--campana,var(--or)) 72%,#000));color:var(--segno,var(--noir));box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45);position:relative;transition:transform .15s}#campana:active{transform:scale(.9)}#campana svg{stroke-width:2.2}#campana.attiva svg{fill:currentColor}
 /* Avvisi spenti : un point attire l'œil sur la cloche. */
 #campana.spenta:after{content:"";position:absolute;top:0;right:0;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px var(--noir)}
-#rafraichir{position:relative;flex:none;width:58px;height:58px;margin:-6px -4px -6px 0;border-radius:50%;perspective:260px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.65));transition:transform .15s}#rafraichir:active{transform:scale(.9)}
-.moneta{position:absolute;inset:0;transform-style:preserve-3d}.moneta>*{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden}.rovescio{transform:rotateY(180deg);fill:none;stroke:none}.campo-m{fill:var(--club)}.orlo{stroke:url(#oro);stroke-width:6}.perle{fill:#e3ad4a}.frecce{stroke:url(#oro);stroke-width:8}.punte{fill:url(#oro)}
-.charge .moneta{animation:gira 1s linear infinite}@keyframes gira{to{transform:rotateY(360deg)}}
+#rafraichir{position:relative;flex:none;width:58px;height:58px;margin:-6px -4px -6px 0;border-radius:50%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.65));transition:transform .15s}#rafraichir:active{transform:scale(.9)}
+#rafraichir img{position:absolute;inset:0;width:100%;height:100%}
+/* Deux roues : la médaille d'un côté, l'engrenage de l'autre, trois fois plus vite. */
+.charge img{animation:gira 1.8s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 #rafraichir:after{content:"";position:absolute;inset:1px;border-radius:50%;background:linear-gradient(115deg,transparent 38%,rgba(255,246,214,.85) 50%,transparent 62%) no-repeat 150% 0/260% 100%;opacity:0;pointer-events:none}.fatto#rafraichir:after{animation:lampo .7s ease-out}@keyframes lampo{0%{opacity:1;background-position:120% 0}100%{opacity:1;background-position:-20% 0}}
 main{padding:0 16px 24px;max-width:720px;margin:0 auto}
 nav{position:fixed;inset:auto 0 0;display:flex;background:var(--nuit);border-top:1px solid var(--trait);z-index:3}
@@ -84,4 +85,4 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{f
 .voce{cursor:pointer}.voce.spento{opacity:.5}.voce input{appearance:none;flex:none;width:46px;height:27px;border-radius:14px;background:#3a4663;position:relative;margin:0;transition:background .15s}.voce input:before{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .15s}.voce input:checked{background:var(--club)}.voce input:checked:before{transform:translateX(19px)}.voce input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 .quando{border-bottom:1px solid var(--trait);padding:8px 0 6px}.quando .puces{padding-top:6px}
 .conta{display:block;font:700 25px/1 Condensed;color:var(--blanc)}
-.segno{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;padding:4px;border-radius:50%;background:var(--noir);box-shadow:0 0 0 1.5px #e3ad4a,0 2px 4px rgba(0,0,0,.6);stroke:#ffe9b0;stroke-width:2.6;z-index:2}.charge .segno{animation:tour 1s linear infinite}@keyframes tour{to{transform:rotate(360deg)}}
+.segno{position:absolute;right:-6px;bottom:-6px;width:30px;height:30px;stroke:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.75));z-index:2}.segno .ruota{fill:url(#oro)}.segno .mozzo{fill:var(--noir)}.segno .frecce{stroke:#ffe9b0;stroke-width:2.7}.charge .segno{animation:contro .6s linear infinite}@keyframes contro{to{transform:rotate(-360deg)}}
