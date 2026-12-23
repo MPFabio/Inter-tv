@@ -56,10 +56,10 @@ def wiki(titre):
     return prestati, presi
 
 def stampa():
-    """Valeurs relevées dans la presse, de la plus ancienne à la plus récente : [(mois, mots du nom, nom, euros)]."""
-    try: m = json.load(open("valori.json", encoding="utf-8"))["milioni"]
-    except Exception as e: print("valori.json illisible :", e); return []
-    return [(mese, set(plat(n).split()), n, round(v * 1e6)) for mese in sorted(m) for n, v in m[mese].items() if re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", mese) and isinstance(v, (int, float)) and 0 < v <= 250]
+    """Valeurs relevées dans la presse, de la plus ancienne à la plus récente : [(mois, mots du nom, nom, euros)], et totaux annoncés par club."""
+    try: d = json.load(open("valori.json", encoding="utf-8")); m, totali = d["milioni"], d.get("totali", {})
+    except Exception as e: print("valori.json illisible, dernières valeurs gardées :", e); return [], {}
+    return [(mese, set(plat(n).split()), n, round(v * 1e6)) for mese in sorted(m) for n, v in m[mese].items() if re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", mese) and isinstance(v, (int, float)) and 0 < v <= 250], totali
 
 SQUADRE = {}
 def in_prestito(p):
@@ -95,7 +95,7 @@ def main():
     per_nome = defaultdict(list)
     for l in (par_date or {}).values():
         for p in l: per_nome[plat(p["name"])].append(p)
-    giornali, trovati = stampa(), set()
+    (giornali, totali), trovati = stampa(), set()
     for dossier, (espn, tm, titre) in CLUBS.items():
         joueurs, comps = {}, []
         for c in COMPETITIONS:
@@ -147,6 +147,11 @@ def main():
                 if not (nomi <= mots or mots <= nomi): continue
                 trovati.add(n)
                 if mese >= x.get("vd", ""): x["v"], x["vd"], x["vmax"] = v, mese, max(v, x.get("vmax", 0))
+            v = connus.get(x["id"], {})
+            if not giornali and v.get("vd", "") > x.get("vd", ""): x.update({k: v[k] for k in ("v", "vd", "vmax") if k in v})
+        if totali:
+            mese = max(totali); club = dossier.rstrip("/") or "inter"
+            print(f"{chemin} révision {mese} : total {sum(x.get('v', 0) for x in sortie) / 1e6:.1f} M€, annoncé {totali[mese].get(club, '?')} | à compléter :", [x["nome"] for x in sortie + fuori if x.get("v") and x["vd"] < mese])
         neuf = {"comp": comps, "g": sortie, "p": fuori}
         print(chemin, "prêtés :", [(x["nome"], x["club"], x.get("fino"), x.get("lega"), x["s"], x.get("v")) for x in fuori], "| empruntés :", [(x["nome"], x["da"]) for x in sortie if "da" in x])
         print(chemin, len(sortie), "joueurs,", sum("v" in x for x in sortie), "valeurs,", comps, "| sans valeur :", [x["nome"] for x in sortie if "v" not in x])
