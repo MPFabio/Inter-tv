@@ -2,6 +2,14 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.33, 23 décembre 2026
+
+- Les mises à jour s'installent toutes seules quand l'app n'est pas à l'écran, jamais autour d'un match (Android 12 et plus).
+- Après une mise à jour lancée depuis l'app, un avis permet de la rouvrir d'un geste.
+- Même or pour les trois apps : traits, emblèmes et titres. L'emblème de la Lazio est cerné du bleu de ses rayures.
+- Animations : but, but annulé, carton, victoire, entrée des joueurs sur le terrain. Toucher un but ou un carton le rejoue.
+- Coppa Italia : tous les tours, dès le préliminaire.
+
 ## Version 1.32, 23 décembre 2026
 
 - Pour actualiser : tirer la page vers le bas, depuis n'importe quel onglet.
