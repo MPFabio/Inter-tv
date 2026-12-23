@@ -98,11 +98,13 @@ function giocatore(g){const p=somma(g,'p'),aperto=E.gio===g.id,r=p?[uno(p,'prese
   ${curva(g)}<dl>${[['In prestito a',g.club&&clubIt(g.club)],['Rientro',g.club&&g.fino&&giorno(g.fino)],['Nato il',g.nato&&giorno(g.nato)],['Altezza',g.cm&&(g.cm/100).toLocaleString('it-IT',{minimumFractionDigits:2})+' m'],['Piede',PIEDI[g.piede]],['Minuti a partita',minutiDi(g)!=null&&p?String(Math.round(minutiDi(g)/Object.values(g.s).reduce((n,s)=>n+(s.min!=null?s.p||0:0),0))):''],['Un gol ogni',!por&&minutiDi(g)&&somma(g,'g')?mila(Math.round(minutiDi(g)/somma(g,'g')))+' minuti':''],['Da subentrato',somma(g,'sub')||''],['Tiri (in porta)',!por&&somma(g,'t')?`${somma(g,'t')} (${somma(g,'tp')})`:''],['Valore',g.v&&euro(g.v)+(g.vd?`, ${meseAnno(g.vd)}`:'')],['Valore massimo',g.vmax&&euro(g.vmax)],['Contratto fino al',g.fine&&giorno(g.fine)]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></div>`}return h}
 const meseAnno=m=>new Date(m+'-15T12:00Z').toLocaleDateString('it-IT',{month:'long',year:'numeric'});
 // --- animations : elles montrent ce qui vient de changer, et se rejouent en touchant un fait du match ---
-const datiFesta=o=>`data-festa="${esc(JSON.stringify(o))}"`,calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+/** Éteint : les animations attendent d'être validées. */
+const ANIMAZIONI=false;
+const datiFesta=o=>!ANIMAZIONI?'disabled':`data-festa="${esc(JSON.stringify(o))}"`,calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PALLA='<svg class="pallone" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff"/><path fill="#10131c" d="M24 15l8.5 6.2-3.200 10H18.700l-3.200-10zM24 2.200l6 4.300-6 4.300-6-4.300zM3 20l6.800 2.400.2 7.200-5.600 3.200A22 22 0 0 1 3 20zM45 20l-6.800 2.400-.2 7.200 5.600 3.200A22 22 0 0 0 45 20zM15.500 38l7 .6 2.300 6.900a22 22 0 0 1-11.300-3.800zM32.500 38l-5 .6-2.300 6.900a22 22 0 0 0 10.800-3.800z"/></svg>';
 let fila=[],inScena=0;
 /** Joue une scène par-dessus l'affiche, ou au milieu de l'écran si l'affiche n'est plus visible. */
-function festa(o){if(calmo()||document.hidden)return;fila.push(o);if(!inScena){inScena=1;setTimeout(scena,40)}}
+function festa(o){if(!ANIMAZIONI||calmo()||document.hidden)return;fila.push(o);if(!inScena){inScena=1;setTimeout(scena,40)}}
 function scena(){const o=fila.shift();if(!o){inScena=0;return}const m=M().find(x=>x.id===o.m);if(!m)return scena();inScena=1;
  const t=m[o.q],mio=t.id===CLUB.id,d=mio?couleurs(t):divise(m)[o.q],r=document.querySelector('.arena')?.getBoundingClientRect(),su=r&&r.bottom>220,alto=su?r.height:270,y=scrollY+(su?r.top:Math.max(0,(innerHeight-alto)/2-20)),e=document.createElement('div');
  const sotto=[o.nome,o.min].filter(Boolean).map(esc).join(' '),grande={gol:mio?'GOL!':'Gol '+t.n,rosso:'Espulso',giallo:'Ammonito',annullato:'Gol annullato',vittoria:'Vittoria!'}[o.tipo],carta=/rosso|giallo/.test(o.tipo);
@@ -122,7 +124,7 @@ function osserva(m){if(!m)return;const rossi=q=>(m.faits||[]).filter(x=>!x.g&&!x
  if(o.h!==p.h||o.a!==p.a)cambiato=1}
 let cambiato=0,compoVista='';
 /** Après l'affichage : entrée des maillots, chiffre qui change, ligne nouvelle, joueurs qui prennent place. */
-function anima(v){if(calmo())return;const ar=document.querySelector('.arena'),k=v==='detail'?'d'+E.detail:v==='accueil'?'home':'';
+function anima(v){if(!ANIMAZIONI||calmo())return;const ar=document.querySelector('.arena'),k=v==='detail'?'d'+E.detail:v==='accueil'?'home':'';
  if(ar&&k&&!anima.fatte.has(k)){anima.fatte.add(k);ar.classList.add('entra');setTimeout(()=>ar.classList.remove('entra'),900)}if(v!=='detail'){for(const x of anima.fatte)if(x!=='home')anima.fatte.delete(x);compoVista=''}
  if(cambiato&&ar){cambiato=0;ar.querySelector('.ora')?.classList.add('scatta')}
  if(fresco){[...document.querySelectorAll('.fatti .fatto')].slice(0,fresco).forEach(x=>x.classList.add('nuovo'));fresco=0}
@@ -208,7 +210,7 @@ article(){const a=E.art;return`<button class="retour" data-retour>‹ Indietro</
 detail(){const m=M().find(x=>x.id===E.detail);if(!m)return'';const r=E.resume?.id===m.id?E.resume:null;let h=`<button class="retour" data-retour>‹ Indietro</button><div class="arena">${affiche(m)}</div>`;verifica(videosDe(m,1));
  const ou=m.etat==='post'?'':'<h2>Dove vederla</h2>'+[E.pays,...PAYS.filter(p=>p!==E.pays)].map(p=>`<div class="tv"><span>${PAYS_IT[p]}</span><span>${tele(m,p)}</span></div>`).join('');
  const vd=videosDe(m).filter(nota);if(vd.length)h+='<h2>Video</h2>'+vd.map(v=>video(v,m)).join('');if(m.etat==='pre')return h+`<div class="tv"><span>${PAYS_IT[E.pays]}</span><span>${tele(m,E.pays)}</span></div>`+(r?.compo?.length?'<h2>Formazioni ufficiali</h2>'+formazioni(r.compo,m):'')+assenti(m)+prepartita(r,m)+'<h2>In TV negli altri paesi</h2>'+PAYS.filter(p=>p!==E.pays).map(p=>`<div class="tv"><span>${PAYS_IT[p]}</span><span>${tele(m,p)}</span></div>`).join('');if(!r)return h+'<p class="dim">Caricamento…</p>'+ou;if(r.err)return h+'<p class="dim">Il dettaglio della partita non risponde. Trascina la pagina verso il basso per riprovare.</p>'+ou;
- if(r.faits.length)h+='<h2>Cronaca</h2><p class="dim petit" style="margin:0">Tocca un gol o un cartellino per rivederlo.</p>'+r.faits.map(x=>{const T=x.tipo?'button':'div';return`<${T} class="fait" ${x.tipo?datiFesta({tipo:x.tipo,m:m.id,q:x.q,nome:x.nome,min:x.m}):''}><span>${esc(x.m)}</span><span>${esc(x.t)}<br><span class="dim petit">${esc(x.e)}</span></span></${T}>`}).join('');
+ if(r.faits.length)h+='<h2>Cronaca</h2>'+(ANIMAZIONI?'<p class="dim petit" style="margin:0">Tocca un gol o un cartellino per rivederlo.</p>':'')+r.faits.map(x=>{const T=x.tipo&&ANIMAZIONI?'button':'div';return`<${T} class="fait" ${x.tipo&&ANIMAZIONI?datiFesta({tipo:x.tipo,m:m.id,q:x.q,nome:x.nome,min:x.m}):''}><span>${esc(x.m)}</span><span>${esc(x.t)}<br><span class="dim petit">${esc(x.e)}</span></span></${T}>`}).join('');
  if(r.stats.length)h+=`<h2>Statistiche</h2><div class="stat"><div class="or"><span>${esc(m.h.n)}</span><span>${esc(m.a.n)}</span></div></div>`+r.stats.map(([n,a,b])=>`<div class="stat"><div><b>${esc(a)}</b><span class="dim">${n}</span><b>${esc(b)}</b></div><div class="barre"><i style="width:${(+a+ +b)?+a/(+a+ +b)*100:50}%"></i></div></div>`).join('');
  if(r.compo.length)h+='<h2>Formazioni</h2>'+formazioni(r.compo,m);return h+ou}};
 
