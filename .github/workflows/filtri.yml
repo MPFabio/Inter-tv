@@ -1,0 +1,22 @@
+name: Liste de blocage
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["filtri.py", ".github/workflows/filtri.yml"]
+permissions:
+  contents: write
+jobs:
+  filtri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 filtri.py
+      - run: |
+          git config user.name "robot-guide"
+          git config user.email "robot-guide@users.noreply.github.com"
+          git add filtri.txt
+          git diff --cached --quiet || (git commit -m "Mise à jour de la liste de blocage" && git pull --rebase && git push)

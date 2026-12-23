@@ -3,7 +3,7 @@
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/soccer/',ESPN2='https://site.api.espn.com/apis/v2/sports/soccer/',BRUT='https://raw.githubusercontent.com/'+NOM_DEPOT,DEPOT=BRUT+'/main/';
 const COMP={'ita.1':'Serie A','uefa.champions':'Ligue des champions','uefa.europa':'Ligue Europa','uefa.europa.conf':'Ligue Conférence','uefa.champions_qual':'Ligue des champions','uefa.europa_qual':'Ligue Europa','uefa.europa.conf_qual':'Ligue Conférence','ita.coppa_italia':'Coppa Italia','ita.super_cup':"Supercoupe d'Italie"};
 const PAYS=['France','Italie','Russie','Norvège','Danemark','Suède','Suisse','Roumanie','Pays-Bas','Pologne','Allemagne','Espagne','Portugal'];
-const SITES=CLUB.sites;
+const SITES=[...CLUB.sites].sort((a,b)=>a[0].localeCompare(b[0],'it',{sensitivity:'base',numeric:true}));
 const COURTS={'AFC Bournemouth':'Bournemouth','RB Salzburg':'Salzburg',Internazionale:'Inter','AC Milan':'Milan','AS Roma':'Roma','Paris Saint-Germain':'Paris SG','Borussia Dortmund':'Dortmund','Feyenoord Rotterdam':'Feyenoord','Bayern Munich':'Bayern','Manchester United':'Man. United','Manchester City':'Man. City','Slovan Bratislava':'Slovan','FC Porto':'Porto','VfB Stuttgart':'Stuttgart','LASK Linz':'LASK','Shakhtar Donetsk':'Shakhtar','Hellas Verona':'Verona','TBD Home':'Da definire','TBD Away':'Da definire'};
 // Affichage en italien ; les clés françaises restent celles du guide TV.
 const COMP_IT={'ita.1':'Serie A','uefa.champions':'Champions League','uefa.europa':'Europa League','uefa.europa.conf':'Conference League','uefa.champions_qual':'Champions League, preliminari','uefa.europa_qual':'Europa League, preliminari','uefa.europa.conf_qual':'Conference League, preliminari','ita.coppa_italia':'Coppa Italia','ita.super_cup':'Supercoppa Italiana'};
@@ -139,12 +139,18 @@ const ARCHIVE=BRUT+'/donnees/'+CLUB.nom.toLowerCase()+'/',propre=a=>({...a,u:htt
 const pannes=new Set(),SEMAINE=7*864e5;let archive=0;
 async function chargerNews(){const r=await Promise.allSettled(SITES.map(async([s,u])=>articles(s,await lire(u))));pannes.clear();
  const noms=SITES.map(s=>s[0]),vieux=(D.news?.v||[]).filter(a=>noms.includes(a.s));const l=r.flatMap((x,i)=>{if(x.status==='fulfilled')return x.value;pannes.add(noms[i]);return[]}).concat(vieux);
- // Archive de la semaine, relue au plus une fois par heure : elle comble les heures où l'app était fermée.
- let passe=[];if(Date.now()-archive>36e5)try{passe=JSON.parse(await lire(ARCHIVE+'semaine.json')).map(propre).filter(a=>noms.includes(a.s)&&a.u);archive=Date.now()}catch(e){}
+ // Archive de la semaine, relue au plus deux fois par heure : elle comble les heures où l'app était fermée.
+ let passe=[];if(Date.now()-archive>18e5)try{passe=JSON.parse(await lire(ARCHIVE+'semaine.json')).map(propre).filter(a=>noms.includes(a.s)&&a.u);archive=Date.now()}catch(e){}
  if(pannes.size===SITES.length&&!passe.length)throw Error('injoignable');
+ const foto={};for(const a of passe.concat(l))if(a.i)foto[a.u]=a.i;for(const a of l)a.i=a.i||foto[a.u]||'';
  const vus=new Set();const limite=Date.now()-SEMAINE;
  // Le texte complet n'est gardé que deux jours, pour ne pas remplir la mémoire ; ensuite il est relu à la demande.
- garder('news',l.concat(passe).filter(a=>a.d>limite&&!vus.has(a.u)&&vus.add(a.u)).sort((a,b)=>b.d-a.d).slice(0,4000).map(({plus,c,r,...a})=>Date.now()-a.d<2*864e5?{...a,c,r}:a))}
+ garder('news',l.concat(passe).filter(a=>a.d>limite&&!vus.has(a.u)&&vus.add(a.u)).sort((a,b)=>b.d-a.d).slice(0,4000).map(({plus,c,r,...a})=>Date.now()-a.d<2*864e5?{...a,c,r}:a));cercaFoto()}
+/** Certains flux n'ont pas d'images : pour les derniers articles, on prend celle que la page déclare pour les partages. */
+const fotoCercate=new Set();
+async function cercaFoto(){const l=D.news.v.slice(0,60).filter(a=>!a.i&&(CLUB.senzaFoto||[]).includes(a.s)&&!fotoCercate.has(a.u)).slice(0,10);if(!l.length)return;l.forEach(a=>fotoCercate.add(a.u));
+ const f={};await Promise.all([0,1].map(async k=>{for(const a of l.filter((x,i)=>i%2===k))try{const u=https(new DOMParser().parseFromString(await lire(a.u),'text/html').querySelector('meta[property="og:image"]')?.content);if(u)f[a.u]=u}catch(e){}}));
+ if(Object.keys(f).length){garder('news',D.news.v.map(a=>f[a.u]?{...a,i:f[a.u]}:a),D.news.t);rendre()}}
 // --- archive longue : un fichier par mois, lu seulement quand on en a besoin ---
 const ARCH={mois:null,l:{},err:false};
 async function listeMois(){if(!ARCH.mois)try{ARCH.mois=Object.keys(JSON.parse(await lire(ARCHIVE+'mois.json'))).filter(m=>/^\d{4}-\d\d$/.test(m)).sort().reverse();ARCH.err=false}catch(e){ARCH.err=true}return ARCH.mois||[]}

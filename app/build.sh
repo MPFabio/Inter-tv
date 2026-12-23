@@ -11,7 +11,7 @@ javac --release 17 -encoding UTF-8 -classpath "$JAR" -d sortie/classes $(find ja
 "$OUTILS/d8" --release --min-api 26 --lib "$JAR" --output sortie $(find sortie/classes -name '*.class')
 for CLUB in inter lazio milan; do
   T="sortie/$CLUB"; mkdir -p "$T"
-  cp -r assets "$T/assets"; cp "clubs/$CLUB/club.js" "clubs/$CLUB/theme.css" ../habituels.json "$T/assets/"
+  cp -r assets "$T/assets"; cp "clubs/$CLUB/club.js" "clubs/$CLUB/theme.css" ../habituels.json ../filtri.txt "$T/assets/"
   echo "const NOM_DEPOT='${GITHUB_REPOSITORY:-MPFabio/calcio-tv}';" > "$T/assets/depot.js"
   sed "s/PAQUET/fr.mpfabio.${CLUB}tv/" AndroidManifest.xml > "$T/AndroidManifest.xml"
   "$OUTILS/aapt2" compile --dir res -o "$T/commun.zip"

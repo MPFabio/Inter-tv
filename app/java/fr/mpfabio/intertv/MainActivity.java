@@ -30,6 +30,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -37,7 +40,11 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -62,6 +69,8 @@ public class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback finPleinEcran;
     private String majEnAttente;
     private BroadcastReceiver suiviMaj;
+    private volatile Filtre filtre;
+    private volatile String siteOuvert = "";
 
     @Override protected void onCreate(Bundle etat) {
         super.onCreate(etat);
@@ -92,6 +101,7 @@ public class MainActivity extends Activity {
         fond.addView(vue);
         setContentView(fond);
         vue.loadUrl("https://" + HOTE + "/index.html");
+        reseau.execute(this::chargerFiltre);
     }
 
     private int couleurFond() { return getColor(getResources().getIdentifier("noir", "color", getPackageName())); }
@@ -110,6 +120,69 @@ public class MainActivity extends Activity {
         t.setPadding(m, m * 3 / 4, m, m * 3 / 4);
         t.setGravity(cote | Gravity.CENTER_VERTICAL);
         return t;
+    }
+
+    /** Liste de blocage : la plus récente entre celle livrée avec l'app et celle téléchargée, renouvelée chaque semaine. */
+    private void chargerFiltre() {
+        File f = new File(getFilesDir(), "filtri.txt");
+        try {
+            String livree = new String(vider(getAssets().open("filtri.txt"), 8_000_000), StandardCharsets.UTF_8), sienne = "";
+            if (f.exists()) sienne = new String(vider(new FileInputStream(f), 8_000_000), StandardCharsets.UTF_8);
+            filtre = new Filtre(date(sienne).compareTo(date(livree)) > 0 ? sienne : livree);
+            if (System.currentTimeMillis() - Math.max(f.lastModified(), getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime) < 7 * 86_400_000L) return;
+            String depot = new String(vider(getAssets().open("depot.js"), 1000), StandardCharsets.UTF_8).replaceAll("(?s).*'([\\w./-]+)'.*", "$1");
+            byte[] b = octets("https://raw.githubusercontent.com/" + depot + "/main/filtri.txt", 8_000_000);
+            String neuve = new String(b, StandardCharsets.UTF_8);
+            if (date(neuve).isEmpty() || b.length < 200_000) return;
+            File t = new File(getFilesDir(), "filtri.tmp");
+            try (OutputStream o = new FileOutputStream(t)) { o.write(b); }
+            if (t.renameTo(f)) filtre = new Filtre(neuve);
+        } catch (Exception e) { /* la liste déjà chargée reste en place */ }
+    }
+
+    private static String date(String liste) { return liste.startsWith("! 20") ? liste.substring(2, 12) : ""; }
+
+    /** Régies et traceurs à ne pas charger, emplacements publicitaires à masquer. */
+    private static final class Filtre {
+        private final Set<String> domaines = new HashSet<>();
+        private final Map<String, List<String>> chemins = new HashMap<>(), parSite = new HashMap<>();
+        private final StringBuilder partout = new StringBuilder();
+
+        Filtre(String liste) {
+            for (String l : liste.split("\n")) {
+                if (l.isEmpty() || l.charAt(0) == '!') continue;
+                int d = l.indexOf('#'), c = l.indexOf('/');
+                if (d == 0) partout.append(l, 1, l.length()).append("{display:none!important}\n");
+                else if (d > 0) ajouter(parSite, l.substring(0, d), l.substring(d + 1));
+                else if (c > 0) ajouter(chemins, l.substring(0, c), l.substring(c));
+                else domaines.add(l);
+            }
+        }
+
+        private static void ajouter(Map<String, List<String>> m, String k, String v) {
+            List<String> l = m.get(k);
+            if (l == null) m.put(k, l = new ArrayList<>());
+            l.add(v);
+        }
+
+        boolean refuse(Uri u, String site) {
+            String h = u.getHost(), p = u.getPath() == null ? "" : u.getPath();
+            if (h == null || !site.isEmpty() && (h.equals(site) || h.endsWith("." + site))) return false;
+            for (String x = h; x.indexOf('.') > 0; x = x.substring(x.indexOf('.') + 1)) {
+                if (domaines.contains(x)) return true;
+                List<String> l = chemins.get(x);
+                if (l != null) for (String d : l) if (p.startsWith(d)) return true;
+            }
+            return false;
+        }
+
+        String script(String site) {
+            StringBuilder s = new StringBuilder(partout);
+            List<String> l = parSite.get(site);
+            if (l != null) for (String x : l) s.append(x).append("{display:none!important}\n");
+            return "(()=>{if(window.__filtro)return;window.__filtro=1;const s=new CSSStyleSheet();s.replaceSync(" + JSONObject.quote(s.toString())
+                + ");document.adoptedStyleSheets=[...document.adoptedStyleSheets,s]})()";
+        }
     }
 
     /** Ouvre la page d'un site dans l'app. Cette vue n'a jamais accès au Pont. */
@@ -173,16 +246,31 @@ public class MainActivity extends Activity {
         page.getSettings().setAllowContentAccess(false);
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { recreate(); return true; }
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) {
+                Filtre f = filtre;
+                if (chez != null || f == null || q.isForMainFrame() || !f.refuse(q.getUrl(), siteOuvert)) return null;
+                return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+            }
+            private void masquer(WebView v) {
+                Filtre f = filtre;
+                if (chez == null && f != null) v.evaluateJavascript(f.script(siteOuvert), null);
+            }
+            @Override public void onPageCommitVisible(WebView v, String u) { masquer(v); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
+                Filtre f = filtre;
+                if (chez == null && f != null && f.refuse(q.getUrl(), siteOuvert)) return true;
                 if (chez != null && q.isForMainFrame()) { dehors(q.getUrl()); return true; }
                 return !"https".equals(q.getUrl().getScheme());
             }
             @Override public void onPageStarted(WebView v, String u, Bitmap i) {
                 if (chez != null) return;
                 String h = Uri.parse(u).getHost();
-                titre.setText(h == null ? "" : h.replaceFirst("^www\\.", "") + " …");
+                siteOuvert = h == null ? "" : h.replaceFirst("^www\\.", "");
+                titre.setText(siteOuvert.isEmpty() ? "" : siteOuvert + " …");
+                masquer(v);
             }
             @Override public void onPageFinished(WebView v, String u) {
+                masquer(v);
                 titre.setText(titre.getText().toString().replace(" …", ""));
                 CookieManager.getInstance().flush();
             }
@@ -307,16 +395,20 @@ public class MainActivity extends Activity {
             c.setUseCaches(false);
             c.setRequestProperty("User-Agent", "inter-tv/1.0 (usage personnel)");
             if (c.getResponseCode() != 200) throw new IOException("code " + c.getResponseCode());
-            ByteArrayOutputStream b = new ByteArrayOutputStream();
-            try (InputStream e = c.getInputStream()) {
-                byte[] t = new byte[16384];
-                for (int n; (n = e.read(t)) > 0; ) {
-                    b.write(t, 0, n);
-                    if (b.size() > max) throw new IOException("réponse trop lourde");
-                }
-            }
-            return b.toByteArray();
+            return vider(c.getInputStream(), max);
         } finally { c.disconnect(); }
+    }
+
+    private static byte[] vider(InputStream source, int max) throws IOException {
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        try (InputStream e = source) {
+            byte[] t = new byte[16384];
+            for (int n; (n = e.read(t)) > 0; ) {
+                b.write(t, 0, n);
+                if (b.size() > max) throw new IOException("réponse trop lourde");
+            }
+        }
+        return b.toByteArray();
     }
 
     @Override public void onBackPressed() {
