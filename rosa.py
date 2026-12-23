@@ -1,17 +1,20 @@
-"""Effectif de chaque club : joueurs et statistiques (ESPN), valeur marchande (base libre transfermarkt-datasets, CC0).
+"""Effectif de chaque club : joueurs et statistiques (ESPN), prêts (Wikipédia en anglais, CC BY-SA),
+valeur marchande (base libre transfermarkt-datasets, CC0).
 Écrit rosa.json pour l'Inter, lazio/rosa.json et milan/rosa.json. Usage : python rosa.py"""
-import csv, gzip, io, json, re, unicodedata, urllib.error, urllib.request
+import csv, gzip, io, json, re, unicodedata, urllib.error, urllib.parse, urllib.request
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
-CLUBS = {"": (110, "46"), "lazio/": (112, "398"), "milan/": (103, "5")}
+CLUBS = {"": (110, "46", "Inter Milan"), "lazio/": (112, "398", "SS Lazio"), "milan/": (103, "5", "AC Milan")}
+# Championnats où chercher les joueurs prêtés, du plus probable au moins probable.
+LEGHE = {"ita.1": "Serie A", "ita.2": "Serie B", "esp.1": "Liga", "fra.1": "Ligue 1", "eng.1": "Premier League", "ger.1": "Bundesliga", "eng.2": "Championship", "esp.2": "Liga 2", "fra.2": "Ligue 2", "ger.2": "Bundesliga 2", "ned.1": "Eredivisie", "por.1": "Primeira Liga", "bel.1": "Pro League", "tur.1": "Süper Lig", "arg.1": "Liga Profesional", "bra.1": "Brasileirão", "sui.1": "Super League", "aut.1": "Bundesliga austriaca", "gre.1": "Super League greca", "ksa.1": "Saudi Pro League", "usa.1": "MLS"}
 COMPETITIONS = ["ita.1", "uefa.champions", "uefa.europa", "uefa.europa.conf", "ita.coppa_italia", "ita.super_cup"]
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/"
 VALEURS = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/"
 CHAMPS = {"appearances": "p", "subIns": "sub", "totalGoals": "g", "goalAssists": "a", "yellowCards": "gi", "redCards": "ro", "totalShots": "t", "shotsOnTarget": "tp", "saves": "par", "goalsConceded": "gs"}
 
 def ouvrir(u):
-    b = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "calcio-tv (usage personnel)"}), timeout=90).read()
+    b = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "calcio-tv/1.0 (https://github.com/MPFabio/calcio-tv; usage personnel)"}), timeout=90).read()
     return gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b
 
 def plat(s): return re.sub(r"[^a-z ]", "", unicodedata.normalize("NFD", (s or "").lower().replace("ı", "i").replace("ø", "o").replace("ł", "l").replace("-", " ")).encode("ascii", "ignore").decode())
@@ -33,6 +36,45 @@ def trouver(j, par_date):
     l = [x for x in l if x[0]]
     return max(l, key=lambda x: x[:2])[2] if l else None
 
+def wiki(titre):
+    """Joueurs prêtés (avec club et date de retour) et joueurs empruntés (numéro, nom, club propriétaire)."""
+    q = urllib.parse.urlencode({"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main", "titles": titre, "redirects": 1, "format": "json", "formatversion": 2})
+    t = json.loads(ouvrir("https://en.wikipedia.org/w/api.php?" + q))["query"]["pages"][0]["revisions"][0]["slots"]["main"]["content"]
+    lien = lambda s: re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", s).strip()
+    def fiches(bloc):
+        for l in re.findall(r"\{\{[Ff]s player\|((?:[^{}]|\{\{[^{}]*\}\})*)\}\}", bloc):
+            c = dict(x.split("=", 1) for x in re.split(r"\|(?![^\[]*\]\])", l) if "=" in x)
+            yield {k.strip(): lien(v) for k, v in c.items()}
+    parti = re.split(r"^=+[^=\n]*[Oo]ut on loan[^=\n]*=+\s*$", t, maxsplit=1, flags=re.M)
+    if len(parti) < 2: raise ValueError("rubrique des prêts introuvable")
+    prestati = []
+    for x in fiches(re.split(r"^=+[^=\n]+=+\s*$", parti[1], maxsplit=1, flags=re.M)[0]):
+        m = re.match(r"(?:on loan )?at (.+?)(?: until (\d{1,2} \w+ \d{4}))?$", x.get("other", ""))
+        fino = datetime.strptime(m[2], "%d %B %Y").strftime("%Y-%m-%d") if m and m[2] else ""
+        if m and (not fino or fino >= datetime.now(timezone.utc).strftime("%Y-%m-%d")): prestati.append({"nome": x["name"], "pos": x.get("pos", ""), "nat": x.get("nat", ""), "club": m[1], "fino": fino})
+    presi = [(x.get("no", ""), x["name"], m[1]) for x in fiches(parti[0]) if (m := re.search(r"on loan from ([^,(]+)", x.get("other", "")))]
+    return prestati, presi
+
+SQUADRE = {}
+def in_prestito(p):
+    """Cherche le joueur dans l'effectif ESPN de son club d'accueil : (championnat, fiche) ou (None, None)."""
+    vuoti, nome = {"ac", "fc", "ss", "us", "as", "cf", "ssc", "calcio", "club", "de", "la"}, set(plat(p["nome"]).split())
+    for lega in LEGHE:
+        if lega not in SQUADRE:
+            try: SQUADRE[lega] = [(t["team"]["id"], {frozenset(set(plat(t["team"].get(k)).split()) - vuoti) for k in ("displayName", "shortDisplayName", "name")}) for t in json.loads(ouvrir(f"{ESPN}{lega}/teams"))["sports"][0]["leagues"][0]["teams"]]
+            except Exception as e: print("championnat", lega, e); SQUADRE[lega] = []
+        cerca = frozenset(set(plat(re.sub(r"\(.*?\)", "", p["club"])).split()) - vuoti)
+        for i, nomi in SQUADRE[lega]:
+            if cerca and any(n and (cerca == n or (len(cerca) > 1 and cerca <= n) or (len(n) > 1 and n <= cerca)) for n in nomi):
+                try: l = json.loads(ouvrir(f"{ESPN}{lega}/teams/{i}/roster")).get("athletes", [])
+                except Exception as e: print(p["club"], e); l = []
+                for j in l:
+                    if nome <= set(plat(j["fullName"] + " " + j["displayName"]).split()): return lega, j
+    return None, None
+
+def statistiche(j):
+    return {CHAMPS[x["name"]]: int(x["value"]) for k in ((j.get("statistics") or {}).get("splits") or {}).get("categories", []) for x in k["stats"] if x["name"] in CHAMPS and x.get("value")}
+
 def jouee(c, espn):
     """Vrai si le club a déjà joué cette compétition cette saison ; sinon la source renvoie l'effectif d'une ancienne année."""
     n = datetime.now(timezone.utc); debut = f"{n.year if n.month >= 7 else n.year - 1}-07-01"
@@ -43,7 +85,10 @@ def jouee(c, espn):
 def main():
     try: par_date, derniere = base()
     except Exception as e: print("valeurs indisponibles :", e); par_date, derniere = None, {}
-    for dossier, (espn, tm) in CLUBS.items():
+    per_nome = defaultdict(list)
+    for l in (par_date or {}).values():
+        for p in l: per_nome[plat(p["name"])].append(p)
+    for dossier, (espn, tm, titre) in CLUBS.items():
         joueurs, comps = {}, []
         for c in COMPETITIONS:
             if c != "ita.1" and not jouee(c, espn): continue
@@ -52,26 +97,40 @@ def main():
             for j in l:
                 if c == "ita.1": joueurs[j["id"]] = {"j": j, "s": {}}
                 if not (f := joueurs.get(j["id"])): continue
-                s = {CHAMPS[x["name"]]: int(x["value"]) for k in ((j.get("statistics") or {}).get("splits") or {}).get("categories", []) for x in k["stats"] if x["name"] in CHAMPS and x.get("value")}
+                s = statistiche(j)
                 if s.get("p"): f["s"][c] = s
             if any(c in f["s"] for f in joueurs.values()): comps.append(c)
         chemin = dossier + "rosa.json"
         try: avant = json.load(open(chemin, encoding="utf-8"))
         except FileNotFoundError: avant = {"g": []}
         if len(joueurs) < 15: print(chemin, "effectif incomplet, fichier gardé"); continue
-        connus, sortie = {x["id"]: x for x in avant["g"]}, []
-        for i, f in joueurs.items():
-            j = f["j"]; x = {"id": i, "n": j.get("jersey", ""), "nome": j["displayName"], "r": (j.get("position") or {}).get("abbreviation", ""), "naz": j.get("citizenship", ""), "flag": (j.get("flag") or {}).get("href", ""), "nato": (j.get("dateOfBirth") or "")[:10], "s": f["s"]}
+        connus = {x["id"]: x for x in avant["g"] + avant.get("p", [])}
+        def ficha(i, j, s, p=None):
+            x = {"id": i, "n": j.get("jersey", ""), "nome": j["displayName"], "r": (j.get("position") or {}).get("abbreviation", ""), "naz": j.get("citizenship", ""), "flag": (j.get("flag") or {}).get("href", ""), "nato": (j.get("dateOfBirth") or "")[:10], "s": s}
             if j.get("height"): x["cm"] = round(j["height"] * 2.54)
             if j.get("injuries"): x["inf"] = 1
             if par_date is None: x.update({k: v for k, v in connus.get(i, {}).items() if k in ("v", "vmax", "vd", "pos", "piede", "fine")})
-            elif p := trouver(j, par_date):
+            elif p := p or trouver(j, par_date):
                 if p["market_value_in_eur"]: x["v"] = int(float(p["market_value_in_eur"])); x["vd"] = derniere.get(p["player_id"], "")[:7]
                 if p["highest_market_value_in_eur"]: x["vmax"] = int(float(p["highest_market_value_in_eur"]))
                 x["pos"], x["piede"] = p["sub_position"], p["foot"]
                 if p["current_club_id"] == tm and p["contract_expiration_date"]: x["fine"] = p["contract_expiration_date"][:10]
-            sortie.append(x)
-        neuf = {"comp": comps, "g": sortie}
+            return x
+        sortie = [ficha(i, f["j"], f["s"]) for i, f in joueurs.items()]
+        try: prestati, presi = wiki(titre)
+        except Exception as e: print(dossier, "prêts indisponibles :", e); prestati, presi = None, []
+        for no, nome, club in presi:
+            for x in sortie:
+                a, b = set(plat(nome).split()), set(plat(x["nome"]).split())
+                if a <= b or b <= a or (no and no == x["n"] and a & b): x["da"] = club
+        fuori = avant.get("p", []) if prestati is None else []
+        for p in prestati or []:
+            lega, j = in_prestito(p); l = per_nome.get(plat(p["nome"]), []); l = [q for q in l if q["current_club_id"] == tm] or (l if len(l) == 1 else [])
+            j = j or {"id": "p-" + plat(p["nome"]).replace(" ", "-"), "displayName": p["nome"], "position": {"abbreviation": {"GK": "G", "DF": "D", "MF": "M", "FW": "F"}.get(p["pos"], "")}, "citizenship": p["nat"], "flag": {"href": f"https://a.espncdn.com/i/teamlogos/countries/500/{p['nat'].lower()}.png"} if p["nat"] else {}, "dateOfBirth": l[0]["date_of_birth"] if l else ""}
+            s = statistiche(j); x = ficha(j["id"], j, {lega: s} if s.get("p") else {}, l[0] if l else None)
+            x.update({"nome": p["nome"], "n": "", "club": p["club"], **({"fino": p["fino"]} if p["fino"] else {}), **({"lega": LEGHE[lega]} if lega else {})}); fuori.append(x)
+        neuf = {"comp": comps, "g": sortie, "p": fuori}
+        print(chemin, "prêtés :", [(x["nome"], x["club"], x.get("fino"), x.get("lega"), x["s"], x.get("v")) for x in fuori], "| empruntés :", [(x["nome"], x["da"]) for x in sortie if "da" in x])
         print(chemin, len(sortie), "joueurs,", sum("v" in x for x in sortie), "valeurs,", comps, "| sans valeur :", [x["nome"] for x in sortie if "v" not in x])
         if neuf != {k: avant.get(k) for k in neuf}:
             with open(chemin, "w", encoding="utf-8") as h: json.dump({"d": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), **neuf}, h, ensure_ascii=False, separators=(",", ":"))

@@ -83,6 +83,7 @@ const YT=CLUB.yt;
 const VOULU=/highlight|sintesi|\bgol\b|\bgoals?\b|\d+\s?[-–]\s?\d+/i,EXCLU=/women|femminile|primavera|\bunder\b|\bu\d\d\b|youth|classic|press conference|conferenza|\blive\b|pre.?match|penalty shot|futuro|serie [cd]\b/i;
 /** Archives republiées : la saison écrite dans le titre n'est pas celle de la publication. */
 const ancienne=v=>[...v.t.matchAll(/\b((?:19|20)?\d\d)\/(\d\d)\b/g)].some(([,a,b])=>{const n=+a+(a.length===2?2000:0),e=new Date(v.d).getFullYear()-n;return(n+1)%100===+b&&e!==0&&e!==1});
+if(D.rosa&&!D.rosa.v.p)D.rosa.t=0;
 async function chargerRosa(){const r=JSON.parse(await lire(DEPOT+CLUB.dossier+'rosa.json'));if(!r.g?.length)throw Error('vide');garder('rosa',r)}
 async function chargerVideos(){const t=new Map((D.videos?.v||[]).map(v=>[v.id,v]));const r=await Promise.allSettled([(async()=>JSON.parse(await lire(DEPOT+CLUB.dossier+'videos.json')))(),
  ...Object.entries(YT).map(async([s,c])=>[...new DOMParser().parseFromString(await lire('https://www.youtube.com/feeds/videos.xml?channel_id='+c),'text/xml').getElementsByTagName('entry')].map(e=>{const g=n=>e.getElementsByTagName(n)[0];return{id:g('yt:videoId')?.textContent,t:g('title')?.textContent||'',d:g('published')?.textContent,s,court:/shorts/.test(g('link')?.getAttribute('href')||'')}}).filter(v=>!v.court&&CLUB.cite.test(v.t)&&VOULU.test(v.t)&&!EXCLU.test(v.t)&&!ancienne(v)).map(({court,...v})=>v))]);
