@@ -1,0 +1,24 @@
+name: Effectifs
+on:
+  schedule:
+    - cron: "52 0,8,17 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["rosa.py", ".github/workflows/rosa.yml"]
+permissions:
+  contents: write
+concurrency: rosa
+jobs:
+  rosa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 rosa.py
+      - run: |
+          git config user.name "robot-guide"
+          git config user.email "robot-guide@users.noreply.github.com"
+          git add rosa.json lazio/rosa.json milan/rosa.json
+          git commit -m "Mise à jour des effectifs" || exit 0
+          git pull --rebase && git push

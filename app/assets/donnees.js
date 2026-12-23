@@ -83,6 +83,7 @@ const YT=CLUB.yt;
 const VOULU=/highlight|sintesi|\bgol\b|\bgoals?\b|\d+\s?[-–]\s?\d+/i,EXCLU=/women|femminile|primavera|\bunder\b|\bu\d\d\b|youth|classic|press conference|conferenza|\blive\b|pre.?match|penalty shot|futuro|serie [cd]\b/i;
 /** Archives republiées : la saison écrite dans le titre n'est pas celle de la publication. */
 const ancienne=v=>[...v.t.matchAll(/\b((?:19|20)?\d\d)\/(\d\d)\b/g)].some(([,a,b])=>{const n=+a+(a.length===2?2000:0),e=new Date(v.d).getFullYear()-n;return(n+1)%100===+b&&e!==0&&e!==1});
+async function chargerRosa(){const r=JSON.parse(await lire(DEPOT+CLUB.dossier+'rosa.json'));if(!r.g?.length)throw Error('vide');garder('rosa',r)}
 async function chargerVideos(){const t=new Map((D.videos?.v||[]).map(v=>[v.id,v]));const r=await Promise.allSettled([(async()=>JSON.parse(await lire(DEPOT+CLUB.dossier+'videos.json')))(),
  ...Object.entries(YT).map(async([s,c])=>[...new DOMParser().parseFromString(await lire('https://www.youtube.com/feeds/videos.xml?channel_id='+c),'text/xml').getElementsByTagName('entry')].map(e=>{const g=n=>e.getElementsByTagName(n)[0];return{id:g('yt:videoId')?.textContent,t:g('title')?.textContent||'',d:g('published')?.textContent,s,court:/shorts/.test(g('link')?.getAttribute('href')||'')}}).filter(v=>!v.court&&CLUB.cite.test(v.t)&&VOULU.test(v.t)&&!EXCLU.test(v.t)&&!ancienne(v)).map(({court,...v})=>v))]);
  if(r.every(x=>x.status==='rejected'))throw r[0].reason;for(const x of r.reverse())if(x.status==='fulfilled')for(const v of x.value)if(/^[\w-]{11}$/.test(v.id||''))t.set(v.id,v);garder('videos',[...t.values()].sort((a,b)=>Date.parse(b.d)-Date.parse(a.d)).slice(0,200))}
@@ -126,31 +127,39 @@ async function lireTout(a,vu){const h=await lire(a.u),n=nbFiches(h,a.u);if(n<2)r
  vu(suite(),1,n);
  await Promise.all([1,2,3].map(async()=>{while(k<=n){const i=k++;try{p[i-1]=extraire(await lire(b+i+'/'),1,1)||[]}catch(e){p[i-1]=null;manque++}lues++;vu(suite(),lues,n)}}));
  return{c:suite(1),manque}}
+const senzaEmoji=u=>/s\.w\.org|\/emoji\//.test(u||'')?'':u;
 function articles(site,xml){const d=new DOMParser().parseFromString(xml.trim(),'text/xml');if(d.querySelector('parsererror'))throw Error('flux illisible');
  return[...d.getElementsByTagName('item')].map(i=>{const g=n=>i.getElementsByTagName(n)[0],t=n=>g(n)?.textContent||'';
-  const corps=t('description')+t('content:encoded'),img=https(g('media:thumbnail')?.getAttribute('url'))||https([...i.getElementsByTagName('media:content')].find(x=>/image|jpg|jpeg|png|webp/i.test((x.getAttribute('medium')||'')+(x.getAttribute('type')||'')+x.getAttribute('url')))?.getAttribute('url'))||https(g('enclosure')?.getAttribute('url'))||https(corps.match(/<img[^>]+src="([^"]+)"/)?.[1]);
+  const corps=t('description')+t('content:encoded'),img=senzaEmoji(https(g('media:thumbnail')?.getAttribute('url'))||https([...i.getElementsByTagName('media:content')].find(x=>/image|jpg|jpeg|png|webp/i.test((x.getAttribute('medium')||'')+(x.getAttribute('type')||'')+x.getAttribute('url')))?.getAttribute('url'))||https(g('enclosure')?.getAttribute('url'))||https(corps.match(/<img[^>]+src="(?!https?:\/\/s\.w\.org)([^"]+)"/)?.[1]));
   return{s:site,t:texte(t('title')),u:https(t('link').trim()),d:Date.parse(t('pubDate'))||0,i:img,c:corpsArticle(t('content:encoded')),r:texte(t('description')).slice(0,300)}}).filter(a=>a.t&&a.u&&a.d&&a.d<Date.now()+36e5)}
 const VIDES=new Set('della delle dello degli dell nella sulla sono come dopo prima anche contro alla alle dalla live video foto news ultime questo quando perche cosa '.concat(CLUB.vides).split(' '));
 const mots=t=>new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>3&&!VIDES.has(w)));
 /** Regroupe les articles de sites différents qui racontent la même chose à moins de 8 heures d'écart. */
 function regrouper(l){const g=[];for(const a of l){const m=mots(a.t);let x=null;for(let i=g.length-1;i>=0&&g[i].d-a.d<288e5&&!x;i--){const y=g[i];if(y.s!==a.s&&!y.plus.some(p=>p.s===a.s)&&(()=>{let c=0;for(const w of m)if(y.m.has(w))c++;return c>=3&&c/Math.min(m.size,y.m.size)>=.55})())x=y}
  if(x){x.plus.push({s:a.s,u:a.u});if(!x.i)x.i=a.i}else g.push({...a,m,plus:[]})}return g.map(({m,...a})=>a)}
-const ARCHIVE=BRUT+'/donnees/'+CLUB.nom.toLowerCase()+'/',propre=a=>({...a,u:https(a.u),d:a.d*1000,i:https(a.i)});
+const ARCHIVE=BRUT+'/donnees/'+CLUB.nom.toLowerCase()+'/',propre=a=>({...a,u:https(a.u),d:a.d*1000,i:senzaEmoji(https(a.i))});
 const pannes=new Set(),SEMAINE=7*864e5;let archive=0;
 async function chargerNews(){const r=await Promise.allSettled(SITES.map(async([s,u])=>articles(s,await lire(u))));pannes.clear();
  const noms=SITES.map(s=>s[0]),vieux=(D.news?.v||[]).filter(a=>noms.includes(a.s));const l=r.flatMap((x,i)=>{if(x.status==='fulfilled')return x.value;pannes.add(noms[i]);return[]}).concat(vieux);
  // Archive de la semaine, relue au plus deux fois par heure : elle comble les heures où l'app était fermée.
  let passe=[];if(Date.now()-archive>18e5)try{passe=JSON.parse(await lire(ARCHIVE+'semaine.json')).map(propre).filter(a=>noms.includes(a.s)&&a.u);archive=Date.now()}catch(e){}
  if(pannes.size===SITES.length&&!passe.length)throw Error('injoignable');
- const foto={};for(const a of passe.concat(l))if(a.i)foto[a.u]=a.i;for(const a of l)a.i=a.i||foto[a.u]||'';
+ const foto={};for(const a of passe.concat(l))if(senzaEmoji(a.i))foto[a.u]=a.i;for(const a of l)a.i=senzaEmoji(a.i)||foto[a.u]||'';
  const vus=new Set();const limite=Date.now()-SEMAINE;
  // Le texte complet n'est gardé que deux jours, pour ne pas remplir la mémoire ; ensuite il est relu à la demande.
  garder('news',l.concat(passe).filter(a=>a.d>limite&&!vus.has(a.u)&&vus.add(a.u)).sort((a,b)=>b.d-a.d).slice(0,4000).map(({plus,c,r,...a})=>Date.now()-a.d<2*864e5?{...a,c,r}:a));cercaFoto()}
 /** Certains flux n'ont pas d'images : pour les derniers articles, on prend celle que la page déclare pour les partages. */
-const fotoCercate=new Set();
-async function cercaFoto(){const l=D.news.v.slice(0,60).filter(a=>!a.i&&(CLUB.senzaFoto||[]).includes(a.s)&&!fotoCercate.has(a.u)).slice(0,10);if(!l.length)return;l.forEach(a=>fotoCercate.add(a.u));
- const f={};await Promise.all([0,1].map(async k=>{for(const a of l.filter((x,i)=>i%2===k))try{const u=https(new DOMParser().parseFromString(await lire(a.u),'text/html').querySelector('meta[property="og:image"]')?.content);if(u)f[a.u]=u}catch(e){}}));
+const fotoCercate=new Set(),rifiuti=new Set();
+async function cercaFoto(){const l=D.news.v.slice(0,60).filter(a=>!a.i&&(CLUB.senzaFoto||[]).includes(a.s)&&!rifiuti.has(a.s)&&!fotoCercate.has(a.u)).slice(0,10);if(!l.length)return;l.forEach(a=>fotoCercate.add(a.u));
+ const f={};await Promise.all([0,1].map(async k=>{for(const a of l.filter((x,i)=>i%2===k&&!rifiuti.has(x.s)))try{const u=https(new DOMParser().parseFromString(await lire(a.u),'text/html').querySelector('meta[property="og:image"]')?.content);if(u)f[a.u]=u}catch(e){rifiuti.add(a.s)/* le site ne veut pas : on n'insiste pas */}}));
  if(Object.keys(f).length){garder('news',D.news.v.map(a=>f[a.u]?{...a,i:f[a.u]}:a),D.news.t);rendre()}}
+/** Article sans image : on emprunte celle d'un article voisin sur le même joueur ou le même sujet, chez un autre site. */
+let prestiti={};
+function prestito(a){if(!(CLUB.senzaFoto||[]).includes(a.s))return'';const k=D.news?.t+'|'+D.rosa?.t;if(prestiti.k!==k){const l=(D.news?.v||[]).filter(x=>x.i&&!CLUB.senzaFoto.includes(x.s)).map(x=>[x,mots(x.t)]),df={};l.forEach(([,m])=>m.forEach(w=>df[w]=(df[w]||0)+1));
+  prestiti={k,l,df,u:{},nomi:new Set([...(CLUB.volti||[]),...(D.rosa?.v.g||[]).flatMap(j=>[...mots(j.nome.split(' ').slice(-1)[0])])])}}
+ if(!(a.u in prestiti.u)){const m=mots(a.t),n=prestiti.l.length;let mx=0,img='';for(const[x,y]of prestiti.l){const h=Math.abs(x.d-a.d)/36e5;if(h>168)continue;let p=0,nome=0;for(const w of m)if(y.has(w)){p+=Math.log(n/prestiti.df[w]);if(prestiti.nomi.has(w))nome=1}
+   if(nome?p<3:p<8||h>48)continue;p+=nome*3-h/40;if(p>mx){mx=p;img=x.i}}prestiti.u[a.u]=img}
+ return prestiti.u[a.u]}
 // --- archive longue : un fichier par mois, lu seulement quand on en a besoin ---
 const ARCH={mois:null,l:{},err:false};
 async function listeMois(){if(!ARCH.mois)try{ARCH.mois=Object.keys(JSON.parse(await lire(ARCHIVE+'mois.json'))).filter(m=>/^\d{4}-\d\d$/.test(m)).sort().reverse();ARCH.err=false}catch(e){ARCH.err=true}return ARCH.mois||[]}
