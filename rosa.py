@@ -89,15 +89,27 @@ def giocate(c, espn):
     return sorted((e for e in l if e["date"] >= debut and e["competitions"][0]["status"]["type"]["completed"]), key=lambda e: e["date"])
 
 # --- discipline : cartons relevés match par match, puis règles de chaque compétition ---
-def cartellini(c, evento, espn):
+def cartellini(d, espn):
     """Cartons du club dans un match : [[joueur, "g" jaune, "r" rouge direct ou "d" deux jaunes]]."""
     l = {}
-    for k in json.loads(ouvrir(f"{ESPN}{c}/summary?event={evento}")).get("keyEvents", []):
+    for k in d.get("keyEvents", []):
         tipo = (k.get("type") or {}).get("type", ""); chi = [p["athlete"]["id"] for p in k.get("participants", []) if (p.get("athlete") or {}).get("id")]
         if "card" not in tipo or not chi or str((k.get("team") or {}).get("id")) != str(espn): continue
         l.setdefault(chi[0], []).append("d" if "red" in tipo and "second yellow" in k.get("text", "").lower() else "r" if "red" in tipo else "g")
     # Deux jaunes dans le même match valent une expulsion et ne comptent pas dans la somme.
     return [[i, "d" if "d" in x or x.count("g") > 1 else t] for i, x in l.items() for t in (["d"] if "d" in x or x.count("g") > 1 else x)]
+
+def minuti(d, espn):
+    """Minutes jouées par chaque joueur du club, sans le temps additionnel : titulaires, changements et expulsions."""
+    l = next((x.get("roster", []) for x in d.get("rosters", []) if str(x["team"]["id"]) == str(espn)), [])
+    ev = [((k.get("type") or {}).get("type", ""), [str((p.get("athlete") or {}).get("id")) for p in k.get("participants", [])], int((re.match(r"\d+", (k.get("clock") or {}).get("displayValue") or "") or ["0"])[0]), (k.get("period") or {}).get("number") or 0) for k in d.get("keyEvents", [])]
+    fine = 120 if any(p in (3, 4) for *_, p in ev) else 90; r = {}
+    for j in l:
+        i = str(j["athlete"]["id"])
+        entra = next((t for k, p, t, _ in ev if k == "substitution" and p[:1] == [i]), None); esce = next((t for k, p, t, _ in ev if k == "substitution" and p[1:2] == [i]), None); rosso = next((t for k, p, t, _ in ev if "red" in k and p[:1] == [i]), None)
+        if not j.get("starter") and entra is None: continue
+        r[i] = max(1, min(x for x in (esce, rosso, fine) if x is not None) - (0 if j.get("starter") else entra))
+    return r
 
 EUROPA = ("uefa.champions", "uefa.europa", "uefa.europa.conf")
 def soglia(c, n):
@@ -183,18 +195,23 @@ def main():
             j = j or {"id": "p-" + plat(p["nome"]).replace(" ", "-"), "displayName": p["nome"], "position": {"abbreviation": {"GK": "G", "DF": "D", "MF": "M", "FW": "F"}.get(p["pos"], "")}, "citizenship": p["nat"], "flag": {"href": f"https://a.espncdn.com/i/teamlogos/countries/500/{p['nat'].lower()}.png"} if p["nat"] else {}, "dateOfBirth": l[0]["date_of_birth"] if l else ""}
             s = statistiche(j); x = ficha(j["id"], j, {lega: s} if s.get("p") else {}, l[0] if l else None)
             x.update({"nome": p["nome"], "n": "", "club": p["club"], **({"fino": p["fino"]} if p["fino"] else {}), **({"lega": LEGHE[lega]} if lega else {})}); fuori.append(x)
-        carte = dict(avant.get("c", {}))
-        calendario.pop("ita.super_cup", None)
+        carte, tempi = dict(avant.get("c", {})), dict(avant.get("m", {}))
         for c, l in calendario.items():
             for e in l:
                 # Les cartons d'un match récent peuvent encore être corrigés par la source.
-                if e["id"] not in carte or e["date"][:10] >= (datetime.now(timezone.utc) - timedelta(days=3)).strftime("%Y-%m-%d"):
-                    try: carte[e["id"]] = cartellini(c, e["id"], espn)
-                    except Exception as x: print("cartons", c, e["id"], x)
+                if e["id"] not in carte or e["id"] not in tempi or e["date"][:10] >= (datetime.now(timezone.utc) - timedelta(days=3)).strftime("%Y-%m-%d"):
+                    try: d = json.loads(ouvrir(f"{ESPN}{c}/summary?event={e['id']}")); carte[e["id"]], tempi[e["id"]] = cartellini(d, espn), minuti(d, espn)
+                    except Exception as x: print("cartons et minutes", c, e["id"], x)
+            for x in sortie:
+                # Seulement si tous les matchs sont connus et si le compte des présences tombe juste.
+                giocati = [tempi[e["id"]][x["id"]] for e in l if x["id"] in tempi.get(e["id"], {})]
+                if c in x["s"] and all(tempi.get(e["id"]) for e in l):
+                    if len(giocati) == x["s"][c].get("p"): x["s"][c]["min"] = sum(giocati)
+                    else: print("minutes écartées :", x["nome"], c, len(giocati), "matchs relevés,", x["s"][c].get("p"), "annoncés")
         disc = {}
         for c, l in calendario.items():
             try:
-                if l and all(e["id"] in carte for e in l) and (poi := prossima(c, espn)): disc[c] = disciplina(c, l, carte, poi)
+                if l and c != "ita.super_cup" and all(e["id"] in carte for e in l) and (poi := prossima(c, espn)): disc[c] = disciplina(c, l, carte, poi)
             except Exception as x: print("discipline", c, x)
         for x in sortie + fuori:
             mots = set(plat(x["nome"]).split())
@@ -209,9 +226,10 @@ def main():
         if totali:
             mese = max(totali); club = dossier.rstrip("/") or "inter"
             print(f"{chemin} révision {mese} : total {sum(x.get('v', 0) for x in sortie) / 1e6:.1f} M€, annoncé {totali[mese].get(club, '?')} | à compléter :", [x["nome"] for x in sortie + fuori if x.get("v") and x["vd"] < mese])
-        neuf = {"comp": comps, "g": sortie, "p": fuori, "c": {e["id"]: carte[e["id"]] for l in calendario.values() for e in l if e["id"] in carte}, "disc": disc}
+        neuf = {"comp": comps, "g": sortie, "p": fuori, "c": {e["id"]: carte[e["id"]] for l in calendario.values() for e in l if e["id"] in carte}, "m": {e["id"]: tempi[e["id"]] for l in calendario.values() for e in l if e["id"] in tempi}, "disc": disc}
         for c, x in disc.items(): print(chemin, c, "suspendus :", [(joueurs[i]["j"]["displayName"], t) for i, t in x["sq"] if i in joueurs], "| à un jaune :", [joueurs[i]["j"]["displayName"] for i in x["dif"] if i in joueurs], "| écarts avec les totaux :", [(f["j"]["displayName"], x["n"].get(i, 0), f["s"].get(c, {}).get("gi", 0)) for i, f in joueurs.items() if x["n"].get(i, 0) != f["s"].get(c, {}).get("gi", 0)])
         print(chemin, "prêtés :", [(x["nome"], x["club"], x.get("fino"), x.get("lega"), x["s"], x.get("v")) for x in fuori], "| empruntés :", [(x["nome"], x["da"]) for x in sortie if "da" in x])
+        print(chemin, "minutes :", sum("min" in y for x in sortie for y in x["s"].values()), "sur", sum(len(x["s"]) for x in sortie), sorted(((sum(y.get("min", 0) for y in x["s"].values()), x["nome"]) for x in sortie), reverse=True)[:4])
         print(chemin, len(sortie), "joueurs,", sum("v" in x for x in sortie), "valeurs,", comps, "| sans valeur :", [x["nome"] for x in sortie if "v" not in x])
         if neuf != {k: avant.get(k) for k in neuf}:
             with open(chemin, "w", encoding="utf-8") as h: json.dump({"d": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), **neuf}, h, ensure_ascii=False, separators=(",", ":"))

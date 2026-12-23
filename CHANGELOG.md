@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.28, 23 décembre 2026
+
+- Rosa : minutes jouées, en tri par matchs joués et dans la fiche de chaque joueur, avec la moyenne par match et la fréquence de ses buts.
+- En-tête plus aéré : nom du club en capitales romaines, état de la synchro dessous.
+
 ## Version 1.27, 23 décembre 2026
 
 - Synchro : la médaille tourne d'un côté et la pastille, devenue un engrenage doré, de l'autre.
