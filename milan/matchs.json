@@ -1,1 +1,27 @@
-[]
+[
+ {"date": "2027-01-02T19:45Z", "competition": "Serie A", "domicile": "Monza", "exterieur": "Milan", "date_confirmee": true},
+ {"date": "2027-01-05T19:45Z", "competition": "Serie A", "domicile": "Milan", "exterieur": "Fiorentina", "date_confirmee": true},
+ {"date": "2027-01-09T17:00Z", "competition": "Serie A", "domicile": "Roma", "exterieur": "Milan", "date_confirmee": true},
+ {"date": "2027-01-13T20:00Z", "competition": "Coppa Italia", "domicile": "Milan", "exterieur": "Monza", "date_confirmee": true},
+ {"date": "2027-01-17T17:00Z", "competition": "Serie A", "domicile": "Milan", "exterieur": "Torino", "date_confirmee": true},
+ {"date": "2027-01-21T20:00Z", "competition": "Ligue Europa", "domicile": "Levski Sofia", "exterieur": "Milan", "date_confirmee": true},
+ {"date": "2027-01-24T17:00Z", "competition": "Serie A", "domicile": "Frosinone", "exterieur": "Milan", "date_confirmee": true},
+ {"date": "2027-01-28T20:00Z", "competition": "Ligue Europa", "domicile": "Milan", "exterieur": "Ararat-Armenia", "date_confirmee": true},
+ {"date": "2027-01-31T20:00Z", "competition": "Serie A", "domicile": "Milan", "exterieur": "Juventus", "date_confirmee": false},
+ {"date": "2027-02-07T20:00Z", "competition": "Serie A", "domicile": "Bologna", "exterieur": "Milan", "date_confirmee": false},
+ {"date": "2027-02-14T20:00Z", "competition": "Serie A", "domicile": "Inter", "exterieur": "Milan", "date_confirmee": false},
+ {"date": "2027-02-21T20:00Z", "competition": "Serie A", "domicile": "Milan", "exterieur": "Genoa", "date_confirmee": false},
+ {"date": "2027-02-28T20:00Z", "competition": "Serie A", "domicile": "Como", "exterieur": "Milan", "date_confirmee": false},
+ {"date": "2027-03-07T20:00Z", "competition": "Serie A", "domicile": "Milan", "exterieur": "Cagliari", "date_confirmee": false},
+ {"date": "2027-03-14T18:00Z", "competition": "Serie A", "domicile": "Milan", "exterieur": "Sassuolo", "date_confirmee": false},
+ {"date": "2027-03-21T18:00Z", "competition": "Serie A", "domicile": "Atalanta", "exterieur": "Milan", "date_confirmee": false},
+ {"date": "2027-04-04T18:00Z", "competition": "Serie A", "domicile": "Milan", "exterieur": "Monza", "date_confirmee": false},
+ {"date": "2027-04-11T18:00Z", "competition": "Serie A", "domicile": "Fiorentina", "exterieur": "Milan", "date_confirmee": false},
+ {"date": "2027-04-18T18:00Z", "competition": "Serie A", "domicile": "Milan", "exterieur": "Napoli", "date_confirmee": false},
+ {"date": "2027-04-25T18:00Z", "competition": "Serie A", "domicile": "Lecce", "exterieur": "Milan", "date_confirmee": false},
+ {"date": "2027-05-02T18:00Z", "competition": "Serie A", "domicile": "Milan", "exterieur": "Lazio", "date_confirmee": false},
+ {"date": "2027-05-09T18:00Z", "competition": "Serie A", "domicile": "Parma", "exterieur": "Milan", "date_confirmee": false},
+ {"date": "2027-05-16T18:00Z", "competition": "Serie A", "domicile": "Milan", "exterieur": "Roma", "date_confirmee": false},
+ {"date": "2027-05-23T18:00Z", "competition": "Serie A", "domicile": "Venezia", "exterieur": "Milan", "date_confirmee": false},
+ {"date": "2027-05-30T18:00Z", "competition": "Serie A", "domicile": "Milan", "exterieur": "Udinese", "date_confirmee": false}
+]

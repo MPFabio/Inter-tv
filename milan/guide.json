@@ -1,0 +1,139 @@
+{
+ "maj": "2026-12-23T00:29:38+00:00",
+ "matchs": {
+  "2027-01-02T19:45Z": {
+   "domicile": "Monza",
+   "exterieur": "Milan",
+   "competition": "Serie A",
+   "pays": {},
+   "habituel": {
+    "France": "DAZN",
+    "Italie": "DAZN, Sky (alcune partite)",
+    "Russie": "Match TV",
+    "Norvège": "VG+",
+    "Danemark": "TV 2 Sport",
+    "Suède": "TV4",
+    "Suisse": "DAZN, Sky Sport",
+    "Roumanie": "Digi Sport, Prima Sport",
+    "Pays-Bas": "Ziggo Sport",
+    "Pologne": "Eleven Sports",
+    "Allemagne": "DAZN",
+    "Espagne": "DAZN",
+    "Portugal": "Sport TV"
+   }
+  },
+  "2027-01-05T19:45Z": {
+   "domicile": "Milan",
+   "exterieur": "Fiorentina",
+   "competition": "Serie A",
+   "pays": {},
+   "habituel": {
+    "France": "DAZN",
+    "Italie": "DAZN, Sky (alcune partite)",
+    "Russie": "Match TV",
+    "Norvège": "VG+",
+    "Danemark": "TV 2 Sport",
+    "Suède": "TV4",
+    "Suisse": "DAZN, Sky Sport",
+    "Roumanie": "Digi Sport, Prima Sport",
+    "Pays-Bas": "Ziggo Sport",
+    "Pologne": "Eleven Sports",
+    "Allemagne": "DAZN",
+    "Espagne": "DAZN",
+    "Portugal": "Sport TV"
+   }
+  }
+ },
+ "sources": {
+  "FR1": {
+   "ok": true,
+   "programmes": 48308,
+   "jusqu_au": "2026-12-26T03:46:00+00:00",
+   "trouves": 8
+  },
+  "IT1": {
+   "ok": true,
+   "programmes": 20602,
+   "jusqu_au": "2026-12-26T04:40:00+00:00",
+   "trouves": 2
+  },
+  "DE1": {
+   "ok": true,
+   "programmes": 26095,
+   "jusqu_au": "2026-12-26T23:30:00+00:00",
+   "trouves": 2
+  },
+  "CH1": {
+   "ok": true,
+   "programmes": 82658,
+   "jusqu_au": "2026-12-26T04:00:00+00:00",
+   "trouves": 2
+  },
+  "ES1": {
+   "ok": true,
+   "programmes": 21626,
+   "jusqu_au": "2026-12-25T23:59:00+00:00",
+   "trouves": 6
+  },
+  "NL1": {
+   "ok": true,
+   "programmes": 22454,
+   "jusqu_au": "2026-12-26T03:00:00+00:00",
+   "trouves": 24
+  },
+  "PT1": {
+   "ok": true,
+   "programmes": 21228,
+   "jusqu_au": "2026-12-26T05:30:00+00:00",
+   "trouves": 22
+  },
+  "PL1": {
+   "ok": true,
+   "programmes": 106355,
+   "jusqu_au": "2026-12-27T05:59:00+00:00",
+   "trouves": 26
+  },
+  "DK1": {
+   "ok": true,
+   "programmes": 13015,
+   "jusqu_au": "2026-12-26T04:55:00+00:00",
+   "trouves": 8
+  },
+  "NO1": {
+   "ok": true,
+   "programmes": 13948,
+   "jusqu_au": "2026-12-25T23:56:00+00:00",
+   "trouves": 0
+  },
+  "SE1": {
+   "ok": true,
+   "programmes": 13055,
+   "jusqu_au": "2026-12-26T05:55:00+00:00",
+   "trouves": 0
+  },
+  "RO1": {
+   "ok": true,
+   "programmes": 45488,
+   "jusqu_au": "2026-12-26T04:59:00+00:00",
+   "trouves": 0
+  },
+  "RO2": {
+   "ok": true,
+   "programmes": 16387,
+   "jusqu_au": "2026-12-25T21:55:00+00:00",
+   "trouves": 0
+  },
+  "viva-russia.ru": {
+   "ok": true,
+   "programmes": 222,
+   "jusqu_au": "2026-12-27T20:00:00+00:00",
+   "trouves": 0
+  },
+  "iptvx (tous pays)": {
+   "ok": true,
+   "programmes": 297110,
+   "jusqu_au": "2026-12-24T08:29:00+00:00",
+   "trouves": 66
+  }
+ }
+}
