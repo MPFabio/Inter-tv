@@ -391,6 +391,20 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> { if (vue != null) vue.evaluateJavascript(js, null); });
             });
         }
+        /** La page du lecteur intégré, demandée comme le fait notre lecteur : elle dit si la vidéo se lit là où se trouve le téléphone. */
+        @JavascriptInterface public void lettore(final int id, final String video) {
+            if (video == null || !video.matches("[\\w-]{11}")) return;
+            reseau.execute(() -> {
+                String stato = "";
+                try {
+                    String h = new String(octets("https://www.youtube-nocookie.com/embed/" + video, TAILLE_MAX, "https://" + getPackageName() + "/"), StandardCharsets.UTF_8);
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("previewPlayabilityStatus\\W+status\\W+(\\w+)").matcher(h);
+                    if (m.find()) stato = m.group(1);
+                } catch (Exception e) { /* sans réponse, on ne sait pas */ }
+                final String js = "__recu(" + id + "," + JSONObject.quote(stato) + ")";
+                runOnUiThread(() -> { if (vue != null) vue.evaluateJavascript(js, null); });
+            });
+        }
         @JavascriptInterface public void ouvrir(final String adresse) {
             if (adresse != null && adresse.startsWith("https://")) runOnUiThread(() -> ouvrirPage(adresse));
         }
@@ -437,7 +451,9 @@ public class MainActivity extends Activity {
         return new String(octets(adresse, TAILLE_MAX), StandardCharsets.UTF_8);
     }
 
-    static byte[] octets(String adresse, int max) throws IOException {
+    static byte[] octets(String adresse, int max) throws IOException { return octets(adresse, max, null); }
+
+    static byte[] octets(String adresse, int max, String origine) throws IOException {
         URL u = new URL(adresse);
         HttpURLConnection c = (HttpURLConnection) u.openConnection();
         try {
@@ -445,6 +461,7 @@ public class MainActivity extends Activity {
             c.setReadTimeout(20000);
             c.setUseCaches(false);
             c.setRequestProperty("User-Agent", "inter-tv/1.0 (usage personnel)");
+            if (origine != null) c.setRequestProperty("Referer", origine);
             if (c.getResponseCode() != 200) throw new IOException("code " + c.getResponseCode());
             return vider(c.getInputStream(), max);
         } finally { c.disconnect(); }

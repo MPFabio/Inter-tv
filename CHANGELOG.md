@@ -2,6 +2,12 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.31, 23 décembre 2026
+
+- Vidéos : l'app vérifie que chaque vidéo se lit dans le pays où se trouve le téléphone et masque les autres (par exemple celles réservées à l'Italie).
+- Médailles et icônes des apps redessinées à plat, avec un nouveau diable pour Tutto Milan.
+- L'accueil et la page d'un match ont le même en-tête que les autres onglets.
+
 ## Version 1.30, 23 décembre 2026
 
 - Nouvel accueil : l'affiche du match en grand, aux couleurs des deux équipes, avec les deux maillots et l'heure ou le score. La médaille de synchro est à gauche, la cloche à droite.

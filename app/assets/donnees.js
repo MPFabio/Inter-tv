@@ -88,11 +88,22 @@ async function chargerRosa(){const r=JSON.parse(await lire(DEPOT+CLUB.dossier+'r
 async function chargerVideos(){const t=new Map((D.videos?.v||[]).map(v=>[v.id,v]));const r=await Promise.allSettled([(async()=>JSON.parse(await lire(DEPOT+CLUB.dossier+'videos.json')))(),
  ...Object.entries(YT).map(async([s,c])=>[...new DOMParser().parseFromString(await lire('https://www.youtube.com/feeds/videos.xml?channel_id='+c),'text/xml').getElementsByTagName('entry')].map(e=>{const g=n=>e.getElementsByTagName(n)[0];return{id:g('yt:videoId')?.textContent,t:g('title')?.textContent||'',d:g('published')?.textContent,s,court:/shorts/.test(g('link')?.getAttribute('href')||'')}}).filter(v=>!v.court&&CLUB.cite.test(v.t)&&VOULU.test(v.t)&&!EXCLU.test(v.t)&&!ancienne(v)).map(({court,...v})=>v))]);
  if(r.every(x=>x.status==='rejected'))throw r[0].reason;for(const x of r.reverse())if(x.status==='fulfilled')for(const v of x.value)if(/^[\w-]{11}$/.test(v.id||''))t.set(v.id,v);garder('videos',[...t.values()].sort((a,b)=>Date.parse(b.d)-Date.parse(a.d)).slice(0,200))}
+// --- vidéos lisibles ici : chaque chaîne réserve certaines vidéos à certains pays ---
+/** id → [1 lisible ou 0 bloquée, date de la réponse]. Une vidéo bloquée peut s'ouvrir plus tard : on redemande. */
+let VIS={};try{VIS=JSON.parse(localStorage.getItem('visibili'))||{}}catch(e){}
+const provate=new Set(),mute=new Set();let coda=[],inCorso=0;
+const bloccata=v=>VIS[v.id]?.[0]===0,nota=v=>!!VIS[v.id]||mute.has(v.id);
+const scaduta=v=>{const x=VIS[v.id];return!x||(x[0]?Date.now()-x[1]>30*864e5:Date.now()-x[1]>(Date.now()-Date.parse(v.d)<10*864e5?6:72)*36e5)};
+function verifica(l){for(const v of l)if(!provate.has(v.id)&&scaduta(v)){provate.add(v.id);coda.push(v)}avanti()}
+function avanti(){while(inCorso<3&&coda.length){const v=coda.shift();inCorso++;let fatto=0;const id=++numero,fine=x=>{if(fatto)return;fatto=1;delete attente[id];inCorso--;
+  if(x==='OK'||x==='UNPLAYABLE'){VIS[v.id]=[x==='OK'?1:0,Date.now()];const k=Object.entries(VIS).sort((a,b)=>b[1][1]-a[1][1]).slice(0,400);VIS=Object.fromEntries(k);try{localStorage.setItem('visibili',JSON.stringify(VIS))}catch(e){}}
+  else{mute.add(v.id);setTimeout(()=>provate.delete(v.id),6e5)}
+  avanti();rendre()};attente[id]=fine;setTimeout(()=>fine(''),25e3);try{window.Pont.lettore(id,v.id)}catch(e){setTimeout(()=>fine(''))}}}
 const maj_=s=>s.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),EN_IT={SALZBURG:'SALISBURGO',FERENCVAROS:'FERENCVAROSI',OLYMPIACOS:'OLYMPIAKOS',STUTTGART:'STOCCARDA',BAYERN:'BAYERN MONACO',MARSEILLE:'MARSIGLIA',LILLE:'LILLA','PARIS SG':'PSG|PARIS',BARCELONA:'BARCELLONA','MAN. CITY':'MANCHESTER CITY','MAN. UNITED':'MANCHESTER UNITED','SPORTING CP':'SPORTING','CLUB BRUGGE':'BRUGES'};
 /** Vidéos d'un match : les deux équipes dans l'ordre du titre, publiées dans les dix jours, la plus complète d'abord. */
-function videosDe(m){if(m.etat!=='post')return[];const eq=t=>t.n==='Inter'?'INTER':(q=>'(?:'+[q.replace('.','\\.'),EN_IT[q]].filter(Boolean).join('|')+')')(maj_(t.n)),h=eq(m.h),a=eq(m.a);
+function videosDe(m,tutti){if(m.etat!=='post')return[];const eq=t=>t.n==='Inter'?'INTER':(q=>'(?:'+[q.replace('.','\\.'),EN_IT[q]].filter(Boolean).join('|')+')')(maj_(t.n)),h=eq(m.h),a=eq(m.a);
  const re=new RegExp('\\b'+h+'[A-Z ]*?\\s?(?:(\\d+)\\s?[-–]\\s?(\\d+)|[-–])\\s?[A-Z ]*?'+a+'\\b(?: (\\d+)[-–](\\d+))?'),t0=Date.parse(m.date);
- return(D.videos?.v||[]).filter(v=>{const d=Date.parse(v.d)-t0;if(d<0||d>10*864e5||(/serie a\b/i.test(v.t)&&m.lg!=='ita.1')||(/coppa italia/i.test(v.t)&&m.lg!=='ita.coppa_italia')||!/highlight|sintesi|(champions|europa|conference) league/i.test(v.t))return false;const x=maj_(v.t).match(re);if(!x)return false;const s=[x[1]??x[3],x[2]??x[4]];return s[0]===undefined||(s[0]===String(m.h.s)&&s[1]===String(m.a.s))}).sort((x,y)=>rang(x)-rang(y))}
+ return(D.videos?.v||[]).filter(v=>{const d=Date.parse(v.d)-t0;if((!tutti&&bloccata(v))||d<0||d>10*864e5||(/serie a\b/i.test(v.t)&&m.lg!=='ita.1')||(/coppa italia/i.test(v.t)&&m.lg!=='ita.coppa_italia')||!/highlight|sintesi|(champions|europa|conference) league/i.test(v.t))return false;const x=maj_(v.t).match(re);if(!x)return false;const s=[x[1]??x[3],x[2]??x[4]];return s[0]===undefined||(s[0]===String(m.h.s)&&s[1]===String(m.a.s))}).sort((x,y)=>rang(x)-rang(y))}
 const rang=v=>/cinematic/i.test(v.t)?5:v.s!=='Serie A'&&/extended/i.test(v.t)?0:/sintesi/i.test(v.t)?1:v.s!=='Serie A'?2:/extended/i.test(v.t)?3:4;
 const genreVideo=v=>/cinematic/i.test(v.t)?'A bordo campo':/sintesi/i.test(v.t)||(v.s==='Serie A'&&/extended/i.test(v.t))?'Maxi sintesi':/extended/i.test(v.t)?'Sintesi estesa':/highlight|(champions|europa|conference) league/i.test(v.t)?'Highlights':'Video';
 
