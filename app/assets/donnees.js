@@ -45,7 +45,7 @@ const age=k=>D[k]?Date.now()-D[k].t:Infinity;
 function match(e,lg){const c=e.competitions[0],st=(c.status||e.status||{}),ty=st.type||{};
  const eq=q=>{const x=c.competitors.find(y=>y.homeAway===q)||{},s=x.score;return{id:x.team?.id,n:court(x.team?.displayName),ab:x.team?.abbreviation||'',c:x.team?.color,s:s&&typeof s==='object'?s.displayValue:s,p:x.shootoutScore}};
  const m={id:e.id,lg,date:e.date,sur:c.timeValid!==false,h:eq('home'),a:eq('away'),etat:ty.state||'pre',st:ty.name||'',min:st.displayClock||'',lieu:c.venue?.fullName||'',tour:e.season?.slug||''};
- if(c.details)m.faits=c.details.filter(d=>(d.scoringPlay||d.redCard)&&!d.shootout).map(d=>({m:d.clock?.displayValue||'',eq:d.team?.id,j:d.athletesInvolved?.[0]?.shortName||'',g:!!d.scoringPlay,p:!!d.penaltyKick,csc:!!d.ownGoal}));
+ if(c.details)m.faits=c.details.filter(d=>(d.scoringPlay||d.redCard||d.yellowCard)&&!d.shootout).map(d=>({m:d.clock?.displayValue||'',eq:d.team?.id,j:d.athletesInvolved?.[0]?.shortName||'',g:!!d.scoringPlay,y:!d.scoringPlay&&!d.redCard,p:!!d.penaltyKick,csc:!!d.ownGoal}));
  return m}
 const parDate=(x,y)=>x.date<y.date?-1:x.date>y.date?1:0;
 /** Saison d'une date : de juillet à juin, désignée par son année de départ. */
