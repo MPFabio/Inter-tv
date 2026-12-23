@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from xml.etree.ElementTree import iterparse
 
 UTC = timezone.utc
-CLUBS = {"Inter": {"id": 110, "dossier": ""}, "Lazio": {"id": 112, "dossier": "lazio/"}}
+CLUBS = {"Inter": {"id": 110, "dossier": ""}, "Lazio": {"id": 112, "dossier": "lazio/"}, "Milan": {"id": 103, "dossier": "milan/"}}
 # Seuls ces pays apparaissent dans le guide.
 PAYS = ["France", "Italie", "Russie", "Norvège", "Danemark", "Suède", "Suisse", "Roumanie", "Pays-Bas", "Pologne", "Allemagne", "Espagne", "Portugal"]
 CODES = {"FR": "France", "IT": "Italie", "DE": "Allemagne", "AT": "Autriche", "CH": "Suisse", "BE": "Belgique", "ES": "Espagne",
@@ -28,14 +28,15 @@ ALIAS = {"Inter": ["inter milan", "inter mailand", "inter milano", "inter de mil
  "Milan": ["ac milan", "milan ac", "milan", "mailand", "милан", "мілан", "μιλαν"], "Fiorentina": ["fiorentina", "фиорентина", "фіорентина", "φιορεντινα"],
  "Atalanta": ["atalanta", "аталанта", "αταλαντα"], "Udinese": ["udinese", "удинезе", "удінезе", "ουντινεζε"], "Torino": ["torino", "turin", "торино", "торіно", "τορινο"],
  "Frosinone": ["frosinone", "фрозиноне", "φροζινονε"], "Genoa": ["genoa", "дженоа", "τζενοα"], "Roma": ["as roma", "roma", "rom", "рома", "ρομα"],
- "Monza": ["monza", "монца", "μοντσα"], "Como": ["como 1907", "como", "комо", "κομο"], "Lecce": ["lecce", "лечче", "λετσε"]}
+ "Monza": ["monza", "монца", "μοντσα"], "Como": ["como 1907", "como", "комо", "κομο"], "Lecce": ["lecce", "лечче", "λετσε"],
+ "Levski Sofia": ["levski", "lewski", "левски"], "Ararat-Armenia": ["ararat armenia", "ararat-armenia", "ararat", "арарат"]}
 
 # Certaines grilles (Suède) donnent le stade au lieu des équipes.
 STADES = {"Inter": "san siro|meazza", "Milan": "san siro|meazza", "Lazio": "olimpico(?! grande)(?! di torino)", "Roma": "olimpico(?! grande)(?! di torino)", "Parma": "tardini", "Napoli": "maradona",
  "Juventus": "allianz stadium|juventus stadium", "Fiorentina": "franchi", "Udinese": "friuli|bluenergy", "Torino": "olimpico grande torino", "Genoa": "ferraris|marassi",
  "Monza": "brianteo|u-power", "Como": "sinigaglia", "Sassuolo": "mapei|citta del tricolore", "Slovan Bratislava": "tehelne pole"}
 FOOT_ITALIEN = re.compile(r"serie a\b|supercoppa|coppa italia|champions league|europa league|conference league|italien|italia")
-SANS_DIRECT = re.compile(r"^inter tv|^lazio style")  # chaîne du club : commentaires, pas les images du match
+SANS_DIRECT = re.compile(r"^inter tv|^lazio style|^milan tv")  # chaîne du club : commentaires, pas les images du match
 
 def plat(s):
     s = unicodedata.normalize("NFKD", (s or "").lower())
@@ -46,7 +47,12 @@ def motif(nom):
     return re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, noms)) + r")(?!\w)")
 
 INTER = re.compile(motif("Inter").pattern + r"(?! (?:miami|turku|zapre|d'?escaldes|майами|маями))")
-LAZIO = motif("Lazio")
+AUTRES = [motif(n) for n in CLUBS if n != "Inter"]
+
+def nomme_un_club(t):
+    """« Inter Milan » compte pour l'Inter, pas pour l'AC Milan."""
+    t = INTER.sub("\x01", t)
+    return "\x01" in t or any(a.search(t) for a in AUTRES)
 
 def concerne(titre, desc, dom, ext):
     """Vrai si les deux équipes sont dans le titre, ou côte à côte dans la description."""
@@ -101,7 +107,7 @@ def lire(feed, matchs):
             if deb:
                 fin = max(fin or deb, deb); stop = stop or deb + timedelta(hours=2)
                 titre = " ".join([e.findtext("title") or "", e.findtext("sub-title") or ""]); desc = e.findtext("desc") or ""
-                tout = plat(titre + " " + desc); nomme = INTER.search(tout) or LAZIO.search(tout)
+                tout = plat(titre + " " + desc); nomme = nomme_un_club(tout)
                 for m in matchs:
                     if deb - timedelta(days=4) < m["ko"] < stop + timedelta(days=1):
                         if (nomme and concerne(titre, desc, m["domicile"], m["exterieur"])) or par_stade(titre, desc, m, deb):

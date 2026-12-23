@@ -1,9 +1,10 @@
-# Tutto Inter et Tutto Lazio
+# Tutto Inter, Tutto Lazio et Tutto Milan
 
-Deux applications Android pour suivre l'Inter et la Lazio : score en direct, calendrier, chaînes TV dans 13 pays, classements, buteurs, news italiennes et résumés vidéo officiels.
+Trois applications Android pour suivre l'Inter, la Lazio et le Milan : score en direct, calendrier, chaînes TV dans 13 pays, classements, buteurs, news italiennes et résumés vidéo officiels.
 
 - **[Télécharger Tutto Inter](../../releases/latest/download/Tutto-Inter.apk)**
 - **[Télécharger Tutto Lazio](../../releases/latest/download/Tutto-Lazio.apk)**
+- **[Télécharger Tutto Milan](../../releases/latest/download/Tutto-Milan.apk)**
 
 Android 8 ou plus récent. Les versions suivantes s'installent depuis l'application elle-même.
 
@@ -14,14 +15,14 @@ Android 8 ou plus récent. Les versions suivantes s'installent depuis l'applicat
 - `videos.py`, toutes les deux heures, complète `videos.json` avec les résumés des chaînes YouTube officielles.
 - `news.py`, trois fois par heure, garde douze mois de titres et de liens dans la branche `donnees` : ne pas la supprimer. Le texte des articles n'y est jamais copié.
 - `habituels.json` contient les diffuseurs habituels, affichés tant qu'un match n'est pas dans les grilles.
-- Les fichiers de l'Inter sont à la racine, ceux de la Lazio dans `lazio`.
+- Les fichiers de l'Inter sont à la racine, ceux de la Lazio dans `lazio`, ceux du Milan dans `milan`.
 - Les coupes d'Europe ne sont pas fixées d'avance : l'application vérifie chaque jour dans laquelle le club est engagé et adapte ses onglets. Chaque nouvelle saison remplace la précédente à partir du 1er juillet.
 
 ## Modifier
 
-- `app/assets` : l'interface commune. `app/clubs` : ce qui est propre à chaque club (couleurs, sites, chaînes, icône). `app/java` : l'enveloppe Android. Chaque modification publiée sur `main` fabrique une nouvelle version des deux applications.
+- `app/assets` : l'interface commune. `app/clubs` : ce qui est propre à chaque club (couleurs, sites, chaînes, icône). `app/java` : l'enveloppe Android. Chaque modification publiée sur `main` fabrique une nouvelle version des trois applications.
 - Essai du guide : `python guide.py tests/feeds.json /tmp/guide`.
 
-Icônes : d'après les gravures « snake » et « eagle-emblem » de Lorc ([game-icons.net](https://game-icons.net), licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), modifiées et mises en relief.
+Icônes : d'après les gravures « snake » et « eagle-emblem » de Lorc et « devil-mask » de Delapouite ([game-icons.net](https://game-icons.net), licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), modifiées et mises en relief.
 
 Projet personnel, sans lien avec les clubs ni avec les diffuseurs.
