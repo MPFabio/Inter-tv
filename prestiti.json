@@ -1,0 +1,67 @@
+{
+ "scade": "2027-06-30",
+ "fonti": [
+  "https://www.linterista.it/primo-piano/inter-andando-giocatori-prestito-palacios-topalovic-200440",
+  "https://www.tuttomercatoweb.com/serie-a/frattesi-gudmundsson-pagare-giocatori-lazio-prestito-2277058",
+  "https://www.inter.it/it/notizie/dilan-zarate-trasferimento-cadiz-cf"
+ ],
+ "inter": [
+  {
+   "nome": "Luka Topalović",
+   "pos": "MF",
+   "nat": "SVN",
+   "club": "Carrarese"
+  },
+  {
+   "nome": "Matteo Cocchi",
+   "pos": "DF",
+   "nat": "ITA",
+   "club": "Padova"
+  },
+  {
+   "nome": "Giacomo De Pieri",
+   "pos": "FW",
+   "nat": "ITA",
+   "club": "Ascoli"
+  },
+  {
+   "nome": "Giacomo Stabile",
+   "pos": "DF",
+   "nat": "ITA",
+   "club": "Südtirol"
+  },
+  {
+   "nome": "Thomas Berenbruch",
+   "pos": "MF",
+   "nat": "ITA",
+   "club": "Avellino"
+  },
+  {
+   "nome": "Matteo Spinaccè",
+   "pos": "FW",
+   "nat": "ITA",
+   "club": "Mantova"
+  },
+  {
+   "nome": "Christos Alexiou",
+   "pos": "DF",
+   "nat": "GRE",
+   "club": "AEK Athens"
+  },
+  {
+   "nome": "Dilan Zárate",
+   "pos": "MF",
+   "nat": "ESP",
+   "club": "Cádiz"
+  }
+ ],
+ "lazio": [
+  {
+   "nome": "Antonio Iorio",
+   "pos": "MF",
+   "nat": "ITA",
+   "club": "Audace Cerignola"
+  }
+ ],
+ "milan": []
+}
