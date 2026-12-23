@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const ONGLETS=[['accueil','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['matchs','Partite','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'],['tv','TV','M3 6h18v12H3zM8 21h8'],['classements','Classifiche','M5 20V11M12 20V4M19 20v-6'],['rosa','Rosa','M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.4c2.200.8 3.5 2.800 3.5 5.600'],['news','Notizie','M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7']];
+const ONGLETS=[['accueil','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['news','Notizie','M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7'],['tv','TV','M3 6h18v12H3zM8 21h8'],['matchs','Partite','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'],['classements','Classifiche','M5 20V11M12 20V4M19 20v-6'],['rosa','Rosa','M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.4c2.200.8 3.5 2.800 3.5 5.600']];
 const reg=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},noter=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const E={vue:'accueil',pays:reg('pays','France'),comp:'',mois:null,table:'sa',turno:'',site:'',q:'',arc:false,am:'',as:'',ag:'',tv:null,detail:null,resume:null,art:null,nb:40,ordine:'r',gio:'',avvisi:false,av:null,apri:'',maj:null,etatMaj:''};
 if(!PAYS.includes(E.pays))E.pays='France';
@@ -22,21 +22,19 @@ const chiaro=h=>{const[a,b,c]=rvb(h);return a*.3+b*.59+c*.11>150};
 /** Maillots d'un match : si les deux se ressemblent, l'équipe à l'extérieur met le second, blanc (ou sombre contre une équipe en blanc). */
 function divise(m){const h=couleurs(m.h),a=couleurs(m.a);if(ecart(h[0],a[0])>=160)return{h,a};const blanc=ecart(h[0],'#ffffff')>=160;return{h,a:blanc?['#fff',ecart(a[0],'#ffffff')<160?a[1]:a[0],'u']:['#1b2130',ecart(a[1],'#1b2130')<160?'#fff':a[1],'u'],cambio:1}}
 /** Petit maillot aux couleurs du club. */
-function maglia(t,cl,div){const[a,b,k]=div||couleurs(t),i='mg'+(++nm%5000),F='M16 4 6 9 1.5 19.5 9.5 23.5 11 20.500 11 44H37V20.500L38.500 23.5 46.5 19.500 42 9 32 4Q24 11 16 4Z';
+function maglia(t,cl,div){if(cl==='g')return Tavola.maglia(div||couleurs(t));const[a,b,k]=div||couleurs(t),i='mg'+(++nm%5000),F='M16 4 6 9 1.5 19.5 9.5 23.5 11 20.500 11 44H37V20.500L38.500 23.5 46.5 19.500 42 9 32 4Q24 11 16 4Z';
  const mo=k==='r'?[14.7,22.1,29.5].map(x=>`<path fill="${b}" d="M${x} 0h3.700v48h-3.700z"/>`).join('')+`<path fill="${b}" d="M0 0h11v48H0zM37 0h11v48H37z"/>`:k==='m'?`<path fill="${b}" d="M24 0h24v48H24z"/>`:k==='c'?[14,25,36].map(y=>`<path fill="${b}" d="M0 ${y}h48v5.500H0z"/>`).join(''):`<path fill="none" stroke="${b}" stroke-width="3.5" d="M16 4Q24 11 32 4M1.500 19.500 9.500 23.5M46.5 19.500 38.500 23.5M11 43H37"/>`;
  return`<svg class="maglia ${cl}" viewBox="0 0 48 48" aria-hidden="true"><clipPath id="${i}"><path d="${F}"/></clipPath><g clip-path="url(#${i})"><path fill="${a}" d="M0 0h48v48H0z"/>${mo}</g><path stroke="rgba(255,255,255,.45)" stroke-width="1.200" d="${F}"/></svg>`}
 /** Buteurs regroupés par joueur (« Isaksen 29', 56' »), puis expulsés. */
 function fatti(m,q,gol){const t=new Map();for(const x of m.faits||[])if(x.eq===m[q].id&&!x.y&&!!x.g===gol){const k=x.j||'';t.set(k,[...(t.get(k)||[]),esc(x.m)+(x.p?' (rig.)':x.csc?' (aut.)':'')])}return[...t].map(([n,l])=>`<div><b>${esc(cognome(n))}</b> ${l.join(', ')}</div>`).join('')}
 const riga=(m,gol,icona)=>{const h=fatti(m,'h',gol),a=fatti(m,'a',gol);return h||a?`<div>${h}</div><div class="ico">${icona}</div><div>${a}</div>`:''};
 function tele(m,p){const c=chaines(m,p);return c.sur.length?`<span class="or">${esc(c.sur.join(', '))}</span><span class="tampon sur">Confermato</span>`:c.hab?`<span>${esc(c.hab)}</span><span class="tampon hab">Abituale</span>`:`<span class="dim">${Date.parse(m.date)-Date.now()<864e5?'Non trovato':'Non ancora annunciato'}</span>`}
-/** Une moitié de l'affiche, dans la couleur de l'équipe ; rayée comme son maillot s'il l'est. */
-const tinta=([a,b,k])=>{const v=rvb(a),c=Math.min(...v)>225?'#a3abbb':chiaro(a)?`rgb(${v.map(x=>Math.round((x/255)**1.6*217)).join()})`:a;return k==='r'?`repeating-linear-gradient(102deg,${c} 0 30px,color-mix(in srgb,${c} 45%,#000) 30px 60px)`:c};
-/** Les noms très longs passent dans un corps plus petit. */
-const nomeG=t=>{const n=Math.max(...t.n.split(/[\s-]/).map(x=>x.length));return`<b class="${n>12?'xs':n>10?'s':''}">${esc(t.n)}</b>`};
+const nomeG=t=>`<b${t.id===CLUB.id?' class="mio"':''}>${esc(t.n)}</b>`;
+/** Couleurs de fond d'une équipe : celles du club, même quand elle joue avec le second maillot. */
+const identita=t=>(IDENTITA[t.n]||couleurs(t)).join(',');
 /** L'affiche d'un match : deux couleurs, deux maillots, l'heure ou le score en grand, puis le jour, le stade et les buteurs. */
-function affiche(m){const prima=m.etat==='pre'||reporte(m),d=divise(m),ora=prima?(m.sur&&!reporte(m)?heure(m.date):'– –'):`${esc(m.h.s)}–${esc(m.a.s)}`,luogo=[COMP_IT[m.lg],m.lieu].filter(Boolean).map(esc),gol=['h','a'].map(q=>fatti(m,q,true)+fatti(m,q,false).replace(/<div>/g,'<div><i class="carta rossa"></i> '));
- return`<button class="affiche" data-match="${m.id}" aria-label="${esc(m.h.n)} contro ${esc(m.a.n)}, ${prima?esc(quand(m)):esc(score(m))}"><i class="lato" style="background:${tinta(d.h)}"></i><i class="lato fuori" style="background:${tinta(d.a)}"></i><i class="velo"></i>
- <span class="maglie">${maglia(m.h,'g',d.h)}${maglia(m.a,'g',d.a)}</span><span class="ora${ora.length>5?' lunga':''}">${ora}</span>
+function affiche(m){const prima=m.etat==='pre'||reporte(m),d=divise(m),ora=prima?(m.sur&&!reporte(m)?heure(m.date):'VS'):`${esc(m.h.s)}–${esc(m.a.s)}`,luogo=[COMP_IT[m.lg],m.lieu].filter(Boolean).map(esc),gol=['h','a'].map(q=>fatti(m,q,true)+fatti(m,q,false).replace(/<div>/g,'<div><i class="carta rossa"></i> '));
+ return`<button class="affiche" data-match="${m.id}" aria-label="${esc(m.h.n)} contro ${esc(m.a.n)}, ${prima?esc(quand(m)):esc(score(m))}"><span class="quadro"><canvas data-scontro="${esc(identita(m.h)+'|'+identita(m.a))}" aria-hidden="true"></canvas><span class="maglie">${maglia(m.h,'g',d.h)}${maglia(m.a,'g',d.a)}</span><span class="ora${ora.length>5?' lunga':''}">${ora}</span></span>
  <span class="nomi">${nomeG(m.h)}${nomeG(m.a)}${prima?`<span>${esc(maj1(f(m.date,{weekday:'long',day:'numeric',month:'long'})))}<br>${reporte(m)?'Rinviata':m.sur?dans(m.date).replace(/^T/,'t'):'Orario da confermare'}</span><span>${luogo.join('<br>')}</span>`:`<span>${gol[0]}</span><span>${gol[1]}</span>`}</span>
  ${prima?'':`<span class="sotto">${tab(m)?`<b>${esc(tab(m))}</b><br>`:''}${m.etat==='in'?'':'Finita, '+esc((f(m.date,{weekday:'long',day:'numeric',month:'long'})))+'<br>'}${luogo.join(', ')}</span>`}</button>`}
 const ligne=m=>{const dv=divise(m),r=resultat(m),x=m.etat!=='pre'&&!reporte(m),eq=(t,o)=>`<span class="${x&&m.etat==='post'&&(+t.s<+o.s||(t.s===o.s&&+t.p<+o.p))?'perd':''}"><span>${maglia(t,'p',t===m.h?dv.h:dv.a)}${esc(t.n)}</span>${x?`<b>${esc(t.s)}</b>`:''}</span>`;
@@ -314,7 +312,7 @@ function apriPartita(){if(!E.apri||!M().some(m=>m.id===E.apri))return;E.art=null
 const daSola=()=>{try{return window.Pont.daSola()}catch(e){return false}};
 const bandeau=()=>E.maj?`<div class="info maj"><span>${MAJ[E.etatMaj]||(daSola()?`Aggiornamento pronto: si installa da solo quando esci dall'app.`:`È disponibile un aggiornamento dell'app.`)}</span>${/scarico|installo/.test(E.etatMaj)?'':`<button data-maj>${E.etatMaj==='permesso'?'Continua':E.etatMaj==='errore'?'Riprova':daSola()?'Subito':'Aggiorna'}</button>`}</div>`:'';
 const scelti={};
-function rendre(){osserva(enCours()||M().find(x=>visti[x.id]?.etat==='in'));const v=E.art?'article':E.detail?'detail':E.avvisi?'avvisi':E.vue,html=(E.art||E.detail||E.avvisi||E.vue==='accueil'?'':bandeau())+V[v]();if(rendre.dernier?.replace(/mg\d+/g,'')!==html.replace(/mg\d+/g,'')){const px=[...document.querySelectorAll('.puces')].map(x=>[x.innerHTML.length,x.scrollLeft]);$('#vue').innerHTML=rendre.dernier=html;document.querySelectorAll('.puces').forEach((x,i)=>{const p=px.find((y,j)=>y[0]===x.innerHTML.length)||px[i];if(p)x.scrollLeft=p[1];
+function rendre(){osserva(enCours()||M().find(x=>visti[x.id]?.etat==='in'));const v=E.art?'article':E.detail?'detail':E.avvisi?'avvisi':E.vue,html=(E.art||E.detail||E.avvisi||E.vue==='accueil'?'':bandeau())+V[v]();if(rendre.dernier?.replace(/mg\d+/g,'')!==html.replace(/mg\d+/g,'')){const px=[...document.querySelectorAll('.puces')].map(x=>[x.innerHTML.length,x.scrollLeft]);$('#vue').innerHTML=rendre.dernier=html;Tavola.dipingi();document.querySelectorAll('.puces').forEach((x,i)=>{const p=px.find((y,j)=>y[0]===x.innerHTML.length)||px[i];if(p)x.scrollLeft=p[1];
   // Le choix actif reste visible quand il change ou quand la rangée apparaît.
   const at=x.querySelector('[aria-pressed=true]'),k=x.textContent;if(at&&scelti[k]!==at.textContent){scelti[k]=at.textContent;const l=at.offsetLeft-x.offsetLeft;if(l<x.scrollLeft+16||l+at.offsetWidth>x.scrollLeft+x.clientWidth-16)x.scrollLeft=l-(x.clientWidth-at.offsetWidth)/2}});anima(v)}
  const camp=$('#campana').classList,att=!!(E.av?.on&&E.av.permesso);camp.toggle('attiva',att);camp.toggle('spenta',!!E.av&&!att);
@@ -376,4 +374,5 @@ document.title='Tutto '+CLUB.nom;$('#club').innerHTML='<small>Tutto</small> '+CL
 // Après une mise à jour de l'app, les données gardées en mémoire peuvent être d'un ancien format : on relit tout.
 // GitHub sert parfois l'ancien fichier pendant cinq minutes : on relit donc l'effectif une seconde fois un peu plus tard.
 try{const v=String(window.Pont.version());if(reg('versione','')!==v){for(const k in D)D[k].t=0;noter('versione',v);setTimeout(()=>tache('rosa'),36e4)}}catch(e){}
+Tavola.fondo();addEventListener('resize',()=>{Tavola.fondo();Tavola.stringi()});document.fonts.load('20px Dela','A').then(Tavola.stringi);
 leggiAvvisi();window.__partita();rendre();trasmetti();if(ripresa){scrollTo(0,ripresa.y);if(E.detail)chargerResume()}actualiser();battement();try{window.Pont.avviata()}catch(e){}nouvelleVersion();setInterval(nouvelleVersion,18e5);

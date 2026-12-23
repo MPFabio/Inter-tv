@@ -1,1 +1,1 @@
-:root{--noir:#0b0406;--nuit:#1b0b0f;--trait:#40191f;--club:#c8102e;--sur-club:#fff;--voile:rgba(200,16,46,.36);--bande:#000;--bord:#c8102e}
+:root{--club:#d8102a;--sur-club:#fff;--noir:#120709;--nuit:#2a1215;--trait:rgba(255,255,255,.15);--blanc:#fff;--gris:#b9c1d0;--or:#e6bf68;--ciel:#9cc6ff;--vert:#3fce8b;--rouge:#ff6a78;--filo:#fff;--ombra:0 0 0 3px var(--ink),6px 7px 0 3px var(--ink);--ombra-p:0 0 0 3px var(--ink);--riposo:#1d202b;--riposo-filo:rgba(255,255,255,.36);--mia:rgba(255,255,255,.88);--su:#7be0ae;--giu:#ff98a2;--diff:#ffd23f;--barra:var(--ink)}
