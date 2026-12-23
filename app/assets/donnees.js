@@ -34,7 +34,7 @@ const json=async u=>JSON.parse(await lire(u));
 const D={};
 // Coupes d'Europe : aucune n'est fixée d'avance, l'app regarde chaque jour où le club est engagé.
 const EUROPE=['uefa.champions','uefa.europa','uefa.europa.conf'],QUALIF=EUROPE.map(l=>l+'_qual');
-const CLES=['matchs','sa','sonde','europe',...EUROPE,'coppa','stats','news','guide','hab','videos'];
+const CLES=['matchs','sa','sonde','europe',...EUROPE,'coppa','stats','news','guide','hab','videos','rosa'];
 for(const k of CLES)try{const v=JSON.parse(localStorage.getItem('d_'+k));if(v)D[k]=v}catch(e){}
 // Si la liste des sites a changé (mise à jour de l'app), les news en mémoire sont à recharger tout de suite.
 try{const s=SITES.join()+' 2';if(localStorage.getItem('sites')!==s){if(D.news){D.news.t=0;(D.news.v||[]).forEach(a=>delete a.c)}localStorage.setItem('sites',s)}}catch(e){}
