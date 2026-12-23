@@ -106,6 +106,8 @@ const maj_=s=>s.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),EN
 function videosDe(m,tutti){if(m.etat!=='post')return[];const eq=t=>t.n==='Inter'?'INTER':(q=>'(?:'+[q.replace('.','\\.'),EN_IT[q]].filter(Boolean).join('|')+')')(maj_(t.n)),h=eq(m.h),a=eq(m.a);
  const re=new RegExp('\\b'+h+'[A-Z ]*?\\s?(?:(\\d+)\\s?[-–]\\s?(\\d+)|[-–])\\s?[A-Z ]*?'+a+'\\b(?: (\\d+)[-–](\\d+))?'),t0=Date.parse(m.date);
  return(D.videos?.v||[]).filter(v=>{const d=Date.parse(v.d)-t0;if((!tutti&&bloccata(v))||d<0||d>10*864e5||(/serie a\b/i.test(v.t)&&m.lg!=='ita.1')||(/coppa italia/i.test(v.t)&&m.lg!=='ita.coppa_italia')||!/highlight|sintesi|(champions|europa|conference) league/i.test(v.t))return false;const x=maj_(v.t).match(re);if(!x)return false;const s=[x[1]??x[3],x[2]??x[4]];return s[0]===undefined||(s[0]===String(m.h.s)&&s[1]===String(m.a.s))}).sort((x,y)=>rang(x)-rang(y))}
+/** Vrai quand au moins une vidéo du match se lit ici. On vérifie une vidéo à la fois, la meilleure d'abord, et on s'arrête à la première lisible. */
+function haVideo(m){const l=videosDe(m);if(l.some(v=>VIS[v.id]?.[0]===1||mute.has(v.id)))return true;const v=l.find(v=>!nota(v));if(v)verifica([v]);return false}
 const rang=v=>/cinematic/i.test(v.t)?5:v.s!=='Serie A'&&/extended/i.test(v.t)?0:/sintesi/i.test(v.t)?1:v.s!=='Serie A'?2:/extended/i.test(v.t)?3:4;
 const genreVideo=v=>/cinematic/i.test(v.t)?'A bordo campo':/sintesi/i.test(v.t)||(v.s==='Serie A'&&/extended/i.test(v.t))?'Maxi sintesi':/extended/i.test(v.t)?'Sintesi estesa':/highlight|(champions|europa|conference) league/i.test(v.t)?'Highlights':'Video';
 

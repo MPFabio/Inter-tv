@@ -2,6 +2,13 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.35, 23 décembre 2026
+
+- Animations de match, plein écran et à la manière d'un manga : but, but adverse, cartons, but annulé et victoire. Un toucher les passe ; toucher un but ou un carton les rejoue.
+- Compositions : les joueurs entrent sur le terrain ligne par ligne.
+- Coppa Italia : les matchs du club s'ouvrent. « Video » ne s'affiche que si une vidéo se lit vraiment dans le pays du téléphone.
+- Marcatori : meilleurs buteurs et passeurs de chaque compétition ; ceux du club restent dans l'onglet Rosa.
+
 ## Version 1.34, 23 décembre 2026
 
 - Animations retirées, le temps de les revoir.
