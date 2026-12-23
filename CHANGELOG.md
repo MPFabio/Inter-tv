@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.25, 23 décembre 2026
+
+- Rosa : trié par buts, passes ou matchs joués, chaque joueur affiche ce nombre à la place de sa valeur.
+- Médaille de synchro : une pastille avec des flèches indique que c'est un bouton.
+
 ## Version 1.24, 23 décembre 2026
 
 - Notifications : le délai se règle sous le rappel d'avant-match, le seul qu'il concerne. Les compositions arrivent dès leur sortie, les buts en direct.
