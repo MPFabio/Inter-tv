@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-23T00:29:38+00:00",
+ "maj": "2026-12-23T12:04:17+00:00",
  "matchs": {
   "2026-12-22T20:00Z": {
    "domicile": "Inter",
@@ -62,13 +62,6 @@
      }
     ],
     "Pays-Bas": [
-     {
-      "chaine": "Ziggo Sport 1",
-      "direct": true,
-      "debut": "2026-12-22T19:50:00+00:00",
-      "titre": "Super Coppa Internazionale - Lazio",
-      "source": "NL1"
-     },
      {
       "chaine": "Ziggo Sport 1",
       "direct": false,
@@ -277,13 +270,6 @@
       "source": "PL1"
      },
      {
-      "chaine": "Polsat Sport 1",
-      "direct": true,
-      "debut": "2026-12-22T19:50:00+00:00",
-      "titre": "⋗ Inter Mediolan – SS Lazio. Piłka nożna: Superpuchar Włoch",
-      "source": "iptvx (tous pays)"
-     },
-     {
       "chaine": "Polsat Sport 3",
       "direct": false,
       "debut": "2026-12-23T07:30:00+00:00",
@@ -326,11 +312,25 @@
       "source": "PL1"
      },
      {
+      "chaine": "Polsat Sport 3",
+      "direct": false,
+      "debut": "2026-12-24T09:30:00+00:00",
+      "titre": "Inter Mediolan – SS Lazio. Piłka nożna: Superpuchar Włoch",
+      "source": "iptvx (tous pays)"
+     },
+     {
       "chaine": "Polsat Sport News",
       "direct": false,
       "debut": "2026-12-24T09:30:00+00:00",
       "titre": "Piłka nożna: Superpuchar Włoch - mecz: Inter Mediolan - SS Lazio",
       "source": "PL1"
+     },
+     {
+      "chaine": "Polsat Sport 2",
+      "direct": false,
+      "debut": "2026-12-24T17:30:00+00:00",
+      "titre": "Inter Mediolan – SS Lazio. Piłka nożna: Superpuchar Włoch",
+      "source": "iptvx (tous pays)"
      },
      {
       "chaine": "Polsat Sport Extra",
@@ -340,11 +340,25 @@
       "source": "PL1"
      },
      {
+      "chaine": "Polsat Sport 3",
+      "direct": false,
+      "debut": "2026-12-25T02:30:00+00:00",
+      "titre": "Inter Mediolan – SS Lazio. Piłka nożna: Superpuchar Włoch",
+      "source": "iptvx (tous pays)"
+     },
+     {
       "chaine": "Polsat Sport News",
       "direct": false,
       "debut": "2026-12-25T02:30:00+00:00",
       "titre": "Piłka nożna: Superpuchar Włoch - mecz: Inter Mediolan - SS Lazio",
       "source": "PL1"
+     },
+     {
+      "chaine": "Polsat Sport 3",
+      "direct": false,
+      "debut": "2026-12-25T05:00:00+00:00",
+      "titre": "Inter Mediolan – SS Lazio. Piłka nożna: Superpuchar Włoch",
+      "source": "iptvx (tous pays)"
      },
      {
       "chaine": "Polsat Sport News",
@@ -371,13 +385,6 @@
     "Danemark": [
      {
       "chaine": "SPORT LIVE",
-      "direct": true,
-      "debut": "2026-12-22T19:55:00+00:00",
-      "titre": "Fodbold: Supercoppa Italiana: Inter-Lazio",
-      "source": "DK1"
-     },
-     {
-      "chaine": "SPORT LIVE",
       "direct": false,
       "debut": "2026-12-23T11:35:00+00:00",
       "titre": "Fodbold: Supercoppa Italiana: Inter-Lazio",
@@ -396,39 +403,16 @@
       "debut": "2026-12-25T15:50:00+00:00",
       "titre": "Fodbold: Supercoppa Italiana: Inter-Lazio",
       "source": "DK1"
-     }
-    ],
-    "Allemagne": [
+     },
      {
-      "chaine": "DAZN 1",
-      "direct": true,
-      "debut": "2026-12-22T19:50:00+00:00",
-      "titre": "⋗ Supercoppa 2026 – Inter Mailand – Lazio Rom",
-      "source": "iptvx (tous pays)"
+      "chaine": "SPORT LIVE",
+      "direct": false,
+      "debut": "2026-12-26T06:00:00+00:00",
+      "titre": "Fodbold: Supercoppa Italiana: Inter-Lazio",
+      "source": "DK1"
      }
     ],
     "Russie": [
-     {
-      "chaine": "Матч!",
-      "direct": true,
-      "debut": "2026-12-22T19:30:00+00:00",
-      "titre": "⋗ Футбол. Суперкубок Италии. Интер – Лацио",
-      "source": "iptvx (tous pays)"
-     },
-     {
-      "chaine": "Матч! Футбол 1",
-      "direct": true,
-      "debut": "2026-12-22T19:30:00+00:00",
-      "titre": "⋗ Футбол. Суперкубок Италии. Интер – Лацио",
-      "source": "iptvx (tous pays)"
-     },
-     {
-      "chaine": "Матч! Футбол 1",
-      "direct": false,
-      "debut": "2026-12-23T00:10:00+00:00",
-      "titre": "Футбол. Суперкубок Италии. Интер – Лацио",
-      "source": "iptvx (tous pays)"
-     },
      {
       "chaine": "Матч! Футбол 1",
       "direct": false,
@@ -456,12 +440,30 @@
       "debut": "2026-12-24T07:30:00+00:00",
       "titre": "Футбол. Суперкубок Италии. Интер – Лацио",
       "source": "iptvx (tous pays)"
+     },
+     {
+      "chaine": "Матч! Футбол 1",
+      "direct": false,
+      "debut": "2026-12-24T15:00:00+00:00",
+      "titre": "Футбол. Суперкубок Италии. Интер – Лацио",
+      "source": "iptvx (tous pays)"
+     },
+     {
+      "chaine": "Матч! Футбол 1",
+      "direct": false,
+      "debut": "2026-12-25T03:00:00+00:00",
+      "titre": "Футбол. Суперкубок Италии. Интер – Лацио",
+      "source": "iptvx (tous pays)"
      }
     ]
    },
    "habituel": {
+    "Russie": "Match TV, Match! Football 1",
     "Norvège": "VG TV",
-    "Suisse": "Sunrise TV"
+    "Danemark": "Sport Live",
+    "Suisse": "Sunrise TV",
+    "Pays-Bas": "Ziggo Sport",
+    "Allemagne": "DAZN"
    }
   },
   "2027-01-03T11:30Z": {
@@ -510,8 +512,8 @@
  "sources": {
   "FR1": {
    "ok": true,
-   "programmes": 48308,
-   "jusqu_au": "2026-12-26T03:46:00+00:00",
+   "programmes": 48567,
+   "jusqu_au": "2026-12-27T03:57:00+00:00",
    "trouves": 8
   },
   "IT1": {
@@ -522,9 +524,9 @@
   },
   "DE1": {
    "ok": true,
-   "programmes": 26095,
-   "jusqu_au": "2026-12-26T23:30:00+00:00",
-   "trouves": 2
+   "programmes": 21750,
+   "jusqu_au": "2026-12-27T19:45:00+00:00",
+   "trouves": 0
   },
   "CH1": {
    "ok": true,
@@ -540,9 +542,9 @@
   },
   "NL1": {
    "ok": true,
-   "programmes": 22454,
-   "jusqu_au": "2026-12-26T03:00:00+00:00",
-   "trouves": 24
+   "programmes": 21977,
+   "jusqu_au": "2026-12-27T03:01:00+00:00",
+   "trouves": 22
   },
   "PT1": {
    "ok": true,
@@ -558,8 +560,8 @@
   },
   "DK1": {
    "ok": true,
-   "programmes": 13015,
-   "jusqu_au": "2026-12-26T04:55:00+00:00",
+   "programmes": 12809,
+   "jusqu_au": "2026-12-27T04:55:00+00:00",
    "trouves": 8
   },
   "NO1": {
@@ -570,8 +572,8 @@
   },
   "SE1": {
    "ok": true,
-   "programmes": 13055,
-   "jusqu_au": "2026-12-26T05:55:00+00:00",
+   "programmes": 12894,
+   "jusqu_au": "2026-12-27T05:55:00+00:00",
    "trouves": 0
   },
   "RO1": {
@@ -582,21 +584,21 @@
   },
   "RO2": {
    "ok": true,
-   "programmes": 16387,
-   "jusqu_au": "2026-12-25T21:55:00+00:00",
+   "programmes": 16136,
+   "jusqu_au": "2026-12-26T21:55:00+00:00",
    "trouves": 0
   },
   "viva-russia.ru": {
    "ok": true,
    "programmes": 222,
-   "jusqu_au": "2026-12-27T20:00:00+00:00",
+   "jusqu_au": "2027-01-03T20:00:00+00:00",
    "trouves": 0
   },
   "iptvx (tous pays)": {
    "ok": true,
-   "programmes": 297110,
-   "jusqu_au": "2026-12-24T08:29:00+00:00",
-   "trouves": 66
+   "programmes": 291766,
+   "jusqu_au": "2026-12-25T08:29:00+00:00",
+   "trouves": 60
   }
  }
 }
