@@ -2,6 +2,10 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.34, 23 décembre 2026
+
+- Animations retirées, le temps de les revoir.
+
 ## Version 1.33, 23 décembre 2026
 
 - Les mises à jour s'installent toutes seules quand l'app n'est pas à l'écran, jamais autour d'un match (Android 12 et plus).
