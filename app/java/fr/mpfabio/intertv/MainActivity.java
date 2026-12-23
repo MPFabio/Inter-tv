@@ -104,9 +104,18 @@ public class MainActivity extends Activity {
         fond.addView(vue);
         setContentView(fond);
         partita = getIntent().getStringExtra("partita");
-        vue.loadUrl("https://" + HOTE + "/index.html");
+        mostraPagine();
         reseau.execute(this::chargerFiltre);
     }
+
+    /** Affiche les pages les plus récentes. Le numéro dans l'adresse évite de reprendre les anciennes en mémoire. */
+    private void mostraPagine() {
+        vue.loadUrl("https://" + HOTE + "/index.html?v=" + Interfaccia.avvio(this));
+        vue.removeCallbacks(controllo);
+        vue.postDelayed(controllo, 10_000);
+    }
+    /** Des pages neuves qui ne démarrent pas : on remet les précédentes, sans attendre. */
+    private final Runnable controllo = () -> { if (vue != null && Aggiorna.visibile && Interfaccia.ferma(this)) mostraPagine(); };
 
     /** Un avis ou le widget a été touché : l'app s'ouvre sur le match. */
     @Override protected void onNewIntent(Intent i) {
@@ -147,7 +156,7 @@ public class MainActivity extends Activity {
     private void chargerFiltre() {
         File f = new File(getFilesDir(), "filtri.txt");
         try {
-            refus = new String(vider(getAssets().open("rifiuta.js"), 100_000), StandardCharsets.UTF_8);
+            refus = new String(vider(Interfaccia.apri(this, "rifiuta.js"), 100_000), StandardCharsets.UTF_8);
             String livree = new String(vider(getAssets().open("filtri.txt"), 8_000_000), StandardCharsets.UTF_8), sienne = "";
             if (f.exists()) sienne = new String(vider(new FileInputStream(f), 8_000_000), StandardCharsets.UTF_8);
             filtre = new Filtre(date(sienne).compareTo(date(livree)) > 0 ? sienne : livree);
@@ -321,7 +330,9 @@ public class MainActivity extends Activity {
         String type = chemin.endsWith(".html") ? "text/html" : chemin.endsWith(".js") ? "text/javascript"
             : chemin.endsWith(".css") ? "text/css" : chemin.endsWith(".json") ? "application/json" : chemin.endsWith(".webp") ? "image/webp" : "font/woff2";
         try {
-            return new WebResourceResponse(type, type.startsWith("font") || type.startsWith("image") ? null : "utf-8", getAssets().open(chemin.substring(1)));
+            WebResourceResponse r = new WebResourceResponse(type, type.startsWith("font") || type.startsWith("image") ? null : "utf-8", Interfaccia.apri(this, chemin.substring(1)));
+            r.setResponseHeaders(java.util.Collections.singletonMap("Cache-Control", "no-store"));
+            return r;
         } catch (IOException e) {
             WebResourceResponse rien = new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
             rien.setStatusCodeAndReasonPhrase(404, "Absent");
@@ -430,7 +441,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void prova() { Avvisi.prova(getApplicationContext()); }
         /** Match à ouvrir au démarrage, demandé par un avis ou par le widget. */
         @JavascriptInterface public String partita() { String p = partita; partita = null; return p == null ? "" : p; }
-        @JavascriptInterface public int version() { return Aggiorna.installata(MainActivity.this); }
+        @JavascriptInterface public int version() { return Interfaccia.versione(MainActivity.this); }
+        @JavascriptInterface public int livello() { return Interfaccia.LIVELLO; }
+        /** Les pages se sont affichées jusqu'au bout : cette version est bonne. */
+        @JavascriptInterface public void avviata() { Interfaccia.avviata(getApplicationContext()); }
+        /** Télécharge les nouvelles pages, puis le dit à l'interface. */
+        @JavascriptInterface public void prendiPagine() {
+            reseau.execute(() -> { if (Interfaccia.cerca(getApplicationContext())) runOnUiThread(() -> { if (vue != null) vue.evaluateJavascript("window.__pagine&&__pagine()", null); }); });
+        }
+        @JavascriptInterface public void mostraPagine() { runOnUiThread(() -> { if (vue != null && page == null) MainActivity.this.mostraPagine(); }); }
         /** Les mises à jour s'installent-elles seules sur ce téléphone ? */
         @JavascriptInterface public boolean daSola() { return Aggiorna.daSola(MainActivity.this); }
     }
@@ -476,9 +495,9 @@ public class MainActivity extends Activity {
         if (page != null) { if (page.canGoBack()) page.goBack(); else fermerPage(); return; }
         vue.evaluateJavascript("window.retour&&retour()", r -> { if (!"true".equals(r)) finish(); });
     }
-    @Override protected void onStart() { super.onStart(); Aggiorna.visibile = true; Avvisi.riaperta(this); }
+    @Override protected void onStart() { super.onStart(); Aggiorna.visibile = true; Avvisi.riaperta(this); if (page == null && Interfaccia.inAttesa(this)) mostraPagine(); }
     @Override protected void onStop() { super.onStop(); Aggiorna.visibile = false; Aggiorna.traPoco(getApplicationContext()); }
     @Override protected void onPause() { super.onPause(); vue.onPause(); if (page != null) page.onPause(); }
     @Override protected void onResume() { super.onResume(); vue.onResume(); vue.evaluateJavascript("window.__avvisi&&__avvisi()", null); if (page != null) page.onResume(); if (majEnAttente != null && getPackageManager().canRequestPackageInstalls()) mettreAJour(majEnAttente); }
-    @Override protected void onDestroy() { reseau.shutdownNow(); if (suiviMaj != null) unregisterReceiver(suiviMaj); fermerPage(); vue.destroy(); vue = null; super.onDestroy(); }
+    @Override protected void onDestroy() { reseau.shutdownNow(); if (suiviMaj != null) unregisterReceiver(suiviMaj); fermerPage(); vue.removeCallbacks(controllo); vue.destroy(); vue = null; super.onDestroy(); }
 }
