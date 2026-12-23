@@ -115,8 +115,8 @@ function osserva(m){if(!m)return;const conta=(q,y)=>(m.faits||[]).filter(x=>!x.g
  // Après une longue absence, on montre le score sans rejouer ce qui a été manqué.
  if(!p||o.t-p.t>18e4||p.etat==='pre')return;if(E.art||E.avvisi||(E.detail?E.detail!==m.id:E.vue!=='accueil'))return;
  for(const q of['h','a']){const l=(m.faits||[]).filter(x=>x.eq===m[q].id);
-  if(o[q]>p[q]){const x=l.filter(x=>x.g&&!x.csc).at(-1),sa=l.filter(x=>x.g).length>=o[q];festa({tipo:'gol',m:m.id,q,nome:sa&&x?cognome(x.j):'',min:sa&&x?x.m:''})}else if(o[q]<p[q])festa({tipo:'annullato',m:m.id,q,nome:m[q].n});
-  for(const[k,tipo,y]of[['g','giallo',false],['r','rosso',true]])if(o[k+q]>p[k+q]){const x=l.filter(x=>!x.g&&!x.y===y).at(-1);festa({tipo,m:m.id,q,nome:cognome(x?.j||''),min:x?.m||''})}}
+  if(o[q]>p[q]){const x=l.filter(x=>x.g&&!x.csc).at(-1),sa=l.filter(x=>x.g).length>=o[q];festa({tipo:'gol',m:m.id,q,nome:sa&&x?iniziale(x.j):'',min:sa&&x?x.m:''})}else if(o[q]<p[q])festa({tipo:'annullato',m:m.id,q,nome:m[q].n});
+  for(const[k,tipo,y]of[['g','giallo',false],['r','rosso',true]])if(o[k+q]>p[k+q]){const x=l.filter(x=>!x.g&&!x.y===y).at(-1);festa({tipo,m:m.id,q,nome:iniziale(x?.j),min:x?.m||''})}}
  if(o.n>p.n)fresco=o.n-p.n;if(p.etat==='in'&&o.etat==='post'&&resultat(m)==='V')festa({tipo:'vittoria',m:m.id,q:m.h.id===CLUB.id?'h':'a'});
  if(o.h!==p.h||o.a!==p.a)cambiato=1}
 let cambiato=0,compoVista='';
@@ -145,7 +145,7 @@ function podio(){const v=D.sa?.v;if(!v?.length)return'';const i=v.findIndex(x=>x
 function provvisoria(m){const v=D.sa?.v,io=v?.find(x=>x.id===CLUB.id);if(m.lg!=='ita.1'||m.etat!=='in'||!io)return'';const giocate=M().filter(x=>x.lg==='ita.1'&&x.etat==='post'&&!reporte(x)).length,dentro=+io.j>giocate,d=+m.h.s-+m.a.s;
  const t=v.map(x=>{const q=x.id===m.h.id?1:x.id===m.a.id?-1:0;return{id:x.id,pt:+x.pt+(q&&!dentro?(d*q>0?3:d?0:1):0),dr:+String(x.df).replace('+','')+(dentro?0:d*q)}}).sort((a,b)=>b.pt-a.pt||b.dr-a.dr),i=t.findIndex(x=>x.id===CLUB.id);
  return casella('Classifica provvisoria',`<b class="canale">${i+1}ª</b><small>${t[i].pt} punti</small>`,'mezza','data-aller="classements"')}
-function cronaca(m){const l=[...(m.faits||[])].reverse();return`<section class="casella fatti"><span class="tit">Fatti della partita</span>${l.length?l.map(x=>`<button class="fatto" ${datiFesta({tipo:x.g?'gol':x.y?'giallo':'rosso',m:m.id,q:x.eq===m.h.id?'h':'a',nome:cognome(x.j||''),min:x.m})}><b>${esc(x.m)}</b><i class="${x.g?'palla':'carta'+(x.y?'':' rossa')}"></i><span>${x.g?(x.csc?'Autogol':x.p?'Gol su rigore':'Gol'):x.y?'Ammonito':'Espulso'}${x.j?' <strong>'+esc(cognome(x.j))+'</strong>':''} <small>${esc(x.eq===m.h.id?m.h.n:m.a.n)}</small></span></button>`).join(''):'<b class="testo">Ancora nessun gol né cartellino</b>'}</section>`}
+function cronaca(m){const l=[...(m.faits||[])].reverse();return`<section class="casella fatti"><span class="tit">Fatti della partita</span>${l.length?l.map(x=>`<button class="fatto" ${datiFesta({tipo:x.g?'gol':x.y?'giallo':'rosso',m:m.id,q:x.eq===m.h.id?'h':'a',nome:iniziale(x.j),min:x.m})}><b>${esc(x.m)}</b><i class="${x.g?'palla':'carta'+(x.y?'':' rossa')}"></i><span>${x.g?(x.csc?'Autogol':x.p?'Gol su rigore':'Gol'):x.y?'Ammonito':'Espulso'}${x.j?' <strong>'+esc(cognome(x.j))+'</strong>':''} <small>${esc(x.eq===m.h.id?m.h.n:m.a.n)}</small></span></button>`).join(''):'<b class="testo">Ancora nessun gol né cartellino</b>'}</section>`}
 const filmato=(v,m)=>`<button class="casella film" data-video="${esc(v.id)}"><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span><b>${genreVideo(v)}, ${esc(m.h.n)} – ${esc(m.a.n)}</b><span class="or">Guarda</span></span></button>`;
 const V={
  rosa(){const l=D.rosa?.v.g;if(!l?.length)return'<p class="dim">'+(erreurs.has('rosa')?'La rosa non è disponibile. Riprova più tardi.':'Caricamento della rosa…')+'</p>';
@@ -229,6 +229,8 @@ function linee(c){const j=c.j.map(x=>({...x,p:prof(x.pos),l:lato(x.pos)})).sort(
  if(n.every(Boolean)&&n.reduce((a,b)=>a+b,0)===mov.length){let k=0;r=n.map(x=>mov.slice(k,k+=x))}else for(const x of mov)(r.at(-1)&&Math.floor(r.at(-1)[0].p)===Math.floor(x.p)?r.at(-1):r[r.push([])-1]).push(x);
  return[por,...r].map(x=>x.sort((a,b)=>a.l-b.l))}
 const cognome=n=>n.replace(/^\p{Lu}\.\s*/u,'');
+/** « Gustav Isaksen » devient « G.Isaksen » : l'initiale puis le nom. */
+const iniziale=n=>(n||'').trim().replace(/^(\p{L})[^\s.]*(?:\.\s*|\s+)(?=\S)/u,(_,a)=>a.toUpperCase()+'.');
 function campo(compo,m){if(compo.length<2||compo.some(c=>c.j.length<7||!c.j.some(j=>prof(j.pos)===0)))return'';
  const gio=(j,c)=>{const por=j.p===0,[a,b]=por?['#39415a','#9aa7c0']:divise(m)[c.q];let su='';for(let x=j;x.per;x=x.per)su+=`<small><span class="entra">▲</span>${esc(x.esce)} ${esc(cognome(x.per.nom))}${x.per.gol?' '+'⚽'.repeat(x.per.gol):''}${x.per.r?' <i class="carta rossa"></i>':x.per.g?' <i class="carta"></i>':''}</small>`;
   return`<div class="gio"><span class="num" style="background:${a};border-color:${b};color:${chiaro(a)?'#05070d':'#fff'}">${esc(j.n)}${j.g||j.r?`<i class="carta${j.r?' rossa':''}"></i>`:''}${j.gol?`<em>${j.gol>1?j.gol:''}⚽</em>`:''}</span><b${j.esce!=null?' class="uscito"':''}>${esc(cognome(j.nom))}</b>${su}</div>`};
@@ -247,7 +249,7 @@ function dossier(d,m){const q2=id=>m.h.id===id?'h':m.a.id===id?'a':'',forma={h:[
 async function chargerResume(){const m=M().find(x=>x.id===E.detail);if(!m)return;try{const d=await json(ESPN+m.lg+'/summary?event='+m.id);
  const T={'yellow-card':'Ammonizione','red-card':'Espulsione',substitution:'Cambio'},genre=k=>/^goal|penalty---scored/.test(k)?'Gol':/^own-goal/.test(k)?'Autogol':/penalty.*(missed|saved)/.test(k)?'Rigore sbagliato':T[k];
  const nom=k=>k.participants?.map(p=>p.athlete?.displayName).filter(Boolean)||[];
- const faits=(d.keyEvents||[]).filter(k=>genre(k.type?.type||'')).map(k=>{const g=genre(k.type.type),n=nom(k);return{m:k.clock?.displayValue||'',t:g+(n.length?': '+(g==='Cambio'&&n[1]?n[0]+' per '+n[1]:n[0]+(g==='Gol'&&n[1]?' (assist di '+n[1]+')':'')):''),e:court(k.team?.displayName),tipo:{Gol:'gol',Autogol:'gol',Ammonizione:'giallo',Espulsione:'rosso'}[g]||'',q:(k.team?.id===m.h.id)!==(g==='Autogol')?'h':'a',nome:cognome(n[0]||'')}}).reverse();
+ const faits=(d.keyEvents||[]).filter(k=>genre(k.type?.type||'')).map(k=>{const g=genre(k.type.type),n=nom(k);return{m:k.clock?.displayValue||'',t:g+(n.length?': '+(g==='Cambio'&&n[1]?n[0]+' per '+n[1]:n[0]+(g==='Gol'&&n[1]?' (assist di '+n[1]+')':'')):''),e:court(k.team?.displayName),tipo:{Gol:'gol',Autogol:'gol',Ammonizione:'giallo',Espulsione:'rosso'}[g]||'',q:k.team?.id===m.h.id?'h':'a',nome:iniziale(n[0])}}).reverse();
  const bt=q=>Object.fromEntries((d.boxscore?.teams?.find(t=>t.homeAway===q||t.team?.id===m[q==='home'?'h':'a'].id)?.statistics||[]).map(s=>[s.name,s.displayValue])),A=bt('home'),B=bt('away');
  const stats=[['possessionPct','Possesso palla (%)'],['totalShots','Tiri'],['shotsOnTarget','Tiri in porta'],['wonCorners','Calci d\'angolo'],['foulsCommitted','Falli'],['offsides','Fuorigioco'],['saves','Parate']].filter(([k])=>A[k]!=null&&B[k]!=null).map(([k,n])=>[n,A[k],B[k]]);
  const compo=['h','a'].map(q=>[q,(d.rosters||[]).find(r=>r.team?.id===m[q].id)]).filter(([,r])=>r?.roster?.length).map(([q,r])=>{const L=r.roster,ev=(d.keyEvents||[]).map(k=>[k.type?.type||'',k.participants?.map(p=>p.athlete?.id)||[],k.clock?.displayValue||'']),nm=j=>j.athlete?.shortName||j.athlete?.displayName||'',vus=new Set();
@@ -334,9 +336,16 @@ document.addEventListener('change',e=>{if(e.target.id==='pays'){E.pays=e.target.
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
 let derniereVersion=0;
 /** Cherche une nouvelle version, au plus une fois toutes les 2 minutes. */
-async function nouvelleVersion(){if(Date.now()-derniereVersion<12e4)return;derniereVersion=Date.now();try{const v=window.Pont.version(),n=+(await json('https://github.com/'+NOM_DEPOT+'/releases/latest/download/version.json')).version;if(v&&n>v){E.maj=n;rendre()}}catch(e){}}
+async function nouvelleVersion(){if(Date.now()-derniereVersion<12e4)return;derniereVersion=Date.now();try{const v=window.Pont.version(),r=await json('https://github.com/'+NOM_DEPOT+'/releases/latest/download/version.json'),n=+r.version;if(!v||!(n>v))return;
+ // Mêmes besoins qu'aujourd'hui : on prend juste les nouvelles pages. Sinon il faut réinstaller l'app, et le bandeau le propose.
+ if(r.livello&&r.livello===window.Pont.livello?.())window.Pont.prendiPagine();else{E.maj=n;rendre()}}catch(e){}}
+/** Nouvelles pages prêtes : on les montre dès que personne ne touche l'écran, sans quitter ce qui est affiché. Jamais pendant un match ou une animation. */
+let tocco=Date.now(),attesaPagine=0;for(const e of['touchstart','scroll','input'])addEventListener(e,()=>{tocco=Date.now()},{passive:true,capture:true});
+window.__pagine=()=>{clearInterval(attesaPagine);attesaPagine=setInterval(()=>{if(document.hidden||Date.now()-tocco<8e3||enCours()||inScena||giroDa||E.art||E.q)return;clearInterval(attesaPagine);
+ try{sessionStorage.setItem('ripresa',JSON.stringify({t:Date.now(),y:scrollY,e:{vue:E.vue,detail:E.detail,avvisi:E.avvisi,table:E.table,turno:E.turno,comp:E.comp,mois:E.mois,ordine:E.ordine,site:E.site,tv:E.tv}}))}catch(e){}window.Pont.mostraPagine()},1e3)};
+let ripresa=null;try{const r=JSON.parse(sessionStorage.getItem('ripresa'));sessionStorage.removeItem('ripresa');if(r&&Date.now()-r.t<2e4){Object.assign(E,r.e);ripresa=r}}catch(e){}
 document.title='Tutto '+CLUB.nom;$('#club').innerHTML='<small>Tutto</small> '+CLUB.nom;
 // Après une mise à jour de l'app, les données gardées en mémoire peuvent être d'un ancien format : on relit tout.
 // GitHub sert parfois l'ancien fichier pendant cinq minutes : on relit donc l'effectif une seconde fois un peu plus tard.
 try{const v=String(window.Pont.version());if(reg('versione','')!==v){for(const k in D)D[k].t=0;noter('versione',v);setTimeout(()=>tache('rosa'),36e4)}}catch(e){}
-leggiAvvisi();window.__partita();rendre();trasmetti();actualiser();battement();nouvelleVersion();setInterval(nouvelleVersion,18e5);
+leggiAvvisi();window.__partita();rendre();trasmetti();if(ripresa){scrollTo(0,ripresa.y);if(E.detail)chargerResume()}actualiser();battement();try{window.Pont.avviata()}catch(e){}nouvelleVersion();setInterval(nouvelleVersion,18e5);

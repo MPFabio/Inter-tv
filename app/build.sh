@@ -6,7 +6,6 @@ N="${1:-1}"
 OUTILS="$(ls -d "$ANDROID_HOME"/build-tools/36.* | sort -V | tail -1)"
 JAR="$ANDROID_HOME/platforms/android-36/android.jar"
 rm -rf sortie && mkdir -p sortie/classes
-echo "{\"version\":$N}" > sortie/version.json
 javac --release 17 -encoding UTF-8 -classpath "$JAR" -d sortie/classes $(find java -name '*.java')
 "$OUTILS/d8" --release --min-api 26 --lib "$JAR" --output sortie $(find sortie/classes -name '*.class')
 DEPOT="${GITHUB_REPOSITORY:-MPFabio/tutto-calcio}"
@@ -25,4 +24,10 @@ for CLUB in inter lazio milan; do
   "$OUTILS/apksigner" sign --ks signature.keystore --ks-pass pass:inter-tv --out "$APK" "$T/aligne.apk"
   "$OUTILS/apksigner" verify --verbose "$APK" | head -1
   "$OUTILS/aapt2" dump badging "$APK" | head -1
+  # Les pages seules, pour les renouveler sans réinstaller l'app.
+  NOM="$(basename "$APK" .apk | sed 's/Tutto-//')"
+  (cd "$T/assets" && zip -qX "../../Pagine-$NOM.zip" $(ls | grep -v filtri.txt))
+  IMPRONTE="${IMPRONTE:+$IMPRONTE,}\"$NOM\":\"$(sha256sum "sortie/Pagine-$NOM.zip" | cut -d' ' -f1)\""
 done
+LIVELLO="$(sed -n 's/.*int LIVELLO = \([0-9]*\);.*/\1/p' java/fr/mpfabio/intertv/Interfaccia.java)"
+echo "{\"version\":$N,\"livello\":$LIVELLO,\"impronte\":{$IMPRONTE}}" > sortie/version.json

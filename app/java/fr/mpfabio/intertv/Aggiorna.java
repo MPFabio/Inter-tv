@@ -45,17 +45,20 @@ final class Aggiorna {
 
     /** Peu après la fermeture de l'app. */
     static void traPoco(Context c) {
-        if (!daSola(c)) return;
         ((JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE)).schedule(new JobInfo.Builder(2, new ComponentName(c, Ricarica.class))
             .setMinimumLatency(15_000).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).build());
     }
 
     /** Cherche une nouvelle version et l'installe. À appeler hors du fil principal. */
     static synchronized void cerca(Context c) {
+        // Le plus souvent, seules les pages changent : rien à installer.
+        Interfaccia.cerca(c);
         if (visibile || !daSola(c) || partitaVicina(c)) return;
         try {
             String depot = Partite.testo(c, "depot");
-            int n = Partite.json(indirizzo(depot, "version.json")).getInt("version");
+            org.json.JSONObject v = Partite.json(indirizzo(depot, "version.json"));
+            if (v.optInt("livello") == Interfaccia.LIVELLO) return;
+            int n = v.getInt("version");
             // Une version qui ne s'installe pas n'est pas redemandée sans arrêt.
             if (n <= installata(c) || nota(c).getInt("tentata", 0) == n && System.currentTimeMillis() - nota(c).getLong("quando", 0) < 5 * 60 * MIN) return;
             byte[] apk = MainActivity.octets(indirizzo(depot, "Tutto-" + Partite.testo(c, "club_nom") + ".apk"), 40_000_000);
@@ -79,9 +82,9 @@ final class Aggiorna {
         }
     }
 
-    /** Réponse d'Android à une installation lancée d'office. S'il veut une confirmation, on renonce : l'app proposera le bouton. */
+    /** Réponse d'Android à une installation lancée d'office. S'il veut une confirmation, ou si une protection du téléphone s'y oppose, on renonce : l'app proposera le bouton. */
     static void esito(Context c, Intent i) {
-        if (i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE) != PackageInstaller.STATUS_PENDING_USER_ACTION) return;
+        if (i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE) == PackageInstaller.STATUS_SUCCESS) return;
         nota(c).edit().putInt("conferma", nota(c).getInt("tentata", 0)).commit();
         try { c.getPackageManager().getPackageInstaller().abandonSession(i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, 0)); } catch (RuntimeException e) { /* déjà close */ }
     }
