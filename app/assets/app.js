@@ -216,8 +216,9 @@ function trasmetti(){if(!D.matchs)return;const squadre={};for(const m of M())for
 window.__partita=()=>{try{E.apri=window.Pont.partita()||E.apri}catch(e){}apriPartita()};
 function apriPartita(){if(!E.apri||!M().some(m=>m.id===E.apri))return;E.art=null;E.avvisi=false;E.y=0;E.detail=E.apri;E.apri='';film=Date.now();rendre();scrollTo(0,0);chargerResume()}
 
-const bandeau=()=>E.maj?`<div class="info maj"><span>${MAJ[E.etatMaj]||`È disponibile la versione ${E.maj} dell'app.`}</span>${/scarico|installo/.test(E.etatMaj)?'':`<button data-maj>${E.etatMaj==='permesso'?'Continua':E.etatMaj==='errore'?'Riprova':'Aggiorna'}</button>`}</div>`:'';
+const bandeau=()=>E.maj?`<div class="info maj"><span>${MAJ[E.etatMaj]||`È disponibile un aggiornamento dell'app.`}</span>${/scarico|installo/.test(E.etatMaj)?'':`<button data-maj>${E.etatMaj==='permesso'?'Continua':E.etatMaj==='errore'?'Riprova':'Aggiorna'}</button>`}</div>`:'';
 function rendre(){const v=E.art?'article':E.detail?'detail':E.avvisi?'avvisi':E.vue,html=(E.art||E.detail||E.avvisi?'':bandeau())+V[v]();if(rendre.dernier?.replace(/mg\d+/g,'')!==html.replace(/mg\d+/g,'')){const px=[...document.querySelectorAll('.puces')].map(x=>[x.innerHTML.length,x.scrollLeft]);$('#vue').innerHTML=rendre.dernier=html;document.querySelectorAll('.puces').forEach((x,i)=>{const p=px.find((y,j)=>y[0]===x.innerHTML.length)||px[i];if(p)x.scrollLeft=p[1]})}
+ const camp=$('#campana').classList,att=!!(E.av?.on&&E.av.permesso);camp.toggle('attiva',att);camp.toggle('spenta',!!E.av&&!att);
  $('#cerca').hidden=v!=='news';$('#arc').setAttribute('aria-pressed',E.arc);
  $('#onglets').innerHTML=ONGLETS.map(([k,n,d])=>`<button data-aller="${k}"${k===E.vue?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('');
  const t=D.matchs?.t;$('#etat').textContent=charge?'Aggiornamento…':erreurs.size&&t?'Offline o fonte non raggiungibile. Dati: '+ilya(t):t?'Aggiornato '+ilya(t):''}
