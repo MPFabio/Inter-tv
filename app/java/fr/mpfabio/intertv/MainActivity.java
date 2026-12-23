@@ -265,7 +265,7 @@ public class MainActivity extends Activity {
             @Override public void onPageStarted(WebView v, String u, Bitmap i) {
                 if (chez != null) return;
                 String h = Uri.parse(u).getHost();
-                siteOuvert = h == null ? "" : h.replaceFirst("^www\\.", "");
+                siteOuvert = h == null ? "" : h.replaceFirst("^(www|m)\\.", "");
                 titre.setText(siteOuvert.isEmpty() ? "" : siteOuvert + " …");
                 masquer(v);
             }
