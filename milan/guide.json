@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-23T12:21:40+00:00",
+ "maj": "2026-12-23T18:57:46+00:00",
  "matchs": {
   "2027-01-02T19:45Z": {
    "domicile": "Monza",
@@ -59,7 +59,7 @@
   },
   "DE1": {
    "ok": true,
-   "programmes": 21750,
+   "programmes": 25568,
    "jusqu_au": "2026-12-27T19:45:00+00:00",
    "trouves": 0
   },
@@ -89,20 +89,20 @@
   },
   "PL1": {
    "ok": true,
-   "programmes": 106355,
-   "jusqu_au": "2026-12-27T05:59:00+00:00",
-   "trouves": 26
+   "programmes": 105572,
+   "jusqu_au": "2026-12-28T05:59:00+00:00",
+   "trouves": 22
   },
   "DK1": {
    "ok": true,
-   "programmes": 12809,
+   "programmes": 12814,
    "jusqu_au": "2026-12-27T04:55:00+00:00",
    "trouves": 8
   },
   "NO1": {
    "ok": true,
-   "programmes": 13948,
-   "jusqu_au": "2026-12-25T23:56:00+00:00",
+   "programmes": 13831,
+   "jusqu_au": "2026-12-26T23:57:00+00:00",
    "trouves": 0
   },
   "SE1": {
@@ -131,7 +131,7 @@
   },
   "iptvx (tous pays)": {
    "ok": true,
-   "programmes": 291766,
+   "programmes": 293663,
    "jusqu_au": "2026-12-25T08:29:00+00:00",
    "trouves": 60
   }
