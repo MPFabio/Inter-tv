@@ -47,7 +47,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{f
 .aussi{font-size:13px;color:var(--gris);padding:0 0 10px;margin-top:-4px;border-bottom:1px solid var(--trait)} .art:has(+.aussi){border-bottom:0}.aussi a{color:var(--ciel)}
 .fait{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--trait)}.fait>:first-child{width:52px;flex:none;color:var(--ciel);font-weight:600}
 .stat{margin:12px 0}.stat div{display:flex;justify-content:space-between}.barre{height:5px;background:#3a4663;margin-top:4px}.barre i{display:block;height:100%;background:var(--ciel)}
-.deux{display:grid;grid-template-columns:1fr 1fr;gap:16px}.deux ul{list-style:none;margin:0;padding:0}.deux li{padding:4px 0}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:16px}.deux ul{list-style:none;margin:0;padding:0}.deux li{padding:4px 0}.cambio{padding:2px 0 2px 14px;font-size:.93em}.esce,.entra{font-size:.8em;white-space:nowrap}.esce{color:var(--rouge-clair,#ff7a86)}.entra{color:#7be0ae}.carta{display:inline-block;width:8px;height:11px;border-radius:1px;background:#ffd23f;vertical-align:-1px}.carta.rossa{background:#ff3b4e}.panca{line-height:1.5;margin-top:10px}
 .retour{display:flex;align-items:center;gap:6px;padding:14px 0 0;color:var(--ciel)}
 .info{background:var(--nuit);padding:12px 14px;margin-top:14px;display:block;color:inherit}.info a{color:var(--ciel);font-weight:600}
 .lien{color:var(--ciel);padding:12px 0;font-weight:600}
