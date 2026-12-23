@@ -2,6 +2,12 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.32, 23 décembre 2026
+
+- Pour actualiser : tirer la page vers le bas, depuis n'importe quel onglet.
+- Le logo en haut à gauche ramène à l'accueil. L'engrenage disparaît.
+- L'accueil porte le nom complet de l'app, dans l'or de l'emblème ; les titres des autres pages aussi.
+
 ## Version 1.31, 23 décembre 2026
 
 - Vidéos : l'app vérifie que chaque vidéo se lit dans le pays où se trouve le téléphone et masque les autres (par exemple celles réservées à l'Italie).
