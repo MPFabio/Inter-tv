@@ -23,8 +23,8 @@ def articles(site, x):
         g = lambda b: (re.search(rf"<{b}\b[^>]*>(.*?)</{b}>", i, re.S) or [0, ""])[1]
         try: d = int(parsedate_to_datetime(clair(g("pubDate"))).timestamp())
         except Exception: continue
-        im = re.search(r'<media:thumbnail[^>]+url="([^"]+)"', i) or re.search(r'<media:content[^>]+url="([^"]+)"', i) or re.search(r'<enclosure[^>]+url="([^"]+)"', i) or re.search(r'<img[^>]+src="([^"]+)"', html.unescape(i))
-        t, u = clair(g("title")), clair(g("link")); im = html.unescape(im[1]) if im else ""
+        im = re.search(r'<media:thumbnail[^>]+url="([^"]+)"', i) or re.search(r'<media:content[^>]+url="([^"]+)"', i) or re.search(r'<enclosure[^>]+url="([^"]+)"', i) or re.search(r'<img[^>]+src="(?!https?://s\.w\.org)([^"]+)"', html.unescape(i))
+        t, u = clair(g("title")), clair(g("link")); im = html.unescape(im[1]) if im and "s.w.org" not in im[1] else ""
         if t and u.startswith("https://") and d < time.time() + 3600: yield {"s": site, "t": t, "u": u, "d": d, "i": im if im.startswith("https://") else ""}
 
 # Flux sans images : on lit celle que la page de l'article déclare pour les partages.
