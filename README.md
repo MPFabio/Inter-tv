@@ -22,4 +22,6 @@ Android 8 ou plus récent. Les versions suivantes s'installent depuis l'applicat
 - `app/assets` : l'interface commune. `app/clubs` : ce qui est propre à chaque club (couleurs, sites, chaînes, icône). `app/java` : l'enveloppe Android. Chaque modification publiée sur `main` fabrique une nouvelle version des deux applications.
 - Essai du guide : `python guide.py tests/feeds.json /tmp/guide`.
 
+Icônes : d'après les gravures « snake » et « eagle-emblem » de Lorc ([game-icons.net](https://game-icons.net), licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), modifiées et mises en relief.
+
 Projet personnel, sans lien avec les clubs ni avec les diffuseurs.
