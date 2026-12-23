@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.42, 23 décembre 2026
+
+- Nouveaux logos : l'aigle, le serpent et le diable en gros plan, avec le nom de l'app sur l'icône du téléphone.
+- Inter et Milan : les cadres passent du blanc au doré sur toutes les pages.
+
 ## Version 1.41, 23 décembre 2026
 
 - L'app ne peut plus rien installer elle-même : cette autorisation, retirée, est la cause probable du blocage de la 1.40 par Google Play Protect. Les pages continuent de se renouveler seules.

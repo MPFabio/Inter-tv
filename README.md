@@ -30,6 +30,6 @@ Effectifs : `rosa.py` réunit les statistiques d'ESPN et les prêts listés par 
 
 Dans les pages ouvertes depuis l'app, `app/assets/rifiuta.js` refuse les cookies (d'après les règles d'[autoconsent](https://github.com/duckduckgo/autoconsent), MPL 2.0) et ne clique jamais sur « accepter ». Blocage des publicités : `filtri.txt`, extrait par `filtri.py` d'[EasyList, EasyPrivacy et EasyList Italy](https://easylist.to) (licences GPLv3 et CC BY-SA 3.0), renouvelé chaque semaine.
 
-Icônes : diable dessiné pour l'app ; serpent et aigle d'après les gravures « snake » et « eagle-emblem » de Lorc ([game-icons.net](https://game-icons.net), licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), modifiées.
+Icônes : aigle, serpent et diable dessinés pour l'app.
 
 Projet personnel, sans lien avec les clubs ni avec les diffuseurs.
