@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.26, 23 décembre 2026
+
+- Cloche des notifications mise en avant, à la couleur du club : dorée pour l'Inter, bleu ciel pour la Lazio, rouge pour le Milan. Un point blanc signale qu'elles sont désactivées.
+- Message de mise à jour plus simple, sans numéro de version.
+
 ## Version 1.25, 23 décembre 2026
 
 - Rosa : trié par buts, passes ou matchs joués, chaque joueur affiche ce nombre à la place de sa valeur.
