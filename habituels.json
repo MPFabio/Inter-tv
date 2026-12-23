@@ -3,67 +3,80 @@
   "Serie A": "DAZN",
   "Ligue des champions": "Canal+",
   "Coppa Italia": "DAZN",
-  "Supercoupe d'Italie": "DAZN"
+  "Supercoupe d'Italie": "DAZN",
+  "Ligue Europa": "Canal+"
  },
  "Italie": {
   "Serie A": "DAZN, Sky (alcune partite)",
   "Ligue des champions": "Sky, Prime Video",
   "Coppa Italia": "Mediaset",
-  "Supercoupe d'Italie": "Canale 5, Mediaset Infinity"
+  "Supercoupe d'Italie": "Canale 5, Mediaset Infinity",
+  "Ligue Europa": "Sky"
  },
  "Allemagne": {
   "Serie A": "DAZN",
   "Ligue des champions": "DAZN, Prime Video",
   "Coppa Italia": "DAZN",
-  "Supercoupe d'Italie": "DAZN"
+  "Supercoupe d'Italie": "DAZN",
+  "Ligue Europa": "RTL, Sky"
  },
  "Suisse": {
   "Serie A": "DAZN, Sky Sport",
   "Ligue des champions": "Blue Sport, SRG",
   "Coppa Italia": "DAZN",
-  "Supercoupe d'Italie": "Sunrise TV"
+  "Supercoupe d'Italie": "Sunrise TV",
+  "Ligue Europa": "blue, SRG"
  },
  "Espagne": {
   "Serie A": "DAZN",
   "Ligue des champions": "Movistar Plus+",
-  "Supercoupe d'Italie": "DAZN"
+  "Supercoupe d'Italie": "DAZN",
+  "Ligue Europa": "Movistar Plus+"
  },
  "Pays-Bas": {
   "Serie A": "Ziggo Sport",
   "Ligue des champions": "Ziggo Sport",
-  "Supercoupe d'Italie": "Ziggo Sport"
+  "Supercoupe d'Italie": "Ziggo Sport",
+  "Ligue Europa": "Ziggo Sport"
  },
  "Portugal": {
   "Serie A": "Sport TV",
   "Ligue des champions": "Sport TV, DAZN",
-  "Supercoupe d'Italie": "Sport TV"
+  "Supercoupe d'Italie": "Sport TV",
+  "Ligue Europa": "Sport TV, DAZN"
  },
  "Pologne": {
   "Serie A": "Eleven Sports",
   "Ligue des champions": "Canal+, TVP",
-  "Supercoupe d'Italie": "Polsat"
+  "Supercoupe d'Italie": "Polsat",
+  "Ligue Europa": "Polsat"
  },
  "Russie": {
   "Serie A": "Match TV",
   "Ligue des champions": "Okko",
-  "Supercoupe d'Italie": "Match TV, Match! Football 1"
+  "Supercoupe d'Italie": "Match TV, Match! Football 1",
+  "Ligue Europa": "Okko"
  },
  "Danemark": {
   "Serie A": "TV 2 Sport",
   "Ligue des champions": "Viaplay",
-  "Supercoupe d'Italie": "Sport Live"
+  "Supercoupe d'Italie": "Sport Live",
+  "Ligue Europa": "Disney+"
  },
  "Norvège": {
   "Serie A": "VG+",
   "Ligue des champions": "TV 2",
-  "Supercoupe d'Italie": "VG TV"
+  "Supercoupe d'Italie": "VG TV",
+  "Ligue Europa": "Viaplay"
  },
  "Suède": {
   "Serie A": "TV4",
-  "Ligue des champions": "Viaplay"
+  "Ligue des champions": "Viaplay",
+  "Ligue Europa": "Disney+"
  },
  "Roumanie": {
   "Serie A": "Digi Sport, Prima Sport",
-  "Ligue des champions": "Digi, Clever Media"
+  "Ligue des champions": "Digi, Clever Media",
+  "Ligue Europa": "Digi, Clever Media"
  }
 }

@@ -50,7 +50,8 @@ public class MainActivity extends Activity {
     private static final Set<String> SOURCES = new HashSet<>(Arrays.asList(
         "site.api.espn.com", "raw.githubusercontent.com", "github.com",
         "www.fcinternews.it", "www.fcinter1908.it", "www.internews24.com", "www.linterista.it",
-        "www.lalaziosiamonoi.it", "www.lazionews24.com", "www.cittaceleste.it", "www.lazionews.eu", "www.youtube.com"));
+        "www.lalaziosiamonoi.it", "www.lazionews24.com", "www.cittaceleste.it", "www.lazionews.eu",
+        "www.milannews.it", "www.pianetamilan.it", "www.milannews24.com", "www.spaziomilan.it", "www.youtube.com"));
 
     private final ExecutorService reseau = Executors.newFixedThreadPool(6);
     private FrameLayout fond;
