@@ -2,6 +2,12 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.38, 23 décembre 2026
+
+- Nouvelle chronologie du match : l'équipe à domicile à gauche, l'autre à droite, une icône par action, le score à chaque but. Nos actions ressortent dans la couleur du club.
+- La chronologie montre aussi les buts annulés, les penalties ratés et les changements ; chaque ligne se touche pour revoir l'action.
+- Nouvelles animations : changements (de un à cinq à la fois), penalty accordé, marqué, arrêté ou manqué, but contre son camp.
+
 ## Version 1.37, 23 décembre 2026
 
 - Nouveautés sans installation : l'app télécharge ses nouvelles pages et les affiche toute seule, sans rien demander. Une réinstallation n'est plus nécessaire que si la partie Android change.
