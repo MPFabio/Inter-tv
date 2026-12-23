@@ -5,6 +5,6 @@
     <string name="club_nom" translatable="false">Lazio</string>
     <string name="dossier" translatable="false">lazio/</string>
     <color name="club">#86cdf5</color>
-    <color name="accento">#86cdf5</color>
+    <color name="accento">#d9b45f</color>
     <color name="nuit">#0d2031</color>
 </resources>
