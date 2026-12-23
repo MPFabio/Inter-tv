@@ -27,6 +27,15 @@ def articles(site, x):
         t, u = clair(g("title")), clair(g("link")); im = html.unescape(im[1]) if im else ""
         if t and u.startswith("https://") and d < time.time() + 3600: yield {"s": site, "t": t, "u": u, "d": d, "i": im if im.startswith("https://") else ""}
 
+# Flux sans images : on lit celle que la page de l'article déclare pour les partages.
+SANS_IMAGE, PAR_PASSAGE = {"Spazio Milan"}, 25
+
+def illustrer(l):
+    for a in [a for a in l if a["s"] in SANS_IMAGE and not a["i"] and a["d"] > time.time() - JOURS * 86400][:PAR_PASSAGE]:
+        try: m = re.search(r'<meta[^>]+property="og:image"[^>]+content="(https://[^"]+)"', ouvrir(a["u"]))
+        except Exception as e: print("image absente :", a["u"], e); break
+        if m: a["i"] = html.unescape(m[1])
+
 def ecrire(p, x):
     with open(p, "w", encoding="utf-8") as f: json.dump(x, f, ensure_ascii=False, separators=(",", ":"))
 
@@ -44,8 +53,9 @@ def main(sortie):
                     if page == 1: print(club, site, "indisponible :", e)
                     break
                 inedits = [a for a in neufs if a["u"] not in l]
-                for a in neufs: l[a["u"]] = {**a, "d": l.get(a["u"], a)["d"]}
+                for a in neufs: l[a["u"]] = {**a, "d": l.get(a["u"], a)["d"], "i": a["i"] or l.get(a["u"], a)["i"]}
                 if not inedits or min(a["d"] for a in neufs) < time.time() - JOURS * 86400: break
+        illustrer(sorted(l.values(), key=lambda a: -a["d"]))
         par_mois = {}
         for a in sorted(l.values(), key=lambda a: -a["d"]): par_mois.setdefault(mois(a["d"]), []).append(a)
         gardes = sorted(par_mois, reverse=True)[:MOIS]
