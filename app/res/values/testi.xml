@@ -1,0 +1,5 @@
+<resources>
+    <string name="depot" translatable="false">MPFabio/tutto-calcio</string>
+    <string name="vetrina">Prossima partita: ora, canale TV e punteggio</string>
+    <string name="vuoto">Nessuna partita in programma</string>
+</resources>

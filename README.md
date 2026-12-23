@@ -6,11 +6,12 @@ Trois applications Android pour suivre l'Inter, la Lazio et le Milan : score en 
 - **[Télécharger Tutto Lazio](../../releases/latest/download/Tutto-Lazio.apk)**
 - **[Télécharger Tutto Milan](../../releases/latest/download/Tutto-Milan.apk)**
 
-Android 8 ou plus récent. Les versions suivantes s'installent depuis l'application elle-même.
+Android 8 ou plus récent. Les versions suivantes s'installent depuis l'application elle-même. Nouveautés : [journal des versions](CHANGELOG.md).
 
 ## Fonctionnement
 
 - Les applications lisent directement les scores, les classements et les news, sans compte ni serveur.
+- Notifications et widget : le téléphone relit le calendrier toutes les six heures, règle ses propres réveils et suit le match lui-même du coup d'envoi à la fin (`Motore.java`, `Diretta.java`, `Avvisi.java`, `Vetrina.java`). Aucun serveur n'envoie quoi que ce soit.
 - `guide.py`, quatre fois par jour, lit des grilles TV publiques (`feeds.json`), y cherche les prochains matchs et écrit `guide.json`. `RESUME.md` en donne une version lisible, avec l'état de chaque grille.
 - `videos.py`, toutes les deux heures, complète `videos.json` avec les résumés des chaînes YouTube officielles.
 - `news.py`, trois fois par heure, garde douze mois de titres et de liens dans la branche `donnees` : ne pas la supprimer. Le texte des articles n'y est jamais copié.
@@ -20,12 +21,12 @@ Android 8 ou plus récent. Les versions suivantes s'installent depuis l'applicat
 
 ## Modifier
 
-- `app/assets` : l'interface commune. `app/clubs` : ce qui est propre à chaque club (couleurs, sites, chaînes, icône). `app/java` : l'enveloppe Android. Chaque modification publiée sur `main` fabrique une nouvelle version des trois applications.
+- `app/assets` : l'interface commune. `app/clubs` : ce qui est propre à chaque club (couleurs, sites, chaînes, icône). `app/java` : l'enveloppe Android. Chaque modification publiée sur `main` fabrique une nouvelle version des trois applications, dont les notes viennent de `CHANGELOG.md`.
 - Essai du guide : `python guide.py tests/feeds.json /tmp/guide`.
 
 Veille : GitHub saute parfois des passages programmés ; `veille.py` relance tout robot dont les données sont trop anciennes.
 
-Effectifs : `rosa.py` réunit les statistiques d'ESPN et les prêts listés par [Wikipédia](https://en.wikipedia.org) (CC BY-SA 4.0) et les valeurs marchandes de [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) (CC0, base arrêtée en juin 2026). Les révisions suivantes de Transfermarkt sont relevées dans la presse et notées dans `valori.json` (mois, joueur, millions d'euros, sources) ; la plus récente l'emporte.
+Effectifs : `rosa.py` réunit les statistiques d'ESPN et les prêts listés par [Wikipédia](https://en.wikipedia.org) (CC BY-SA 4.0) et les valeurs marchandes de [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) (CC0, base arrêtée en juin 2026). Les révisions suivantes de Transfermarkt sont relevées dans la presse et notées dans `valori.json` (mois, joueur, millions d'euros, sources) ; la plus récente l'emporte. Les suspensions sont calculées d'après les cartons de chaque match et les règles de la compétition ; la décision du juge sportif fait foi.
 
 Dans les pages ouvertes depuis l'app, `app/assets/rifiuta.js` refuse les cookies (d'après les règles d'[autoconsent](https://github.com/duckduckgo/autoconsent), MPL 2.0) et ne clique jamais sur « accepter ». Blocage des publicités : `filtri.txt`, extrait par `filtri.py` d'[EasyList, EasyPrivacy et EasyList Italy](https://easylist.to) (licences GPLv3 et CC BY-SA 3.0), renouvelé chaque semaine.
 

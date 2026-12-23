@@ -72,6 +72,7 @@ public class MainActivity extends Activity {
     private volatile Filtre filtre;
     private volatile String refus = "";
     private volatile String siteOuvert = "";
+    private volatile String partita;
 
     @Override protected void onCreate(Bundle etat) {
         super.onCreate(etat);
@@ -101,8 +102,26 @@ public class MainActivity extends Activity {
         fond = new FrameLayout(this);
         fond.addView(vue);
         setContentView(fond);
+        partita = getIntent().getStringExtra("partita");
         vue.loadUrl("https://" + HOTE + "/index.html");
         reseau.execute(this::chargerFiltre);
+    }
+
+    /** Un avis ou le widget a été touché : l'app s'ouvre sur le match. */
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        partita = i.getStringExtra("partita");
+        if (partita != null) { fermerPage(); vue.evaluateJavascript("window.__partita&&__partita()", null); }
+    }
+
+    @Override public void onRequestPermissionsResult(int n, String[] p, int[] r) {
+        super.onRequestPermissionsResult(n, p, r);
+        direAvvisi();
+    }
+
+    private void direAvvisi() {
+        reseau.execute(() -> Motore.giro(getApplicationContext()));
+        if (vue != null) vue.evaluateJavascript("window.__avvisi&&__avvisi()", null);
     }
 
     private int couleurFond() { return getColor(getResources().getIdentifier("noir", "color", getPackageName())); }
@@ -299,9 +318,9 @@ public class MainActivity extends Activity {
 
     private WebResourceResponse fichier(String chemin) {
         String type = chemin.endsWith(".html") ? "text/html" : chemin.endsWith(".js") ? "text/javascript"
-            : chemin.endsWith(".css") ? "text/css" : chemin.endsWith(".json") ? "application/json" : "font/woff2";
+            : chemin.endsWith(".css") ? "text/css" : chemin.endsWith(".json") ? "application/json" : chemin.endsWith(".webp") ? "image/webp" : "font/woff2";
         try {
-            return new WebResourceResponse(type, type.startsWith("font") ? null : "utf-8", getAssets().open(chemin.substring(1)));
+            return new WebResourceResponse(type, type.startsWith("font") || type.startsWith("image") ? null : "utf-8", getAssets().open(chemin.substring(1)));
         } catch (IOException e) {
             WebResourceResponse rien = new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
             rien.setStatusCodeAndReasonPhrase(404, "Absent");
@@ -378,11 +397,39 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void video(final String id) {
             if (id != null && id.matches("[\\w-]{11}")) runOnUiThread(() -> ouvrirVideo(id));
         }
+        /** Ce que l'app sait et dont les avis ont besoin : pays, chaînes habituelles, noms et maillots des équipes. */
+        @JavascriptInterface public void salva(String json) {
+            reseau.execute(() -> {
+                if (Partite.sauver(getApplicationContext(), json) || Partite.vecchie(getApplicationContext(), 30 * 60_000L)) Partite.ricarica(getApplicationContext());
+                Motore.giro(getApplicationContext());
+            });
+        }
+        @JavascriptInterface public String avvisi() { return Avvisi.stato(MainActivity.this).toString(); }
+        @JavascriptInterface public void imposta(String json) {
+            Avvisi.impostare(MainActivity.this, json);
+            runOnUiThread(() -> {
+                if (!Avvisi.regole(MainActivity.this).getBoolean("on", false) || Avvisi.permis(MainActivity.this)) { direAvvisi(); return; }
+                boolean gia = Avvisi.regole(MainActivity.this).getBoolean("chiesto", false);
+                if (Build.VERSION.SDK_INT >= 33 && (!gia || shouldShowRequestPermissionRationale("android.permission.POST_NOTIFICATIONS"))) {
+                    Avvisi.regole(MainActivity.this).edit().putBoolean("chiesto", true).apply();
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+                } else ouvrirReglage(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+            });
+        }
+        @JavascriptInterface public void batteria() {
+            runOnUiThread(() -> ouvrirReglage(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))));
+        }
+        @JavascriptInterface public void widget() { runOnUiThread(() -> Vetrina.proposer(MainActivity.this)); }
+        @JavascriptInterface public void prova() { Avvisi.prova(getApplicationContext()); }
+        /** Match à ouvrir au démarrage, demandé par un avis ou par le widget. */
+        @JavascriptInterface public String partita() { String p = partita; partita = null; return p == null ? "" : p; }
         @JavascriptInterface public int version() {
             try { return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode(); }
             catch (Exception | NoSuchMethodError e) { return 0; }
         }
     }
+
+    private void ouvrirReglage(Intent i) { try { startActivity(i); } catch (ActivityNotFoundException e) { /* réglage absent de ce téléphone */ } }
 
     private static String telecharger(String adresse) throws IOException {
         URL u = new URL(adresse);
@@ -390,7 +437,7 @@ public class MainActivity extends Activity {
         return new String(octets(adresse, TAILLE_MAX), StandardCharsets.UTF_8);
     }
 
-    private static byte[] octets(String adresse, int max) throws IOException {
+    static byte[] octets(String adresse, int max) throws IOException {
         URL u = new URL(adresse);
         HttpURLConnection c = (HttpURLConnection) u.openConnection();
         try {
@@ -421,6 +468,6 @@ public class MainActivity extends Activity {
         vue.evaluateJavascript("window.retour&&retour()", r -> { if (!"true".equals(r)) finish(); });
     }
     @Override protected void onPause() { super.onPause(); vue.onPause(); if (page != null) page.onPause(); }
-    @Override protected void onResume() { super.onResume(); vue.onResume(); if (page != null) page.onResume(); if (majEnAttente != null && getPackageManager().canRequestPackageInstalls()) mettreAJour(majEnAttente); }
+    @Override protected void onResume() { super.onResume(); vue.onResume(); vue.evaluateJavascript("window.__avvisi&&__avvisi()", null); if (page != null) page.onResume(); if (majEnAttente != null && getPackageManager().canRequestPackageInstalls()) mettreAJour(majEnAttente); }
     @Override protected void onDestroy() { reseau.shutdownNow(); if (suiviMaj != null) unregisterReceiver(suiviMaj); fermerPage(); vue.destroy(); vue = null; super.onDestroy(); }
 }

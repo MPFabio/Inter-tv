@@ -1,0 +1,114 @@
+# Journal des versions
+
+Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
+
+## Version 1.23, 23 décembre 2026
+
+- **Notifications**, à activer avec la cloche : avant le match avec la chaîne TV, compositions officielles, buts et cartons rouges, résultat final. Chaque type se règle à part.
+- **Score en direct** dans la barre du téléphone pendant le match, même quand l'app est fermée.
+- **Widget** pour l'écran d'accueil : prochain match, heure, chaîne, puis le score.
+- **Suspendus et joueurs à un jaune de la suspension** avant chaque match et dans l'onglet Rosa, selon les règles de chaque compétition.
+- **Fiche d'avant-match** : forme des deux équipes, dernières confrontations, meilleurs buteurs, compositions dès leur sortie.
+- **Évolution des valeurs marchandes** : flèche à côté de chaque joueur, courbe dans sa fiche, tri par variation.
+- **Bouton de synchro** : la médaille du club, qui tourne comme une pièce pendant la mise à jour.
+- **Lazionews.eu** : une miniature pour chaque article, empruntée à un article voisin sur la même personne ou le même sujet.
+- Si le réseau manque au démarrage, l'app réessaie au bout de quelques secondes au lieu de deux minutes.
+
+## Version 1.22, 23 décembre 2026
+
+- Onglet Rosa : joueurs prêtés à d'autres clubs, avec leur club et leurs statistiques, et joueurs empruntés.
+
+## Version 1.21, 23 décembre 2026
+
+- Les bandeaux publicitaires vides se ferment tout seuls.
+
+## Version 1.20, 23 décembre 2026
+
+- Carte du match plus lisible : compétition, date, stade, score puis buteurs.
+- Refus automatique des cookies sur les sites ouverts depuis l'app.
+
+## Version 1.19, 23 décembre 2026
+
+- Nouvel onglet Rosa : effectif, statistiques de la saison et valeurs marchandes.
+- Couleurs propres à la Lazio (bleu ciel) et au Milan (rouge).
+- Miniatures pour les sites qui n'en fournissent pas.
+- L'app signale une nouvelle version sans devoir être rouverte.
+
+## Version 1.18, 23 décembre 2026
+
+- Compteur de buts plus lisible sur le terrain.
+- Blocage des publicités étendu aux versions mobiles des sites.
+
+## Version 1.17, 23 décembre 2026
+
+- Blocage des publicités et des traceurs sur les sites ouverts depuis l'app.
+- Compositions dessinées sur un terrain.
+- Sources triées par nom.
+
+## Version 1.16, 23 décembre 2026
+
+- Compositions : changements, buts et cartons.
+
+## Version 1.15, 23 décembre 2026
+
+- Icônes entières quelle que soit la forme choisie par le téléphone.
+
+## Version 1.14, 23 décembre 2026
+
+- Troisième app : Tutto Milan, avec son guide TV, ses vidéos et son archive.
+
+## Version 1.13, 23 décembre 2026
+
+- Icônes en médailles romaines.
+
+## Version 1.12, 23 décembre 2026
+
+- Icônes au serpent et à l'aigle.
+
+## Version 1.11, 23 décembre 2026
+
+- Nouveaux noms : Tutto Inter et Tutto Lazio.
+
+## Version 1.10, 23 décembre 2026
+
+- Articles en plusieurs fiches lus d'un trait.
+- Codes de mise en page retirés du texte des articles.
+
+## Version 1.9, 23 décembre 2026
+
+- Numéro de version publié avec chaque version, pour la mise à jour depuis l'app.
+
+## Version 1.8, 23 décembre 2026
+
+- Mise à jour depuis l'app, sans passer par le dossier Téléchargements.
+- L'onglet de la Coupe d'Europe suit tout seul la compétition jouée par le club.
+
+## Version 1.7, 23 décembre 2026
+
+- Archive des news sur douze mois, avec recherche et navigation par date.
+
+## Version 1.6, 22 décembre 2026
+
+- Deuxième app, pour la Lazio.
+
+## Version 1.5, 22 décembre 2026
+
+- Résumés vidéo officiels.
+- Trois sites d'actualités retirés.
+
+## Version 1.4, 22 décembre 2026
+
+- Mode lecture pour les articles.
+- Actualités rechargées après une mise à jour, choix de cookies gardés.
+
+## Version 1.3, 22 décembre 2026
+
+- L'app reprend d'elle-même après une coupure du moteur d'affichage.
+
+## Version 1.2, 22 décembre 2026
+
+- Interface en italien, maillots des équipes et lecture des articles dans l'app.
+
+## Version 1.1, 22 décembre 2026
+
+- Première version : calendrier, guide TV de 13 pays, classements, scores en direct et actualités de l'Inter.

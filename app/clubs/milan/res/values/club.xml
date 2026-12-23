@@ -1,4 +1,10 @@
 <resources>
     <color name="noir">#0b0406</color>
     <string name="nom">Tutto Milan</string>
+    <string name="club_id" translatable="false">103</string>
+    <string name="club_nom" translatable="false">Milan</string>
+    <string name="dossier" translatable="false">milan/</string>
+    <color name="club">#c8102e</color>
+    <color name="accento">#ff5a66</color>
+    <color name="nuit">#1b0b0f</color>
 </resources>

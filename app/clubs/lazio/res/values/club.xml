@@ -1,4 +1,10 @@
 <resources>
     <color name="noir">#06121e</color>
     <string name="nom">Tutto Lazio</string>
+    <string name="club_id" translatable="false">112</string>
+    <string name="club_nom" translatable="false">Lazio</string>
+    <string name="dossier" translatable="false">lazio/</string>
+    <color name="club">#86cdf5</color>
+    <color name="accento">#86cdf5</color>
+    <color name="nuit">#0d2031</color>
 </resources>

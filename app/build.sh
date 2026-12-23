@@ -9,12 +9,14 @@ rm -rf sortie && mkdir -p sortie/classes
 echo "{\"version\":$N}" > sortie/version.json
 javac --release 17 -encoding UTF-8 -classpath "$JAR" -d sortie/classes $(find java -name '*.java')
 "$OUTILS/d8" --release --min-api 26 --lib "$JAR" --output sortie $(find sortie/classes -name '*.class')
+DEPOT="${GITHUB_REPOSITORY:-MPFabio/tutto-calcio}"
+mkdir -p sortie/res && cp -r res/. sortie/res/ && sed -i "s#MPFabio/tutto-calcio#$DEPOT#" sortie/res/values/testi.xml
 for CLUB in inter lazio milan; do
   T="sortie/$CLUB"; mkdir -p "$T"
-  cp -r assets "$T/assets"; cp "clubs/$CLUB/club.js" "clubs/$CLUB/theme.css" ../habituels.json ../filtri.txt "$T/assets/"
-  echo "const NOM_DEPOT='${GITHUB_REPOSITORY:-MPFabio/calcio-tv}';" > "$T/assets/depot.js"
+  cp -r assets "$T/assets"; cp "clubs/$CLUB/club.js" "clubs/$CLUB/theme.css" "clubs/$CLUB/medaglia.webp" ../habituels.json ../filtri.txt "$T/assets/"
+  echo "const NOM_DEPOT='$DEPOT';" > "$T/assets/depot.js"
   sed "s/PAQUET/fr.mpfabio.${CLUB}tv/" AndroidManifest.xml > "$T/AndroidManifest.xml"
-  "$OUTILS/aapt2" compile --dir res -o "$T/commun.zip"
+  "$OUTILS/aapt2" compile --dir sortie/res -o "$T/commun.zip"
   "$OUTILS/aapt2" compile --dir "clubs/$CLUB/res" -o "$T/club.zip"
   "$OUTILS/aapt2" link -o "$T/base.apk" -I "$JAR" --manifest "$T/AndroidManifest.xml" -A "$T/assets" --version-code "$N" --version-name "1.$N" "$T/commun.zip" "$T/club.zip"
   (cd sortie && zip -q "$CLUB/base.apk" classes.dex)
