@@ -31,17 +31,17 @@ Diffuseur habituel, non confirmé : France (DAZN) ; Italie (DAZN, Sky (alcune pa
 | Grille | État | Jusqu'au |
 |---|---|---|
 | FR1 | ok | 2026-12-26 |
-| IT1 | ok | 2026-12-25 |
+| IT1 | ok | 2026-12-26 |
 | DE1 | ok | 2026-12-26 |
-| CH1 | ok | 2026-12-25 |
-| ES1 | ok | 2026-12-24 |
+| CH1 | ok | 2026-12-26 |
+| ES1 | ok | 2026-12-25 |
 | NL1 | ok | 2026-12-26 |
-| PT1 | ok | 2026-12-25 |
+| PT1 | ok | 2026-12-26 |
 | PL1 | ok | 2026-12-27 |
 | DK1 | ok | 2026-12-26 |
 | NO1 | ok | 2026-12-25 |
 | SE1 | ok | 2026-12-26 |
-| RO1 | ok | 2026-12-25 |
+| RO1 | ok | 2026-12-26 |
 | RO2 | ok | 2026-12-25 |
 | viva-russia.ru | ok | 2026-12-27 |
 | iptvx (tous pays) | ok | 2026-12-24 |
