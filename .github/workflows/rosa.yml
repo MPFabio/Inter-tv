@@ -22,3 +22,6 @@ jobs:
           git add rosa.json lazio/rosa.json milan/rosa.json
           git commit -m "Mise à jour des effectifs" || exit 0
           git pull --rebase && git push
+      - name: Fichiers saisis à la main lisibles
+        if: always()
+        run: python3 -m json.tool valori.json > /dev/null && python3 -m json.tool prestiti.json > /dev/null
