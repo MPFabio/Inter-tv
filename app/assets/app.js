@@ -227,7 +227,7 @@ function rendre(){const v=E.art?'article':E.detail?'detail':E.avvisi?'avvisi':E.
 /** La médaille tourne pendant la mise à jour, finit son tour, puis brille. */
 let finTour=0;
 function sincro(){const b=$('#rafraichir'),c=b.classList;clearTimeout(finTour);if(charge>0){c.remove('fatto');c.add('charge');return}if(!c.contains('charge'))return;
- const fine=()=>{clearTimeout(finTour);if(charge>0||!c.contains('charge'))return;c.remove('charge');c.add('fatto');setTimeout(()=>c.remove('fatto'),800)};b.querySelector('.moneta').addEventListener('animationiteration',fine,{once:true});finTour=setTimeout(fine,1200)}
+ const fine=()=>{clearTimeout(finTour);if(charge>0||!c.contains('charge'))return;c.remove('charge');c.add('fatto');setTimeout(()=>c.remove('fatto'),800)};b.querySelector('img').addEventListener('animationiteration',fine,{once:true});finTour=setTimeout(fine,2100)}
 const erreurs=new Set(),dernier={};let charge=0,occupe={};
 const min=6e4,TACHES={matchs:[chargerMatchs,20,20],sa:[()=>chargerTable('sa','ita.1'),30,5],europe:[chargerEurope,60,5],stats:[chargerStats,120,10],coppa:[chargerCoppa,360,60],guide:[chargerGuide,60,30],news:[chargerNews,10,10],videos:[chargerVideos,30,15],rosa:[chargerRosa,180,60]};
 async function tache(k){if(occupe[k])return;const avant=europe().join();occupe[k]=1;charge++;dernier[k]=Date.now();rendre();try{await TACHES[k][0]();erreurs.delete(k);}catch(e){erreurs.add(k)}occupe[k]=0;charge--;

@@ -2,6 +2,10 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.27, 23 décembre 2026
+
+- Synchro : la médaille tourne d'un côté et la pastille, devenue un engrenage doré, de l'autre.
+
 ## Version 1.26, 23 décembre 2026
 
 - Cloche des notifications mise en avant, à la couleur du club : dorée pour l'Inter, bleu ciel pour la Lazio, rouge pour le Milan. Un point blanc signale qu'elles sont désactivées.
