@@ -264,7 +264,7 @@ window.__avvisi=()=>{leggiAvvisi();rendre()};
 const imposta=o=>{window.Pont.imposta(JSON.stringify(o));setTimeout(window.__avvisi,250)};
 const invito=()=>E.av&&!E.av.on&&reg('avvisiNo','')!=='1'?`<div class="info maj"><span>Vuoi un avviso prima delle partite e a ogni gol?</span><span class="due"><button data-attiva>Attiva</button><button class="no" data-rifiuta>No</button></span></div>`:'';
 const VOCI=[['prima','Promemoria della partita','Orario e canale TV nel tuo paese'],['formazioni','Formazioni ufficiali','Appena escono, circa un\'ora prima'],['gol','Gol e cartellini rossi','In diretta, delle due squadre'],['finale','Risultato finale','Al fischio finale, con i marcatori']];
-V.avvisi=()=>{const a=E.av;let h='<button class="retour" data-retour>‹ Indietro</button>';if(!a)return h+'<p class="dim">Gli avvisi non sono disponibili.</p>';
+V.avvisi=()=>{const a=E.av;let h='<button class="retour" data-retour>‹ Indietro</button><h2 style="margin-top:14px">Avvisi</h2>';if(!a)return h+'<p class="dim">Gli avvisi non sono disponibili.</p>';
  const att=a.on&&a.permesso,sw=(k,t,d,v,dis)=>`<label class="tv voce${dis?' spento':''}"><span>${t}${d?`<br><span class="dim petit">${d}</span>`:''}</span><input type="checkbox" role="switch" data-voce="${k}"${v?' checked':''}${dis?' disabled':''}></label>`;
  h+=sw('on','<b>Ricevi gli avvisi</b>','',att);if(a.on&&!a.permesso)h+=`<div class="info maj"><span>Android blocca le notifiche di questa app.</span><button data-permesso>Consenti</button></div>`;
  h+=VOCI.map(([k,t,d])=>sw(k,t,d,a[k],!att)+(k==='prima'&&att&&a.prima?'<div class="quando"><span class="dim petit">Ricordamelo</span>'+choix([['15','15 min prima'],['30','30 min prima'],['60','1 ora prima'],['180','3 ore prima'],['1440','1 giorno prima']],String(a.anticipo),'anticipo')+'</div>':'')).join('');
@@ -291,8 +291,7 @@ function rendre(){osserva(enCours()||M().find(x=>visti[x.id]?.etat==='in'));cons
  $('#cerca').hidden=v!=='news';$('#arc').setAttribute('aria-pressed',E.arc);
  $('#onglets').innerHTML=ONGLETS.map(([k,n,d])=>`<button data-aller="${k}"${k===E.vue?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('');
  const t=D.matchs?.t,m=v==='detail'?M().find(x=>x.id===E.detail):v==='accueil'?enCours():null,vivo=m?.etat==='in'&&!erreurs.has('matchs');
- // L'en-tête porte le nom de l'app à l'accueil, celui de la page ailleurs ; pendant un match, la minute remplace l'état.
- const ti=v==='accueil'?'<small>Tutto</small> '+CLUB.nom:v==='detail'?'Partita':v==='article'?'Notizie':v==='avvisi'?'Avvisi':ONGLETS.find(x=>x[0]===E.vue)[1];if($('#club').dataset.t!==ti){$('#club').dataset.t=ti;$('#club').innerHTML=ti;$('#club').classList.toggle('marca',v==='accueil')}
+ // L'en-tête porte toujours le nom de l'app ; c'est la barre du bas, en doré, qui dit où l'on est. Pendant un match, la minute remplace l'état.
  const e=$('#diretta'),tx=vivo?(/^\d/.test(phase(m))?'In diretta, '+phase(m):phase(m)):'';e.hidden=!vivo;if(e.textContent!==tx)e.textContent=tx;
  $('#etat').hidden=vivo;$('#etat').textContent=charge?'Aggiornamento…':erreurs.size&&t?(navigator.onLine===false?'Offline, dati: ':'Dati parziali, ')+ilya(t):t?'Aggiornato '+ilya(t):''}
 
@@ -336,7 +335,7 @@ document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remov
 let derniereVersion=0;
 /** Cherche une nouvelle version, au plus une fois toutes les 2 minutes. */
 async function nouvelleVersion(){if(Date.now()-derniereVersion<12e4)return;derniereVersion=Date.now();try{const v=window.Pont.version(),n=+(await json('https://github.com/'+NOM_DEPOT+'/releases/latest/download/version.json')).version;if(v&&n>v){E.maj=n;rendre()}}catch(e){}}
-document.title='Tutto '+CLUB.nom;
+document.title='Tutto '+CLUB.nom;$('#club').innerHTML='<small>Tutto</small> '+CLUB.nom;
 // Après une mise à jour de l'app, les données gardées en mémoire peuvent être d'un ancien format : on relit tout.
 // GitHub sert parfois l'ancien fichier pendant cinq minutes : on relit donc l'effectif une seconde fois un peu plus tard.
 try{const v=String(window.Pont.version());if(reg('versione','')!==v){for(const k in D)D[k].t=0;noter('versione',v);setTimeout(()=>tache('rosa'),36e4)}}catch(e){}

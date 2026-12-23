@@ -2,6 +2,12 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.36, 23 décembre 2026
+
+- L'en-tête porte le nom de l'app sur toutes les pages ; l'onglet ouvert s'illumine en doré dans la barre du bas.
+- Emblème de la Lazio : bleus plus francs et or plus lumineux.
+- Même doré dans les trois apps : numéros, titres, chaîne TV, points, cloche et liens. Les boutons et les fonds gardent la couleur du club.
+
 ## Version 1.35, 23 décembre 2026
 
 - Animations de match, plein écran et à la manière d'un manga : but, but adverse, cartons, but annulé et victoire. Un toucher les passe ; toucher un but ou un carton les rejoue.
