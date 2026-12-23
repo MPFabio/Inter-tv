@@ -25,7 +25,7 @@ Android 8 ou plus récent. Les versions suivantes s'installent depuis l'applicat
 
 Effectifs : `rosa.py` réunit les statistiques d'ESPN et les valeurs marchandes de [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) (CC0, base arrêtée en juin 2026).
 
-Blocage des publicités dans les pages ouvertes depuis l'app : `filtri.txt`, extrait par `filtri.py` d'[EasyList, EasyPrivacy et EasyList Italy](https://easylist.to) (licences GPLv3 et CC BY-SA 3.0), renouvelé chaque semaine.
+Dans les pages ouvertes depuis l'app, `app/assets/rifiuta.js` refuse les cookies (d'après les règles d'[autoconsent](https://github.com/duckduckgo/autoconsent), MPL 2.0) et ne clique jamais sur « accepter ». Blocage des publicités : `filtri.txt`, extrait par `filtri.py` d'[EasyList, EasyPrivacy et EasyList Italy](https://easylist.to) (licences GPLv3 et CC BY-SA 3.0), renouvelé chaque semaine.
 
 Icônes : d'après les gravures « snake » et « eagle-emblem » de Lorc et « devil-mask » de Delapouite ([game-icons.net](https://game-icons.net), licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), modifiées et mises en relief.
 

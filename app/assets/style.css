@@ -21,12 +21,12 @@ nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
 nav button[aria-current=page]{color:var(--blanc);border-color:var(--or)}
 .affiche{display:block;width:100%;margin-top:16px;background:var(--nuit);border-top:3px solid var(--club);padding:14px 14px 16px;text-align:center}
 .affiche.direct{border-color:var(--rouge)}
-.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:12px 0 8px}
-.duel .nom{font:700 21px/1.1 Condensed;margin-top:7px}.duel .score{font:700 46px/1 Condensed;font-variant-numeric:tabular-nums;white-space:nowrap}.duel .heure{font:700 32px/1 Condensed}
+.giorno{font-size:18px;font-weight:600;margin:2px 0}.duel{display:grid;grid-template-columns:1fr minmax(96px,auto) 1fr;align-items:start;gap:8px;margin:18px 0 4px}.duel>:nth-child(2){padding-top:9px}.stato{display:inline-block;margin-top:9px;font-size:13px;font-weight:600;color:var(--gris);white-space:nowrap}.stato.live{color:var(--rouge);font-size:16px}
+.duel .nom{font:700 21px/1.1 Condensed;margin-top:7px}.duel .score{font:700 46px/1 Condensed;font-variant-numeric:tabular-nums;white-space:nowrap}.duel .heure{font:700 46px/1 Condensed;font-variant-numeric:tabular-nums}
 .maglia{fill:none;stroke:none;flex:none;vertical-align:middle}.maglia.g{width:66px;height:66px}.maglia.p{width:20px;height:20px;margin-right:7px}
 .bordo{height:4px;display:flex;margin:-14px -14px 12px}.bordo i{flex:1}.affiche{border-top:0}
 .live{color:var(--rouge);font-weight:600}.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px}
-.buts{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;color:var(--gris)}.buts>:first-child{text-align:right}.buts>:last-child{text-align:left}
+.buts{display:grid;grid-template-columns:1fr auto 1fr;gap:8px 12px;margin-top:14px;padding-top:13px;border-top:1px solid var(--trait);font-size:15px;line-height:1.5;color:var(--gris)}.buts b{font-weight:600;color:var(--blanc)}.buts>:nth-child(3n+1){text-align:right}.buts>:nth-child(3n){text-align:left}.buts .ico{font-size:13px;line-height:1.75}
 .compte{color:var(--ciel);font-weight:600}
 .tv{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--trait)}.tv>:last-child{text-align:right}
 .tampon{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:3px;margin-left:6px;white-space:nowrap}.sur{background:#12402d;color:#7be0ae}.hab{background:#232c42;color:#b9c4da}

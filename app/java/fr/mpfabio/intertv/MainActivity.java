@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
     private String majEnAttente;
     private BroadcastReceiver suiviMaj;
     private volatile Filtre filtre;
+    private volatile String refus = "";
     private volatile String siteOuvert = "";
 
     @Override protected void onCreate(Bundle etat) {
@@ -126,6 +127,7 @@ public class MainActivity extends Activity {
     private void chargerFiltre() {
         File f = new File(getFilesDir(), "filtri.txt");
         try {
+            refus = new String(vider(getAssets().open("rifiuta.js"), 100_000), StandardCharsets.UTF_8);
             String livree = new String(vider(getAssets().open("filtri.txt"), 8_000_000), StandardCharsets.UTF_8), sienne = "";
             if (f.exists()) sienne = new String(vider(new FileInputStream(f), 8_000_000), StandardCharsets.UTF_8);
             filtre = new Filtre(date(sienne).compareTo(date(livree)) > 0 ? sienne : livree);
@@ -177,7 +179,7 @@ public class MainActivity extends Activity {
         }
 
         String script(String site) {
-            StringBuilder s = new StringBuilder(partout);
+            StringBuilder s = new StringBuilder(partout).append("[id^=\"taboola-\"],[id^=\"div-gpt-ad\"]{display:none!important}\n");
             List<String> l = parSite.get(site);
             if (l != null) for (String x : l) s.append(x).append("{display:none!important}\n");
             return "(()=>{if(window.__filtro)return;window.__filtro=1;const s=new CSSStyleSheet();s.replaceSync(" + JSONObject.quote(s.toString())
@@ -253,7 +255,9 @@ public class MainActivity extends Activity {
             }
             private void masquer(WebView v) {
                 Filtre f = filtre;
-                if (chez == null && f != null) v.evaluateJavascript(f.script(siteOuvert), null);
+                if (chez != null) return;
+                if (f != null) v.evaluateJavascript(f.script(siteOuvert), null);
+                if (!refus.isEmpty()) v.evaluateJavascript(refus, null);
             }
             @Override public void onPageCommitVisible(WebView v, String u) { masquer(v); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
