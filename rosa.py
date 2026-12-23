@@ -83,6 +83,7 @@ def jouee(c, espn):
     return any(e["date"] >= debut and e["competitions"][0]["status"]["type"]["completed"] for e in l)
 
 def main():
+    altri = json.load(open("prestiti.json", encoding="utf-8"))
     try: par_date, derniere = base()
     except Exception as e: print("valeurs indisponibles :", e); par_date, derniere = None, {}
     per_nome = defaultdict(list)
@@ -119,6 +120,10 @@ def main():
         sortie = [ficha(i, f["j"], f["s"]) for i, f in joueurs.items()]
         try: prestati, presi = wiki(titre)
         except Exception as e: print(dossier, "prêts indisponibles :", e); prestati, presi = None, []
+        # Prêts de jeunes absents de Wikipédia, relevés dans la presse italienne ; la liste expire en fin de saison.
+        if prestati is not None and altri["scade"] >= datetime.now(timezone.utc).strftime("%Y-%m-%d"):
+            gia = [set(plat(x["nome"]).split()) for x in prestati] + [set(plat(x["nome"]).split()) for x in sortie]
+            prestati += [{**x, "fino": ""} for x in altri[dossier.rstrip("/") or "inter"] if not any(set(plat(x["nome"]).split()) <= g for g in gia)]
         for no, nome, club in presi:
             for x in sortie:
                 a, b = set(plat(nome).split()), set(plat(x["nome"]).split())
