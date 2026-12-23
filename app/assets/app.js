@@ -132,11 +132,12 @@ const V={
   if(via.length&&k!=='d')h+=`<h3>In prestito ad altri club</h3>`+[...via].sort(ord).map(giocatore).join('');
   return h+`<p class="dim petit">Statistiche della stagione in tutte le competizioni.${ult?` Valori di mercato: Transfermarkt, ultimo dato di ${meseAnno(ult)}.`:''}${via.length?' I giocatori in prestito altrove non contano nei totali in alto; le loro statistiche sono quelle di campionato nel club attuale.':''}</p>`},
 accueil(){const l=M(),vif=enCours(),fini=l.filter(m=>m.etat==='post'&&!reporte(m)),der=fini.at(-1),av=l.filter(m=>m.etat==='pre'&&m!==vif&&!reporte(m)&&Date.parse(m.date)>Date.now()),recent=der&&Date.now()-Date.parse(der.date)<18*36e5,h=vif||(recent?der:av[0]);
- if(!h)return bandeau()+vide('matchs','Nessuna partita in programma.');const suite=av.filter(m=>m!==h).slice(0,3),passate=fini.filter(m=>m!==h).slice(-4).reverse(),mv=fini.slice(-3).reverse().find(x=>videosDe(x).length),pre=h.etat==='pre',ass=pre?caselleAssenti(h):null,g=D.news?groupes().slice(0,5):[];
+ if(!h)return bandeau()+vide('matchs','Nessuna partita in programma.');const suite=av.filter(m=>m!==h).slice(0,3),passate=fini.filter(m=>m!==h).slice(-4).reverse(),rec=fini.slice(-3).reverse(),mv=rec.find(x=>videosDe(x).length),pre=h.etat==='pre',ass=pre?caselleAssenti(h):null,g=D.news?groupes().slice(0,5):[];
+ for(const x of rec)verifica(videosDe(x,1));const fv=mv?videosDe(mv).filter(nota):[];
  return`<div class="arena">${affiche(h)}</div>`+bandeau()+invito()+'<div class="mosaico">'
  +(h.etat!=='post'?casellaTv(h,pre?!ass||ass.larga:!provvisoria(h)):'')+(ass?ass.html:'')+(h.etat==='in'?(provvisoria(h)||'')+cronaca(h):'')
  +(h.etat!=='pre'?`<button class="casella invita" data-match="${h.id}">Formazioni e statistiche</button>`:'')+(h.etat==='in'?'':podio())
- +(mv?filmato(videosDe(mv)[0],mv)+videosDe(mv).slice(1,2).map(v=>`<div class="casella stretta">${video(v,mv)}</div>`).join(''):'')
+ +(fv.length?filmato(fv[0],mv)+fv.slice(1,2).map(v=>`<div class="casella stretta">${video(v,mv)}</div>`).join(''):'')
  +(suite.length?`<section class="casella"><h2>Prossime partite</h2>${suite.map(ligne).join('')}</section>`:'')+(passate.length?`<section class="casella"><h2>Ultimi risultati</h2>${passate.map(ligne).join('')}</section>`:'')
  +(g.length?(g[0].i?lien(g[0],'casella une',image(g[0])+`<span><b>${esc(g[0].t)}</b>${signature(g[0])}</span>`):'')+`<section class="casella stretta">${g.slice(g[0].i?1:0).map(article).join('')}<button class="lien" data-aller="news">Tutte le notizie</button></section>`:`<section class="casella">${vide('news','')}</section>`)+'</div>'},
 matchs(){const t=M();if(!t.length)return vide('matchs','Nessuna partita.');const mois=[...new Set(t.map(m=>cle(m.date)))].sort(),ici=cle(Date.now());if(!mois.includes(E.mois))E.mois=mois.includes(ici)?ici:mois.find(x=>x>ici)||mois.at(-1);
@@ -164,7 +165,7 @@ news(){let h='';const M1=m=>maj1(f(m+'-15T12:00',{month:'long',year:'numeric'}))
    h+=choix(sem.map(s=>[String(s),periode(Math.max(s,Date.parse(E.am+'-01T00:00')),Math.min(s+6.5*864e5,finMois(E.am)))]),E.as,'as');
    if(E.as){const js=[...new Set(du.filter(a=>lundi(a.d)===J).map(a=>minuit(a.d)))];h+=choix(js.map(x=>[String(x),maj1(f(x,{weekday:'short',day:'numeric'}))]),E.ag,'ag')}}}}
  h+=choix([['','Tutte'],['+','Video'],...SITES.map(([s])=>[s,s])],E.site,'site');
- if(E.site==='+'){let v=D.videos?.v||[];if(E.q)v=chercher(v,E.q,x=>x.t);return h+(v.length?v.slice(0,E.nb).map(x=>video(x)).join('')+(v.length>E.nb?'<button class="lien" data-plus>Mostra altri video</button>':''):vide('videos','Nessun video trovato.'))}
+ if(E.site==='+'){let v=D.videos?.v||[];if(E.q)v=chercher(v,E.q,x=>x.t);verifica(v.filter(x=>!bloccata(x)||scaduta(x)).slice(0,Math.min(E.nb,40)));v=v.filter(x=>!bloccata(x));return h+(v.length?v.slice(0,E.nb).map(x=>video(x)).join('')+(v.length>E.nb?'<button class="lien" data-plus>Mostra altri video</button>':''):vide('videos','Nessun video trovato.'))}
  if(!D.news&&!Object.keys(ARCH.l).length)return h+vide('news','');
  if(E.arc&&E.am&&!ARCH.l[E.am])return h+`<p class="dim">${ARCH.err?"L'archivio non risponde. Riprova tra poco.":'Caricamento…'}</p>`;
  const l=articlesVus();if(E.q)h+=`<p class="dim petit">${l.length} ${l.length===1?'risultato':'risultati'}${E.arc&&E.am?'':', '+(enRecherche?'ricerca in corso…':ARCH.mois?.length?'da '+M1(ARCH.mois.at(-1)).toLowerCase()+' a oggi':'negli ultimi giorni')}</p>`;
@@ -172,9 +173,9 @@ news(){let h='';const M1=m=>maj1(f(m+'-15T12:00',{month:'long',year:'numeric'}))
  const u=!E.site&&!E.q&&!E.arc&&l[0].i?l[0]:null;if(u)h+=lien(u,'une',image(u)+`<b>${esc(u.t)}</b>${signature(u)}`)+(u.plus.length?`<div class="aussi" style="margin-top:4px">Anche su ${u.plus.map(p=>lien(p,'',esc(p.s))).join(', ')}</div>`:'');
  let jour=u?jourDe(u.d):'';return h+l.slice(u?1:0,E.nb).map(a=>{const j=jourDe(a.d);return(j!==jour?`<h3>${esc(jour=j)}</h3>`:'')+article(a)}).join('')+(l.length>E.nb?'<button class="lien" data-plus>Mostra altri articoli</button>':'')},
 article(){const a=E.art;return`<button class="retour" data-retour>‹ Indietro</button><article class="lettura"><h1>${esc(a.t)}</h1>${signature(a)}${image(a)}${(a.c||[['p',a.r||'']]).map(([k,t])=>k==='h'?`<h3>${esc(t)}</h3>`:k==='q'?`<blockquote>${esc(t)}</blockquote>`:k==='l'?`<li>${esc(t)}</li>`:k==='i'?`<img class="foto" src="${esc(t)}" alt="" loading="lazy">`:`<p>${esc(t)}</p>`).join('')}${a.att?`<p class="dim">Caricamento dell'articolo…${a.tot?` ${a.lues} di ${a.tot}`:''}</p>`:''}${a.manque?'<p class="dim">Una parte dell\'articolo non è stata caricata.</p>':''}<button class="apri" data-page="${esc(a.u)}">Apri su ${esc(a.s)}</button></article>`},
-detail(){const m=M().find(x=>x.id===E.detail);if(!m)return'';const r=E.resume?.id===m.id?E.resume:null;let h=`<div class="arena"><button class="retour" data-retour>‹ Indietro</button>${affiche(m)}</div>`;
+detail(){const m=M().find(x=>x.id===E.detail);if(!m)return'';const r=E.resume?.id===m.id?E.resume:null;let h=`<button class="retour" data-retour>‹ Indietro</button><div class="arena">${affiche(m)}</div>`;verifica(videosDe(m,1));
  const ou=m.etat==='post'?'':'<h2>Dove vederla</h2>'+[E.pays,...PAYS.filter(p=>p!==E.pays)].map(p=>`<div class="tv"><span>${PAYS_IT[p]}</span><span>${tele(m,p)}</span></div>`).join('');
- const vd=videosDe(m);if(vd.length)h+='<h2>Video</h2>'+vd.map(v=>video(v,m)).join('');if(m.etat==='pre')return h+`<div class="tv"><span>${PAYS_IT[E.pays]}</span><span>${tele(m,E.pays)}</span></div>`+(r?.compo?.length?'<h2>Formazioni ufficiali</h2>'+formazioni(r.compo,m):'')+assenti(m)+prepartita(r,m)+'<h2>In TV negli altri paesi</h2>'+PAYS.filter(p=>p!==E.pays).map(p=>`<div class="tv"><span>${PAYS_IT[p]}</span><span>${tele(m,p)}</span></div>`).join('');if(!r)return h+'<p class="dim">Caricamento…</p>'+ou;if(r.err)return h+'<p class="dim">Il dettaglio della partita non risponde. Tocca Aggiorna.</p>'+ou;
+ const vd=videosDe(m).filter(nota);if(vd.length)h+='<h2>Video</h2>'+vd.map(v=>video(v,m)).join('');if(m.etat==='pre')return h+`<div class="tv"><span>${PAYS_IT[E.pays]}</span><span>${tele(m,E.pays)}</span></div>`+(r?.compo?.length?'<h2>Formazioni ufficiali</h2>'+formazioni(r.compo,m):'')+assenti(m)+prepartita(r,m)+'<h2>In TV negli altri paesi</h2>'+PAYS.filter(p=>p!==E.pays).map(p=>`<div class="tv"><span>${PAYS_IT[p]}</span><span>${tele(m,p)}</span></div>`).join('');if(!r)return h+'<p class="dim">Caricamento…</p>'+ou;if(r.err)return h+'<p class="dim">Il dettaglio della partita non risponde. Tocca Aggiorna.</p>'+ou;
  if(r.faits.length)h+='<h2>Cronaca</h2>'+r.faits.map(x=>`<div class="fait"><span>${esc(x.m)}</span><span>${esc(x.t)}<br><span class="dim petit">${esc(x.e)}</span></span></div>`).join('');
  if(r.stats.length)h+=`<h2>Statistiche</h2><div class="stat"><div class="or"><span>${esc(m.h.n)}</span><span>${esc(m.a.n)}</span></div></div>`+r.stats.map(([n,a,b])=>`<div class="stat"><div><b>${esc(a)}</b><span class="dim">${n}</span><b>${esc(b)}</b></div><div class="barre"><i style="width:${(+a+ +b)?+a/(+a+ +b)*100:50}%"></i></div></div>`).join('');
  if(r.compo.length)h+='<h2>Formazioni</h2>'+formazioni(r.compo,m);return h+ou}};
@@ -256,11 +257,11 @@ function rendre(){const v=E.art?'article':E.detail?'detail':E.avvisi?'avvisi':E.
  const camp=$('#campana').classList,att=!!(E.av?.on&&E.av.permesso);camp.toggle('attiva',att);camp.toggle('spenta',!!E.av&&!att);
  $('#cerca').hidden=v!=='news';$('#arc').setAttribute('aria-pressed',E.arc);
  $('#onglets').innerHTML=ONGLETS.map(([k,n,d])=>`<button data-aller="${k}"${k===E.vue?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('');
- const t=D.matchs?.t,m=v==='detail'?M().find(x=>x.id===E.detail):v==='accueil'?enCours():null,arena=!!document.querySelector('.arena'),vivo=arena&&m?.etat==='in';
- // Sur l'affiche, l'en-tête s'efface : médaille, état et cloche posés dessus. Ailleurs il porte le nom de l'onglet.
- document.body.className=(arena?'su-arena':'')+(v==='detail'?' interno':'');$('#club').textContent=v==='article'?'Notizie':v==='avvisi'?'Avvisi':ONGLETS.find(x=>x[0]===E.vue)[1];
+ const t=D.matchs?.t,m=v==='detail'?M().find(x=>x.id===E.detail):v==='accueil'?enCours():null,vivo=m?.etat==='in'&&!erreurs.has('matchs');
+ // L'en-tête porte le nom du club à l'accueil, celui de la page ailleurs ; pendant un match, la minute remplace l'état.
+ $('#club').textContent=v==='accueil'?CLUB.nom:v==='detail'?'Partita':v==='article'?'Notizie':v==='avvisi'?'Avvisi':ONGLETS.find(x=>x[0]===E.vue)[1];
  const e=$('#diretta'),tx=vivo?(/^\d/.test(phase(m))?'In diretta, '+phase(m):phase(m)):'';e.hidden=!vivo;if(e.textContent!==tx)e.textContent=tx;
- $('#etat').textContent=charge?'Aggiornamento…':erreurs.size&&t?'Offline o fonte non raggiungibile. Dati: '+ilya(t):t?'Aggiornato '+ilya(t):''}
+ $('#etat').hidden=vivo;$('#etat').textContent=charge?'Aggiornamento…':erreurs.size&&t?'Offline o fonte non raggiungibile. Dati: '+ilya(t):t?'Aggiornato '+ilya(t):''}
 
 // --- rythme : direct 30 s, classements 5 min les soirs de match, le reste plus rarement ---
 /** La médaille tourne pendant la mise à jour, finit son tour, puis brille. */
