@@ -230,7 +230,7 @@ let finTour=0;
 function sincro(){const b=$('#rafraichir'),c=b.classList;clearTimeout(finTour);if(charge>0){c.remove('fatto');c.add('charge');return}if(!c.contains('charge'))return;
  const fine=()=>{clearTimeout(finTour);if(charge>0||!c.contains('charge'))return;c.remove('charge');c.add('fatto');setTimeout(()=>c.remove('fatto'),800)};b.querySelector('img').addEventListener('animationiteration',fine,{once:true});finTour=setTimeout(fine,2100)}
 const erreurs=new Set(),dernier={};let charge=0,occupe={};
-const min=6e4,TACHES={matchs:[chargerMatchs,20,20],sa:[()=>chargerTable('sa','ita.1'),30,5],europe:[chargerEurope,60,5],stats:[chargerStats,120,10],coppa:[chargerCoppa,360,60],guide:[chargerGuide,60,30],news:[chargerNews,10,10],videos:[chargerVideos,30,15],rosa:[chargerRosa,180,60]};
+const min=6e4,TACHES={matchs:[chargerMatchs,20,20],sa:[()=>chargerTable('sa','ita.1'),30,5],europe:[chargerEurope,60,5],stats:[chargerStats,120,10],coppa:[chargerCoppa,360,60],guide:[chargerGuide,60,30],news:[chargerNews,10,10],videos:[chargerVideos,30,15],rosa:[chargerRosa,60,30]};
 async function tache(k){if(occupe[k])return;const avant=europe().join();occupe[k]=1;charge++;dernier[k]=Date.now();rendre();try{await TACHES[k][0]();erreurs.delete(k);}catch(e){erreurs.add(k)}occupe[k]=0;charge--;
  // Le club a changé de coupe d'Europe : classement et buteurs suivent tout de suite.
  if((k==='matchs'&&europe().join()!==(D.europe?.v||[]).join())||(k==='europe'&&europe().join()!==avant)){tache('europe');tache('stats')}
@@ -256,4 +256,7 @@ let derniereVersion=0;
 /** Cherche une nouvelle version, au plus une fois toutes les 2 minutes. */
 async function nouvelleVersion(){if(Date.now()-derniereVersion<12e4)return;derniereVersion=Date.now();try{const v=window.Pont.version(),n=+(await json('https://github.com/'+NOM_DEPOT+'/releases/latest/download/version.json')).version;if(v&&n>v){E.maj=n;rendre()}}catch(e){}}
 $('#club').textContent=CLUB.nom;
+// Après une mise à jour de l'app, les données gardées en mémoire peuvent être d'un ancien format : on relit tout.
+// GitHub sert parfois l'ancien fichier pendant cinq minutes : on relit donc l'effectif une seconde fois un peu plus tard.
+try{const v=String(window.Pont.version());if(reg('versione','')!==v){for(const k in D)D[k].t=0;noter('versione',v);setTimeout(()=>tache('rosa'),36e4)}}catch(e){}
 leggiAvvisi();window.__partita();rendre();trasmetti();actualiser();battement();nouvelleVersion();setInterval(nouvelleVersion,18e5);

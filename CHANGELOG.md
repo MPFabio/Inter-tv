@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.29, 23 décembre 2026
+
+- Après une mise à jour de l'app, toutes les données sont relues aussitôt.
+- L'effectif est relu toutes les heures au lieu de trois, et reste visible sans connexion.
+
 ## Version 1.28, 23 décembre 2026
 
 - Rosa : minutes jouées, en tri par matchs joués et dans la fiche de chaque joueur, avec la moyenne par match et la fréquence de ses buts.
