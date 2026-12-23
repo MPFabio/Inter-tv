@@ -44,7 +44,7 @@ public final class Diretta extends Service {
         try {
             String prima = "";
             for (Partite.Partita p; attiva && Avvisi.regole(this).getBoolean("on", false) && (p = Motore.inCorso(this)) != null; ) {
-                long pausa = 25_000;
+                long pausa = 12_000;
                 try {
                     p = controlla(this, p);
                     String ora = p.stato + p.score() + p.fase() + p.o.optJSONArray("faits");

@@ -38,7 +38,7 @@ final class Motore {
                 if (ora >= p.t - 75 * MIN && ora < p.t + 10 * MIN) {
                     boolean uscite = false;
                     try { uscite = Avvisi.formazioni(c, p); } catch (Exception e) { /* nouvel essai plus tard */ }
-                    if (uscite) Avvisi.segna(c, "form" + p.id); else poi = Math.min(poi, ora + 10 * MIN);
+                    if (uscite) Avvisi.segna(c, "form" + p.id); else poi = Math.min(poi, ora + 5 * MIN);
                 } else if (ora < p.t) poi = Math.min(poi, p.t - 75 * MIN);
             }
             if (ora < p.t - 2 * MIN) poi = Math.min(poi, p.t - 2 * MIN);

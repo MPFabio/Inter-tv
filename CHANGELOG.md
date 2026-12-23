@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.24, 23 décembre 2026
+
+- Notifications : le délai se règle sous le rappel d'avant-match, le seul qu'il concerne. Les compositions arrivent dès leur sortie, les buts en direct.
+- Score relu toutes les 12 secondes pendant le match au lieu de 25, compositions cherchées toutes les 5 minutes au lieu de 10.
+
 ## Version 1.23, 23 décembre 2026
 
 - **Notifications**, à activer avec la cloche : avant le match avec la chaîne TV, compositions officielles, buts et cartons rouges, résultat final. Chaque type se règle à part.
