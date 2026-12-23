@@ -9,6 +9,7 @@ const clic=(k,e)=>{if(fatto[k]>3)return false;fatto[k]=(fatto[k]||0)+1;e.click()
 const negare=d=>tutti('button,a,[role=button],input[type=button],input[type=submit]',d).find(e=>{const t=testo(e);return t.length<45&&NO.test(t)&&!PAGA.test(t)});
 /* Une étape par passage : chaque clic laisse à la fenêtre le temps de réagir. */
 const passo=()=>{let r,e;
+ if(e=tutti('.flx-sticky-close')[0])return clic('fascia',e); // bandeau publicitaire vide : son propre bouton ×
  if(r=tutti('.cl-consent-popup.cl-consent-visible')[0]){const off=tutti('[data-role="alloff"]',r);if(off.length&&!fatto.clOff){off.forEach(x=>x.click());fatto.clOff=1;return true}
   if(e=negare(r))return clic('clNo2',e);if(fatto.clOff&&(e=tutti('[data-role="b_save"]',r)[0]||tutti('[data-role="b_save"]')[0]))return clic('clSalva',e)}
  if(r=tutti('#cl-consent,.cl-consent')[0]){if(e=negare(r)||tutti('[data-role="b_decline"],[data-role="b_reject"]',r)[0])return clic('clNo',e);if(e=tutti('[data-role="b_options"]',r)[0])return clic('clOpz',e)}
