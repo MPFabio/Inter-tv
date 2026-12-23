@@ -1,4 +1,10 @@
 <resources>
     <color name="noir">#05070d</color>
     <string name="nom">Tutto Inter</string>
+    <string name="club_id" translatable="false">110</string>
+    <string name="club_nom" translatable="false">Inter</string>
+    <string name="dossier" translatable="false"></string>
+    <color name="club">#0057b8</color>
+    <color name="accento">#d4af62</color>
+    <color name="nuit">#0c1220</color>
 </resources>

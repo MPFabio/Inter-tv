@@ -154,12 +154,16 @@ const fotoCercate=new Set(),rifiuti=new Set();
 async function cercaFoto(){const l=D.news.v.slice(0,60).filter(a=>!a.i&&(CLUB.senzaFoto||[]).includes(a.s)&&!rifiuti.has(a.s)&&!fotoCercate.has(a.u)).slice(0,10);if(!l.length)return;l.forEach(a=>fotoCercate.add(a.u));
  const f={};await Promise.all([0,1].map(async k=>{for(const a of l.filter((x,i)=>i%2===k&&!rifiuti.has(x.s)))try{const u=https(new DOMParser().parseFromString(await lire(a.u),'text/html').querySelector('meta[property="og:image"]')?.content);if(u)f[a.u]=u}catch(e){rifiuti.add(a.s)/* le site ne veut pas : on n'insiste pas */}}));
  if(Object.keys(f).length){garder('news',D.news.v.map(a=>f[a.u]?{...a,i:f[a.u]}:a),D.news.t);rendre()}}
-/** Article sans image : on emprunte celle d'un article voisin sur le même joueur ou le même sujet, chez un autre site. */
+/** Article sans image : on emprunte celle d'un autre site sur la même personne, sinon sur le même sujet. Le même cliché n'est pas repris sans cesse. */
 let prestiti={};
-function prestito(a){if(!(CLUB.senzaFoto||[]).includes(a.s))return'';const k=D.news?.t+'|'+D.rosa?.t;if(prestiti.k!==k){const l=(D.news?.v||[]).filter(x=>x.i&&!CLUB.senzaFoto.includes(x.s)).map(x=>[x,mots(x.t)]),df={};l.forEach(([,m])=>m.forEach(w=>df[w]=(df[w]||0)+1));
-  prestiti={k,l,df,u:{},nomi:new Set([...(CLUB.volti||[]),...(D.rosa?.v.g||[]).flatMap(j=>[...mots(j.nome.split(' ').slice(-1)[0])])])}}
- if(!(a.u in prestiti.u)){const m=mots(a.t),n=prestiti.l.length;let mx=0,img='';for(const[x,y]of prestiti.l){const h=Math.abs(x.d-a.d)/36e5;if(h>168)continue;let p=0,nome=0;for(const w of m)if(y.has(w)){p+=Math.log(n/prestiti.df[w]);if(prestiti.nomi.has(w))nome=1}
-   if(nome?p<3:p<8||h>48)continue;p+=nome*3-h/40;if(p>mx){mx=p;img=x.i}}prestiti.u[a.u]=img}
+function prestito(a){if(!(CLUB.senzaFoto||[]).includes(a.s))return'';const base=tous(),k=base.length+'|'+D.news?.t+'|'+D.rosa?.t;if(prestiti.k!==k){const l=base.filter(x=>x.i&&!CLUB.senzaFoto.includes(x.s)).map(x=>[x,mots(x.t),mots(x.r||'')]),df={};l.forEach(([,m])=>m.forEach(w=>df[w]=(df[w]||0)+1));
+  const g=D.rosa?.v||{},via=Object.fromEntries(Object.entries(prestiti.u||{}).filter(([,i])=>i)),usi={};Object.values(via).forEach(i=>usi[i]=(usi[i]||0)+1);
+  prestiti={k,l,df,u:via,usi,nomi:new Set([...(CLUB.volti||[]),...[...(g.g||[]),...(g.p||[])].flatMap(j=>[...mots(j.nome.split(' ').slice(-1)[0])])])}}
+ if(!(a.u in prestiti.u)){const m=mots(a.t),n=prestiti.l.length,N=w=>prestiti.nomi.has(w),chi=[...m].filter(N);let mx=-1e9,img='';
+  for(const[x,y,z]of prestiti.l){const h=Math.abs(x.d-a.d)/36e5;let p=0,nome=0;for(const w of m)if(y.has(w)){p+=Math.log(1+n/prestiti.df[w]);if(N(w))nome=1}else if(z.has(w))p+=.6;
+   // Un visage reconnu passe avant tout ; une photo d'un autre joueur que celui du titre vient en dernier.
+   if(!p&&h>72)continue;p+=(nome?12:0)-(chi.length&&!nome&&[...y].some(N)?6:0)-Math.min(h,336)/40-(prestiti.usi[x.i]||0)*1.5;if(p>mx){mx=p;img=x.i}}
+  prestiti.u[a.u]=img;if(img)prestiti.usi[img]=(prestiti.usi[img]||0)+1}
  return prestiti.u[a.u]}
 // --- archive longue : un fichier par mois, lu seulement quand on en a besoin ---
 const ARCH={mois:null,l:{},err:false};
