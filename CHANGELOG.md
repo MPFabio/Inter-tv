@@ -2,6 +2,15 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.30, 23 décembre 2026
+
+- Nouvel accueil : l'affiche du match en grand, aux couleurs des deux équipes, avec les deux maillots et l'heure ou le score. La médaille de synchro est à gauche, la cloche à droite.
+- Le reste de l'accueil est rangé en cases : chaîne TV, suspendus et joueurs à un carton de la suspension, classement, vidéo, prochains matchs, derniers résultats et actualités.
+- Pendant un match : minute en direct, classement provisoire, buts et cartons au fur et à mesure.
+- Quand les deux équipes ont des couleurs proches, l'équipe à l'extérieur porte son second maillot, partout dans l'app et dans le widget.
+- Dans les autres onglets, l'en-tête porte le nom de l'onglet.
+- Correction : le nombre de jours avant un match suit le calendrier.
+
 ## Version 1.29, 23 décembre 2026
 
 - Après une mise à jour de l'app, toutes les données sont relues aussitôt.

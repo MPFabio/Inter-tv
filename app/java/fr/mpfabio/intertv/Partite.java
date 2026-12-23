@@ -182,7 +182,12 @@ final class Partite {
     /** Nom court, couleurs et motif du maillot ; à défaut, ce que donne la source. */
     static JSONObject equipe(Context c, Partita p, String q) {
         JSONObject s = oggetto(memoria(c).getString("app", "{}")).optJSONObject("squadre"), e = s == null ? null : s.optJSONObject(p.squadra(q));
-        if (e != null) return e;
+        if (e != null) {
+            // Couleurs trop proches : l'équipe à l'extérieur porte son second maillot, comme dans l'app.
+            JSONObject t = oggetto(memoria(c).getString("app", "{}")).optJSONObject("cambi"), x = !"a".equals(q) || t == null ? null : t.optJSONObject(p.id);
+            if (x == null) return e;
+            try { return new JSONObject().put("n", e.optString("n")).put("a", x.optString("a")).put("b", x.optString("b")).put("k", x.optString("k")); } catch (JSONException y) { return e; }
+        }
         String k = p.o.optString(q + "c");
         e = new JSONObject();
         try { e.put("n", p.o.optString(q + "n")).put("a", k.matches("[0-9a-fA-F]{6}") ? "#" + k : "#56617a").put("b", "#ffffff").put("k", "u"); } catch (JSONException x) { /* impossible */ }

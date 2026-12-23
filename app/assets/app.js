@@ -9,27 +9,37 @@ const heure=d=>f(d,{hour:'2-digit',minute:'2-digit'}),cle=d=>{const x=new Date(d
 const M=()=>D.matchs?.v||[],reporte=m=>/POSTPONED|CANCEL/.test(m.st);
 const quand=m=>maj1(f(m.date,{weekday:'long',day:'numeric',month:'long'}))+(reporte(m)?', rinviata':m.sur?' alle '+heure(m.date):', orario da confermare');
 const ilya=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'adesso':m<60?m+' min fa':m<1440?Math.floor(m/60)+(m<120?' ora fa':' ore fa'):f(t,{day:'numeric',month:'short'})};
-function dans(d){let s=Date.parse(d)-Date.now();if(s<=0)return'Sta per iniziare';const j=Math.floor(s/864e5),h=Math.floor(s/36e5)%24,m=Math.floor(s/6e4)%60;return'Tra '+(j>1?j+' giorni':j?'1 giorno'+(h?' e '+h+' h':''):h?h+' h '+m+' min':Math.max(1,m)+' min')}
+function dans(d){let s=Date.parse(d)-Date.now();if(s<=0)return'Sta per iniziare';const j=Math.floor(s/864e5),g=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5),h=Math.floor(s/36e5)%24,m=Math.floor(s/6e4)%60;return'Tra '+(j>1?g+' giorni':j?'1 giorno'+(h?' e '+h+' h':''):h?h+' h '+m+' min':Math.max(1,m)+' min')}
 const score=m=>m.h.s+' - '+m.a.s,tab=m=>m.h.p!=null&&m.a.p!=null?`${m.h.p} - ${m.a.p} d.c.r.`:'';
 function resultat(m){if(m.etat!=='post'||reporte(m)||(m.h.id!==CLUB.id&&m.a.id!==CLUB.id))return'';const nous=m.h.id===CLUB.id?m.h:m.a,eux=nous===m.h?m.a:m.h,d=(+nous.s-+eux.s)||((+nous.p||0)-(+eux.p||0));return d>0?'V':d<0?'P':'N'}
 function phase(m){return m.st==='STATUS_HALFTIME'?'Intervallo':m.st==='STATUS_SHOOTOUT'?'Rigori':m.min}
 let nm=0;
 function couleurs(t){return MAILLOTS[t.n]||(/^[0-9a-f]{6}$/i.test(t.c||'')?['#'+t.c,'#fff','u']:['#56617a','#fff','u'])}
+/** Couleur en trois nombres, écart entre deux couleurs tel que l'œil le perçoit. */
+const rvb=h=>{const n=parseInt(h.slice(1).replace(/^(.)(.)(.)$/,'$1$1$2$2$3$3'),16);return[n>>16,n>>8&255,n&255]};
+const ecart=(x,y)=>{const[a,b,c]=rvb(x),[d,e,f]=rvb(y),m=(a+d)/2;return Math.sqrt((2+m/256)*(a-d)**2+4*(b-e)**2+(2+(255-m)/256)*(c-f)**2)};
+const chiaro=h=>{const[a,b,c]=rvb(h);return a*.3+b*.59+c*.11>150};
+/** Maillots d'un match : si les deux se ressemblent, l'équipe à l'extérieur met le second, blanc (ou sombre contre une équipe en blanc). */
+function divise(m){const h=couleurs(m.h),a=couleurs(m.a);if(ecart(h[0],a[0])>=160)return{h,a};const blanc=ecart(h[0],'#ffffff')>=160;return{h,a:blanc?['#fff',ecart(a[0],'#ffffff')<160?a[1]:a[0],'u']:['#1b2130',ecart(a[1],'#1b2130')<160?'#fff':a[1],'u'],cambio:1}}
 /** Petit maillot aux couleurs du club. */
-function maglia(t,cl){const[a,b,k]=couleurs(t),i='mg'+(++nm%5000),F='M16 4 6 9 1.5 19.5 9.5 23.5 11 20.500 11 44H37V20.500L38.500 23.5 46.5 19.500 42 9 32 4Q24 11 16 4Z';
+function maglia(t,cl,div){const[a,b,k]=div||couleurs(t),i='mg'+(++nm%5000),F='M16 4 6 9 1.5 19.5 9.5 23.5 11 20.500 11 44H37V20.500L38.500 23.5 46.5 19.500 42 9 32 4Q24 11 16 4Z';
  const mo=k==='r'?[14.7,22.1,29.5].map(x=>`<path fill="${b}" d="M${x} 0h3.700v48h-3.700z"/>`).join('')+`<path fill="${b}" d="M0 0h11v48H0zM37 0h11v48H37z"/>`:k==='m'?`<path fill="${b}" d="M24 0h24v48H24z"/>`:k==='c'?[14,25,36].map(y=>`<path fill="${b}" d="M0 ${y}h48v5.500H0z"/>`).join(''):`<path fill="none" stroke="${b}" stroke-width="3.5" d="M16 4Q24 11 32 4M1.500 19.500 9.500 23.5M46.5 19.500 38.500 23.5M11 43H37"/>`;
  return`<svg class="maglia ${cl}" viewBox="0 0 48 48" aria-hidden="true"><clipPath id="${i}"><path d="${F}"/></clipPath><g clip-path="url(#${i})"><path fill="${a}" d="M0 0h48v48H0z"/>${mo}</g><path stroke="rgba(255,255,255,.45)" stroke-width="1.200" d="${F}"/></svg>`}
 /** Buteurs regroupés par joueur (« Isaksen 29', 56' »), puis expulsés. */
-function fatti(m,q,gol){const t=new Map();for(const x of m.faits||[])if(x.eq===m[q].id&&!!x.g===gol){const k=x.j||'';t.set(k,[...(t.get(k)||[]),esc(x.m)+(x.p?' (rig.)':x.csc?' (aut.)':'')])}return[...t].map(([n,l])=>`<div><b>${esc(cognome(n))}</b> ${l.join(', ')}</div>`).join('')}
+function fatti(m,q,gol){const t=new Map();for(const x of m.faits||[])if(x.eq===m[q].id&&!x.y&&!!x.g===gol){const k=x.j||'';t.set(k,[...(t.get(k)||[]),esc(x.m)+(x.p?' (rig.)':x.csc?' (aut.)':'')])}return[...t].map(([n,l])=>`<div><b>${esc(cognome(n))}</b> ${l.join(', ')}</div>`).join('')}
 const riga=(m,gol,icona)=>{const h=fatti(m,'h',gol),a=fatti(m,'a',gol);return h||a?`<div>${h}</div><div class="ico">${icona}</div><div>${a}</div>`:''};
 function tele(m,p){const c=chaines(m,p);return c.sur.length?`<span class="or">${esc(c.sur.join(', '))}</span><span class="tampon sur">Confermato</span>`:c.hab?`<span>${esc(c.hab)}</span><span class="tampon hab">Abituale</span>`:`<span class="dim">${Date.parse(m.date)-Date.now()<864e5?'Non trovato':'Non ancora annunciato'}</span>`}
-/** La carte d'un match, de haut en bas : compétition, jour, stade, équipes avec l'heure ou le score, puis les buteurs. */
-function affiche(m){const vif=m.etat==='in',prima=m.etat==='pre'||reporte(m),gol=riga(m,true,'⚽')+riga(m,false,'<i class="carta rossa"></i>');
- return`<button class="affiche${vif?' direct':''}" data-match="${m.id}"><div class="bordo">${[m.h,m.a].map(t=>couleurs(t)).map(([a,b])=>`<i style="background:${a}"></i><i style="background:${b}"></i>`).join('')}</div>
- <div class="or">${esc(COMP_IT[m.lg])}</div><div class="giorno">${esc(maj1(f(m.date,{weekday:'long',day:'numeric',month:'long'})))}</div>${m.lieu?`<div class="dim petit">${esc(m.lieu)}</div>`:''}
- <div class="duel"><div>${maglia(m.h,'g')}<div class="nom">${esc(m.h.n)}</div></div><div>${prima?`<div class="heure">${m.sur&&!reporte(m)?heure(m.date):'– –'}</div>`:`<div class="score">${esc(score(m))}</div>`}<div class="stato${vif?' live':''}">${esc(reporte(m)?'Rinviata':prima?(m.sur?dans(m.date):'Orario da confermare'):vif?phase(m):'Finita')}</div>${tab(m)?`<div class="dim petit">${esc(tab(m))}</div>`:''}</div><div>${maglia(m.a,'g')}<div class="nom">${esc(m.a.n)}</div></div></div>
- ${gol?`<div class="buts">${gol}</div>`:''}</button>`}
-const ligne=m=>{const r=resultat(m),x=m.etat!=='pre'&&!reporte(m),eq=(t,o)=>`<span class="${x&&m.etat==='post'&&(+t.s<+o.s||(t.s===o.s&&+t.p<+o.p))?'perd':''}"><span>${maglia(t,'p')}${esc(t.n)}</span>${x?`<b>${esc(t.s)}</b>`:''}</span>`;
+/** Une moitié de l'affiche, dans la couleur de l'équipe ; rayée comme son maillot s'il l'est. */
+const tinta=([a,b,k])=>{const v=rvb(a),c=Math.min(...v)>225?'#a3abbb':chiaro(a)?`rgb(${v.map(x=>Math.round((x/255)**1.6*217)).join()})`:a;return k==='r'?`repeating-linear-gradient(102deg,${c} 0 30px,color-mix(in srgb,${c} 45%,#000) 30px 60px)`:c};
+/** Les noms très longs passent dans un corps plus petit. */
+const nomeG=t=>{const n=Math.max(...t.n.split(/[\s-]/).map(x=>x.length));return`<b class="${n>12?'xs':n>10?'s':''}">${esc(t.n)}</b>`};
+/** L'affiche d'un match : deux couleurs, deux maillots, l'heure ou le score en grand, puis le jour, le stade et les buteurs. */
+function affiche(m){const prima=m.etat==='pre'||reporte(m),d=divise(m),ora=prima?(m.sur&&!reporte(m)?heure(m.date):'– –'):`${esc(m.h.s)}–${esc(m.a.s)}`,luogo=[COMP_IT[m.lg],m.lieu].filter(Boolean).map(esc),gol=['h','a'].map(q=>fatti(m,q,true)+fatti(m,q,false).replace(/<div>/g,'<div><i class="carta rossa"></i> '));
+ return`<button class="affiche" data-match="${m.id}" aria-label="${esc(m.h.n)} contro ${esc(m.a.n)}, ${prima?esc(quand(m)):esc(score(m))}"><i class="lato" style="background:${tinta(d.h)}"></i><i class="lato fuori" style="background:${tinta(d.a)}"></i><i class="velo"></i>
+ <span class="maglie">${maglia(m.h,'g',d.h)}${maglia(m.a,'g',d.a)}</span><span class="ora${ora.length>5?' lunga':''}">${ora}</span>
+ <span class="nomi">${nomeG(m.h)}${nomeG(m.a)}${prima?`<span>${esc(maj1(f(m.date,{weekday:'long',day:'numeric',month:'long'})))}<br>${reporte(m)?'Rinviata':m.sur?dans(m.date).replace(/^T/,'t'):'Orario da confermare'}</span><span>${luogo.join('<br>')}</span>`:`<span>${gol[0]}</span><span>${gol[1]}</span>`}</span>
+ ${prima?'':`<span class="sotto">${tab(m)?`<b>${esc(tab(m))}</b><br>`:''}${m.etat==='in'?'':'Finita, '+esc((f(m.date,{weekday:'long',day:'numeric',month:'long'})))+'<br>'}${luogo.join(', ')}</span>`}</button>`}
+const ligne=m=>{const dv=divise(m),r=resultat(m),x=m.etat!=='pre'&&!reporte(m),eq=(t,o)=>`<span class="${x&&m.etat==='post'&&(+t.s<+o.s||(t.s===o.s&&+t.p<+o.p))?'perd':''}"><span>${maglia(t,'p',t===m.h?dv.h:dv.a)}${esc(t.n)}</span>${x?`<b>${esc(t.s)}</b>`:''}</span>`;
  return`<button class="ligne" data-match="${m.id}"><span class="j">${esc(f(m.date,{day:'numeric',month:'short'}))}<br>${m.etat==='pre'?(m.sur?heure(m.date):'da conf.'):m.etat==='in'?`<span class="live">${esc(phase(m))}</span>`:''}</span><span class="m">${eq(m.h,m.a)}${eq(m.a,m.h)}<small class="dim">${esc(COMP_IT[m.lg])}${tab(m)?', '+esc(tab(m)):''}${reporte(m)?', rinviata':''}${videosDe(m).length?' <span class="or">▶ Video</span>':''}</small></span>${x&&r?`<span class="r"><span class="res ${r}">${r}</span></span>`:''}</button>`};
 const ligneCoppa=m=>ligne(m).replace('<button class="ligne" data-match="'+m.id+'"','<div class="ligne'+(m.h.id===CLUB.id||m.a.id===CLUB.id?' nous':'')+'"').replace(/<\/button>$/,'</div>');
 const choix=(l,actif,att)=>`<div class="puces">${l.map(([k,n])=>`<button class="puce" data-${att}="${esc(k)}" aria-pressed="${k===actif}">${esc(n)}</button>`).join('')}</div>`;
@@ -87,10 +97,32 @@ function giocatore(g){const p=somma(g,'p'),aperto=E.gio===g.id,r=p?[uno(p,'prese
  if(aperto){const c=Object.entries(g.s),por=g.r==='G';h+=`<div class="scheda">${c.length?`<table><tr><th>Competizione</th><th>Pres.</th><th>${por?'Subiti':'Gol'}</th><th>${por?'Parate':'Assist'}</th>${minutiDi(g)!=null?'<th>Min.</th>':''}<th aria-label="Gialli"><i class="carta"></i></th><th aria-label="Rossi"><i class="carta rossa"></i></th></tr>${c.concat(c.length>1?[['',null]]:[]).map(([k,s])=>{const v=x=>s?s[x]||0:somma(g,x);return`<tr${s?'':' class="tot"'}><td>${s?esc(COMP_IT[k]||g.lega||k):'Totale'}</td><td>${v('p')}</td><td>${v(por?'gs':'g')}</td><td>${v(por?'par':'a')}</td>${minutiDi(g)!=null?`<td>${s&&s.min==null?'–':mila(v('min'))}</td>`:''}<td>${v('gi')}</td><td>${v('ro')}</td></tr>`}).join('')}</table>`:''}
   ${curva(g)}<dl>${[['In prestito a',g.club&&clubIt(g.club)],['Rientro',g.club&&g.fino&&giorno(g.fino)],['Nato il',g.nato&&giorno(g.nato)],['Altezza',g.cm&&(g.cm/100).toLocaleString('it-IT',{minimumFractionDigits:2})+' m'],['Piede',PIEDI[g.piede]],['Minuti a partita',minutiDi(g)!=null&&p?String(Math.round(minutiDi(g)/Object.values(g.s).reduce((n,s)=>n+(s.min!=null?s.p||0:0),0))):''],['Un gol ogni',!por&&minutiDi(g)&&somma(g,'g')?mila(Math.round(minutiDi(g)/somma(g,'g')))+' minuti':''],['Da subentrato',somma(g,'sub')||''],['Tiri (in porta)',!por&&somma(g,'t')?`${somma(g,'t')} (${somma(g,'tp')})`:''],['Valore',g.v&&euro(g.v)+(g.vd?`, ${meseAnno(g.vd)}`:'')],['Valore massimo',g.vmax&&euro(g.vmax)],['Contratto fino al',g.fine&&giorno(g.fine)]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl></div>`}return h}
 const meseAnno=m=>new Date(m+'-15T12:00Z').toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+// --- les cases de l'accueil ---
+const casella=(t,h,cl,att)=>`<button class="casella ${cl||''}" ${att||''}><span class="tit">${t}</span>${h}</button>`;
+/** Nom court pour les petites cases ; les Brésiliens gardent leurs deux prénoms, deux homonymes leur initiale. */
+const breve=g=>{const p=g.nome.split(' ');if(p.length<2||g.naz==='Brazil')return g.nome;const c=p.slice(1).join(' ');return(D.rosa?.v.g||[]).some(x=>x!==g&&x.nome.split(' ').slice(1).join(' ')===c)?p[0][0]+'. '+c:c};
+function casellaTv(m,larga){const c=chaines(m,E.pays),n=c.sur.join(', ')||c.hab,s=c.sur.length?'confermato':c.hab?'canale abituale':'';
+ return casella('In TV, '+PAYS_IT[E.pays]+(larga&&s?`<small>${s}</small>`:''),n?`<b class="canale${n.length>16?' xs':n.length>8?' s':''}">${esc(n)}</b>${larga?'':`<small>${s}</small>`}`:`<b class="testo">${Date.parse(m.date)-Date.now()<864e5?'Non trovato':'Da annunciare'}</b>`,larga?'riga':'mezza','data-aller="tv"')}
+/** Suspendus puis joueurs à un jaune : une petite case jusqu'à deux noms, toute la largeur au-delà. */
+function caselleAssenti(m){const d=disciplina(m);if(!d)return null;const att=`data-match="${m.id}"`;if(d.attesa)return{html:casella('Squalificati e diffidati','<b class="testo">In aggiornamento</b>','mezza',att)};
+ const sq=d.sq.map(x=>breve(x[0])),di=d.dif.map(breve),n=sq.length+di.length,ic=r=>`<i class="carta${r?' rossa':''}"></i>`;
+ if(!n)return{html:casella('Squalificati','<b class="testo">Nessuno</b><small>e nessun diffidato</small>','mezza',att)};
+ if(n<3)return{html:casella(sq.length&&di.length?'Squalificati e diffidati':sq.length?(sq.length>1?'Squalificati':'Squalificato'):di.length>1?'Diffidati':'Diffidato',[...sq.map(x=>[x,1]),...di.map(x=>[x,0])].map(([x,r])=>`<b class="testo">${ic(r)}${esc(x)}</b>`).join(''),'mezza',att)};
+ const gruppo=(t,l,r)=>l.length?`<span class="gruppo"><span class="tit">${ic(r)}${t}<b class="${r?'squal':'diff'}">${l.length}</b></span><b class="testo">${esc(l.join(', '))}</b></span>`:'';
+ return{larga:1,html:`<button class="casella gruppi" ${att}>${gruppo(sq.length>1?'Squalificati':'Squalificato',sq,1)}${gruppo(di.length>1?'Diffidati':'Diffidato',di,0)}</button>`}}
+/** Les trois premiers, ou le club entre ses deux voisins. */
+function podio(){const v=D.sa?.v;if(!v?.length)return'';const i=v.findIndex(x=>x.id===CLUB.id),k=i<3?0:Math.min(i-1,v.length-3);
+ return`<button class="casella podio" data-aller="classements" aria-label="Classifica di Serie A">${v.slice(k,k+3).map(x=>`<span class="${x.id===CLUB.id?'io':''}"><i>${x.r}</i><span>${esc(x.n)}</span><small>${esc(x.df)}</small><b>${x.pt}</b></span>`).join('')}</button>`}
+/** Classement si le match s'arrêtait là, seulement quand la table ne compte pas encore ce match. */
+function provvisoria(m){const v=D.sa?.v,io=v?.find(x=>x.id===CLUB.id);if(m.lg!=='ita.1'||m.etat!=='in'||!io)return'';const giocate=M().filter(x=>x.lg==='ita.1'&&x.etat==='post'&&!reporte(x)).length,dentro=+io.j>giocate,d=+m.h.s-+m.a.s;
+ const t=v.map(x=>{const q=x.id===m.h.id?1:x.id===m.a.id?-1:0;return{id:x.id,pt:+x.pt+(q&&!dentro?(d*q>0?3:d?0:1):0),dr:+String(x.df).replace('+','')+(dentro?0:d*q)}}).sort((a,b)=>b.pt-a.pt||b.dr-a.dr),i=t.findIndex(x=>x.id===CLUB.id);
+ return casella('Classifica provvisoria',`<b class="canale">${i+1}ª</b><small>${t[i].pt} punti</small>`,'mezza','data-aller="classements"')}
+function cronaca(m){const l=[...(m.faits||[])].reverse();return`<section class="casella"><span class="tit">Fatti della partita</span>${l.length?l.map(x=>`<div class="fatto"><b>${esc(x.m)}</b><i class="${x.g?'palla':'carta'+(x.y?'':' rossa')}"></i><span>${x.g?(x.csc?'Autogol':x.p?'Gol su rigore':'Gol'):x.y?'Ammonito':'Espulso'}${x.j?' <strong>'+esc(cognome(x.j))+'</strong>':''} <small>${esc(x.eq===m.h.id?m.h.n:m.a.n)}</small></span></div>`).join(''):'<b class="testo">Ancora nessun gol né cartellino</b>'}</section>`}
+const filmato=(v,m)=>`<button class="casella film" data-video="${esc(v.id)}"><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span><b>${genreVideo(v)}, ${esc(m.h.n)} – ${esc(m.a.n)}</b><span class="or">Guarda</span></span></button>`;
 const V={
- rosa(){const l=D.rosa?.v.g;if(!l?.length)return'<h2>Rosa</h2><p class="dim">'+(erreurs.has('rosa')?'La rosa non è disponibile. Riprova più tardi.':'Caricamento della rosa…')+'</p>';
+ rosa(){const l=D.rosa?.v.g;if(!l?.length)return'<p class="dim">'+(erreurs.has('rosa')?'La rosa non è disponibile. Riprova più tardi.':'Caricamento della rosa…')+'</p>';
   const con=l.filter(g=>g.v),eta=l.map(g=>anni(g.nato)).filter(x=>x!=null),ult=con.map(g=>g.vd||'').sort().at(-1),k=E.ordine;
-  let h=`<h2>Rosa</h2><div class="riass"><div><b>${l.length}</b><span>giocatori</span></div><div><b>${(eta.reduce((a,b)=>a+b,0)/eta.length).toLocaleString('it-IT',{maximumFractionDigits:1})}</b><span>età media</span></div><div><b>${euro(con.reduce((n,g)=>n+g.v,0)).replace(' €','')}</b><span>€ di valore</span></div></div>`;
+  let h=`<div class="riass"><div><b>${l.length}</b><span>giocatori</span></div><div><b>${(eta.reduce((a,b)=>a+b,0)/eta.length).toLocaleString('it-IT',{maximumFractionDigits:1})}</b><span>età media</span></div><div><b>${euro(con.reduce((n,g)=>n+g.v,0)).replace(' €','')}</b><span>€ di valore</span></div></div>`;
   h+=choix([['r','Ruolo'],['v','Valore'],['d','Variazione'],['g','Gol'],['a','Assist'],['p','Presenze']],k,'ordine');
   const num=g=>+g.n||999;if(k==='r')for(const[r,n]of RUOLI){const q=l.filter(g=>g.r===r).sort((a,b)=>num(a)-num(b));if(q.length)h+=`<h3>${n}</h3>`+q.map(giocatore).join('')}
   else if(k==='d'){const q=[...l,...(D.rosa.v.p||[])].map(g=>[g,variazione(g)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
@@ -100,10 +132,13 @@ const V={
   if(via.length&&k!=='d')h+=`<h3>In prestito ad altri club</h3>`+[...via].sort(ord).map(giocatore).join('');
   return h+`<p class="dim petit">Statistiche della stagione in tutte le competizioni.${ult?` Valori di mercato: Transfermarkt, ultimo dato di ${meseAnno(ult)}.`:''}${via.length?' I giocatori in prestito altrove non contano nei totali in alto; le loro statistiche sono quelle di campionato nel club attuale.':''}</p>`},
 accueil(){const l=M(),vif=enCours(),fini=l.filter(m=>m.etat==='post'&&!reporte(m)),der=fini.at(-1),av=l.filter(m=>m.etat==='pre'&&m!==vif&&!reporte(m)&&Date.parse(m.date)>Date.now()),recent=der&&Date.now()-Date.parse(der.date)<18*36e5,h=vif||(recent?der:av[0]);
- if(!h)return vide('matchs','Nessuna partita in programma.');const suite=av.filter(m=>m!==h);
- return affiche(h)+(h.etat!=='post'?`<div class="tv"><span>${PAYS_IT[E.pays]}</span><span>${tele(h,E.pays)}</span></div>`+assenti(h,1):'')+invito()
- +(()=>{const m=fini.slice(-3).reverse().find(x=>videosDe(x).length);return m?`<h2>Highlights</h2><p class="dim petit" style="margin:0">${esc(m.h.n)} – ${esc(m.a.n)}, ${esc(f(m.date,{day:'numeric',month:'long'}))}</p>`+videosDe(m).slice(0,2).map(v=>video(v,m)).join(''):''})()+`<h2>Prossime partite</h2>`+suite.slice(0,3).map(ligne).join('')+`<h2>Ultimi risultati</h2>`+fini.filter(m=>m!==h).slice(-4).reverse().map(ligne).join('')
- +`<h2>In primo piano</h2>`+(D.news?groupes().slice(0,5).map(article).join('')+'<button class="lien" data-aller="news">Tutte le notizie</button>':vide('news',''))},
+ if(!h)return bandeau()+vide('matchs','Nessuna partita in programma.');const suite=av.filter(m=>m!==h).slice(0,3),passate=fini.filter(m=>m!==h).slice(-4).reverse(),mv=fini.slice(-3).reverse().find(x=>videosDe(x).length),pre=h.etat==='pre',ass=pre?caselleAssenti(h):null,g=D.news?groupes().slice(0,5):[];
+ return`<div class="arena">${affiche(h)}</div>`+bandeau()+invito()+'<div class="mosaico">'
+ +(h.etat!=='post'?casellaTv(h,pre?!ass||ass.larga:!provvisoria(h)):'')+(ass?ass.html:'')+(h.etat==='in'?(provvisoria(h)||'')+cronaca(h):'')
+ +(h.etat!=='pre'?`<button class="casella invita" data-match="${h.id}">Formazioni e statistiche</button>`:'')+(h.etat==='in'?'':podio())
+ +(mv?filmato(videosDe(mv)[0],mv)+videosDe(mv).slice(1,2).map(v=>`<div class="casella stretta">${video(v,mv)}</div>`).join(''):'')
+ +(suite.length?`<section class="casella"><h2>Prossime partite</h2>${suite.map(ligne).join('')}</section>`:'')+(passate.length?`<section class="casella"><h2>Ultimi risultati</h2>${passate.map(ligne).join('')}</section>`:'')
+ +(g.length?(g[0].i?lien(g[0],'casella une',image(g[0])+`<span><b>${esc(g[0].t)}</b>${signature(g[0])}</span>`):'')+`<section class="casella stretta">${g.slice(g[0].i?1:0).map(article).join('')}<button class="lien" data-aller="news">Tutte le notizie</button></section>`:`<section class="casella">${vide('news','')}</section>`)+'</div>'},
 matchs(){const t=M();if(!t.length)return vide('matchs','Nessuna partita.');const mois=[...new Set(t.map(m=>cle(m.date)))].sort(),ici=cle(Date.now());if(!mois.includes(E.mois))E.mois=mois.includes(ici)?ici:mois.find(x=>x>ici)||mois.at(-1);
  const i=mois.indexOf(E.mois),[a,mo]=E.mois.split('-').map(Number),l=t.filter(m=>cle(m.date)===E.mois&&(!E.comp||m.lg===E.comp)),dec=(new Date(a,mo-1,1).getDay()+6)%7,nb=new Date(a,mo,0).getDate();
  let g='LMMJVSD'.split('').map(c=>`<span class="t">${c}</span>`).join('')+'<span class="t"></span>'.repeat(dec);
@@ -137,7 +172,7 @@ news(){let h='';const M1=m=>maj1(f(m+'-15T12:00',{month:'long',year:'numeric'}))
  const u=!E.site&&!E.q&&!E.arc&&l[0].i?l[0]:null;if(u)h+=lien(u,'une',image(u)+`<b>${esc(u.t)}</b>${signature(u)}`)+(u.plus.length?`<div class="aussi" style="margin-top:4px">Anche su ${u.plus.map(p=>lien(p,'',esc(p.s))).join(', ')}</div>`:'');
  let jour=u?jourDe(u.d):'';return h+l.slice(u?1:0,E.nb).map(a=>{const j=jourDe(a.d);return(j!==jour?`<h3>${esc(jour=j)}</h3>`:'')+article(a)}).join('')+(l.length>E.nb?'<button class="lien" data-plus>Mostra altri articoli</button>':'')},
 article(){const a=E.art;return`<button class="retour" data-retour>‹ Indietro</button><article class="lettura"><h1>${esc(a.t)}</h1>${signature(a)}${image(a)}${(a.c||[['p',a.r||'']]).map(([k,t])=>k==='h'?`<h3>${esc(t)}</h3>`:k==='q'?`<blockquote>${esc(t)}</blockquote>`:k==='l'?`<li>${esc(t)}</li>`:k==='i'?`<img class="foto" src="${esc(t)}" alt="" loading="lazy">`:`<p>${esc(t)}</p>`).join('')}${a.att?`<p class="dim">Caricamento dell'articolo…${a.tot?` ${a.lues} di ${a.tot}`:''}</p>`:''}${a.manque?'<p class="dim">Una parte dell\'articolo non è stata caricata.</p>':''}<button class="apri" data-page="${esc(a.u)}">Apri su ${esc(a.s)}</button></article>`},
-detail(){const m=M().find(x=>x.id===E.detail);if(!m)return'';const r=E.resume?.id===m.id?E.resume:null;let h=`<button class="retour" data-retour>‹ Indietro</button>`+affiche(m);
+detail(){const m=M().find(x=>x.id===E.detail);if(!m)return'';const r=E.resume?.id===m.id?E.resume:null;let h=`<div class="arena"><button class="retour" data-retour>‹ Indietro</button>${affiche(m)}</div>`;
  const ou=m.etat==='post'?'':'<h2>Dove vederla</h2>'+[E.pays,...PAYS.filter(p=>p!==E.pays)].map(p=>`<div class="tv"><span>${PAYS_IT[p]}</span><span>${tele(m,p)}</span></div>`).join('');
  const vd=videosDe(m);if(vd.length)h+='<h2>Video</h2>'+vd.map(v=>video(v,m)).join('');if(m.etat==='pre')return h+`<div class="tv"><span>${PAYS_IT[E.pays]}</span><span>${tele(m,E.pays)}</span></div>`+(r?.compo?.length?'<h2>Formazioni ufficiali</h2>'+formazioni(r.compo,m):'')+assenti(m)+prepartita(r,m)+'<h2>In TV negli altri paesi</h2>'+PAYS.filter(p=>p!==E.pays).map(p=>`<div class="tv"><span>${PAYS_IT[p]}</span><span>${tele(m,p)}</span></div>`).join('');if(!r)return h+'<p class="dim">Caricamento…</p>'+ou;if(r.err)return h+'<p class="dim">Il dettaglio della partita non risponde. Tocca Aggiorna.</p>'+ou;
  if(r.faits.length)h+='<h2>Cronaca</h2>'+r.faits.map(x=>`<div class="fait"><span>${esc(x.m)}</span><span>${esc(x.t)}<br><span class="dim petit">${esc(x.e)}</span></span></div>`).join('');
@@ -163,10 +198,9 @@ const prof=p=>(PROF.find(([r])=>r.test(p))||[0,3])[1],lato=p=>{const c=/center (
 function linee(c){const j=c.j.map(x=>({...x,p:prof(x.pos),l:lato(x.pos)})).sort((a,b)=>a.p-b.p),por=j.filter(x=>x.p===0),mov=j.filter(x=>x.p>0),n=c.f.split('-').map(Number);let r=[];
  if(n.every(Boolean)&&n.reduce((a,b)=>a+b,0)===mov.length){let k=0;r=n.map(x=>mov.slice(k,k+=x))}else for(const x of mov)(r.at(-1)&&Math.floor(r.at(-1)[0].p)===Math.floor(x.p)?r.at(-1):r[r.push([])-1]).push(x);
  return[por,...r].map(x=>x.sort((a,b)=>a.l-b.l))}
-const chiaro=h=>{const n=parseInt(h.slice(1).replace(/^(.)(.)(.)$/,'$1$1$2$2$3$3'),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>150};
 const cognome=n=>n.replace(/^\p{Lu}\.\s*/u,'');
 function campo(compo,m){if(compo.length<2||compo.some(c=>c.j.length<7||!c.j.some(j=>prof(j.pos)===0)))return'';
- const gio=(j,c)=>{const por=j.p===0,[a,b]=por?['#39415a','#9aa7c0']:couleurs(m[c.q]);let su='';for(let x=j;x.per;x=x.per)su+=`<small><span class="entra">▲</span>${esc(x.esce)} ${esc(cognome(x.per.nom))}${x.per.gol?' '+'⚽'.repeat(x.per.gol):''}${x.per.r?' <i class="carta rossa"></i>':x.per.g?' <i class="carta"></i>':''}</small>`;
+ const gio=(j,c)=>{const por=j.p===0,[a,b]=por?['#39415a','#9aa7c0']:divise(m)[c.q];let su='';for(let x=j;x.per;x=x.per)su+=`<small><span class="entra">▲</span>${esc(x.esce)} ${esc(cognome(x.per.nom))}${x.per.gol?' '+'⚽'.repeat(x.per.gol):''}${x.per.r?' <i class="carta rossa"></i>':x.per.g?' <i class="carta"></i>':''}</small>`;
   return`<div class="gio"><span class="num" style="background:${a};border-color:${b};color:${chiaro(a)?'#05070d':'#fff'}">${esc(j.n)}${j.g||j.r?`<i class="carta${j.r?' rossa':''}"></i>`:''}${j.gol?`<em>${j.gol>1?j.gol:''}⚽</em>`:''}</span><b${j.esce!=null?' class="uscito"':''}>${esc(cognome(j.nom))}</b>${su}</div>`};
  // En haut l'équipe à domicile, qui descend : sa gauche est à droite de l'écran.
  const meta=(c,su)=>{let r=linee(c);if(su)r=r.map(x=>[...x].reverse());else r=[...r].reverse();return`<div class="meta">${r.map(x=>`<div class="linea">${x.map(j=>gio(j,c)).join('')}</div>`).join('')}</div>`},nome=c=>`<p class="squadra"><b>${esc(c.n)}</b> <span class="or">${esc(c.f)}</span></p>`;
@@ -200,7 +234,7 @@ window.__avvisi=()=>{leggiAvvisi();rendre()};
 const imposta=o=>{window.Pont.imposta(JSON.stringify(o));setTimeout(window.__avvisi,250)};
 const invito=()=>E.av&&!E.av.on&&reg('avvisiNo','')!=='1'?`<div class="info maj"><span>Vuoi un avviso prima delle partite e a ogni gol?</span><span class="due"><button data-attiva>Attiva</button><button class="no" data-rifiuta>No</button></span></div>`:'';
 const VOCI=[['prima','Promemoria della partita','Orario e canale TV nel tuo paese'],['formazioni','Formazioni ufficiali','Appena escono, circa un\'ora prima'],['gol','Gol e cartellini rossi','In diretta, delle due squadre'],['finale','Risultato finale','Al fischio finale, con i marcatori']];
-V.avvisi=()=>{const a=E.av;let h='<button class="retour" data-retour>‹ Indietro</button><h2>Avvisi</h2>';if(!a)return h+'<p class="dim">Gli avvisi non sono disponibili.</p>';
+V.avvisi=()=>{const a=E.av;let h='<button class="retour" data-retour>‹ Indietro</button>';if(!a)return h+'<p class="dim">Gli avvisi non sono disponibili.</p>';
  const att=a.on&&a.permesso,sw=(k,t,d,v,dis)=>`<label class="tv voce${dis?' spento':''}"><span>${t}${d?`<br><span class="dim petit">${d}</span>`:''}</span><input type="checkbox" role="switch" data-voce="${k}"${v?' checked':''}${dis?' disabled':''}></label>`;
  h+=sw('on','<b>Ricevi gli avvisi</b>','',att);if(a.on&&!a.permesso)h+=`<div class="info maj"><span>Android blocca le notifiche di questa app.</span><button data-permesso>Consenti</button></div>`;
  h+=VOCI.map(([k,t,d])=>sw(k,t,d,a[k],!att)+(k==='prima'&&att&&a.prima?'<div class="quando"><span class="dim petit">Ricordamelo</span>'+choix([['15','15 min prima'],['30','30 min prima'],['60','1 ora prima'],['180','3 ore prima'],['1440','1 giorno prima']],String(a.anticipo),'anticipo')+'</div>':'')).join('');
@@ -211,18 +245,22 @@ V.avvisi=()=>{const a=E.av;let h='<button class="retour" data-retour>‹ Indietr
 const paese=()=>`<select id="pays" aria-label="Il mio paese">${PAYS.map(p=>`<option value="${p}"${p===E.pays?' selected':''}>${PAYS_IT[p]}</option>`).join('')}</select>`;
 /** Donne au téléphone de quoi écrire les avis : pays, chaînes habituelles, noms et maillots. */
 let trasmesso='';
-function trasmetti(){if(!D.matchs)return;const squadre={};for(const m of M())for(const t of[m.h,m.a])if(t.id&&!squadre[t.id]){const[a,b,k]=couleurs(t);squadre[t.id]={n:t.n,a,b,k}}
- const hab={};for(const l in COMP){const c=D.hab?.v?.[E.pays]?.[COMP[l]];if(c)hab[l]=c}const j=JSON.stringify({pays:E.pays,hab,squadre});if(j!==trasmesso){trasmesso=j;try{window.Pont.salva(j)}catch(e){}}}
+function trasmetti(){if(!D.matchs)return;const squadre={},cambi={};for(const m of M()){const v=divise(m);if(v.cambio&&m.etat!=='post')cambi[m.id]={a:v.a[0],b:v.a[1],k:v.a[2]}}for(const m of M())for(const t of[m.h,m.a])if(t.id&&!squadre[t.id]){const[a,b,k]=couleurs(t);squadre[t.id]={n:t.n,a,b,k}}
+ const hab={};for(const l in COMP){const c=D.hab?.v?.[E.pays]?.[COMP[l]];if(c)hab[l]=c}const j=JSON.stringify({pays:E.pays,hab,squadre,cambi});if(j!==trasmesso){trasmesso=j;try{window.Pont.salva(j)}catch(e){}}}
 /** Match demandé par un avis ou par le widget. */
 window.__partita=()=>{try{E.apri=window.Pont.partita()||E.apri}catch(e){}apriPartita()};
 function apriPartita(){if(!E.apri||!M().some(m=>m.id===E.apri))return;E.art=null;E.avvisi=false;E.y=0;E.detail=E.apri;E.apri='';film=Date.now();rendre();scrollTo(0,0);chargerResume()}
 
 const bandeau=()=>E.maj?`<div class="info maj"><span>${MAJ[E.etatMaj]||`È disponibile un aggiornamento dell'app.`}</span>${/scarico|installo/.test(E.etatMaj)?'':`<button data-maj>${E.etatMaj==='permesso'?'Continua':E.etatMaj==='errore'?'Riprova':'Aggiorna'}</button>`}</div>`:'';
-function rendre(){const v=E.art?'article':E.detail?'detail':E.avvisi?'avvisi':E.vue,html=(E.art||E.detail||E.avvisi?'':bandeau())+V[v]();if(rendre.dernier?.replace(/mg\d+/g,'')!==html.replace(/mg\d+/g,'')){const px=[...document.querySelectorAll('.puces')].map(x=>[x.innerHTML.length,x.scrollLeft]);$('#vue').innerHTML=rendre.dernier=html;document.querySelectorAll('.puces').forEach((x,i)=>{const p=px.find((y,j)=>y[0]===x.innerHTML.length)||px[i];if(p)x.scrollLeft=p[1]})}
+function rendre(){const v=E.art?'article':E.detail?'detail':E.avvisi?'avvisi':E.vue,html=(E.art||E.detail||E.avvisi||E.vue==='accueil'?'':bandeau())+V[v]();if(rendre.dernier?.replace(/mg\d+/g,'')!==html.replace(/mg\d+/g,'')){const px=[...document.querySelectorAll('.puces')].map(x=>[x.innerHTML.length,x.scrollLeft]);$('#vue').innerHTML=rendre.dernier=html;document.querySelectorAll('.puces').forEach((x,i)=>{const p=px.find((y,j)=>y[0]===x.innerHTML.length)||px[i];if(p)x.scrollLeft=p[1]})}
  const camp=$('#campana').classList,att=!!(E.av?.on&&E.av.permesso);camp.toggle('attiva',att);camp.toggle('spenta',!!E.av&&!att);
  $('#cerca').hidden=v!=='news';$('#arc').setAttribute('aria-pressed',E.arc);
  $('#onglets').innerHTML=ONGLETS.map(([k,n,d])=>`<button data-aller="${k}"${k===E.vue?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('');
- const t=D.matchs?.t;$('#etat').textContent=charge?'Aggiornamento…':erreurs.size&&t?'Offline o fonte non raggiungibile. Dati: '+ilya(t):t?'Aggiornato '+ilya(t):''}
+ const t=D.matchs?.t,m=v==='detail'?M().find(x=>x.id===E.detail):v==='accueil'?enCours():null,arena=!!document.querySelector('.arena'),vivo=arena&&m?.etat==='in';
+ // Sur l'affiche, l'en-tête s'efface : médaille, état et cloche posés dessus. Ailleurs il porte le nom de l'onglet.
+ document.body.className=(arena?'su-arena':'')+(v==='detail'?' interno':'');$('#club').textContent=v==='article'?'Notizie':v==='avvisi'?'Avvisi':ONGLETS.find(x=>x[0]===E.vue)[1];
+ const e=$('#diretta'),tx=vivo?(/^\d/.test(phase(m))?'In diretta, '+phase(m):phase(m)):'';e.hidden=!vivo;if(e.textContent!==tx)e.textContent=tx;
+ $('#etat').textContent=charge?'Aggiornamento…':erreurs.size&&t?'Offline o fonte non raggiungibile. Dati: '+ilya(t):t?'Aggiornato '+ilya(t):''}
 
 // --- rythme : direct 30 s, classements 5 min les soirs de match, le reste plus rarement ---
 /** La médaille tourne pendant la mise à jour, finit son tour, puis brille. */
@@ -255,7 +293,7 @@ document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remov
 let derniereVersion=0;
 /** Cherche une nouvelle version, au plus une fois toutes les 2 minutes. */
 async function nouvelleVersion(){if(Date.now()-derniereVersion<12e4)return;derniereVersion=Date.now();try{const v=window.Pont.version(),n=+(await json('https://github.com/'+NOM_DEPOT+'/releases/latest/download/version.json')).version;if(v&&n>v){E.maj=n;rendre()}}catch(e){}}
-$('#club').textContent=CLUB.nom;
+document.title='Tutto '+CLUB.nom;
 // Après une mise à jour de l'app, les données gardées en mémoire peuvent être d'un ancien format : on relit tout.
 // GitHub sert parfois l'ancien fichier pendant cinq minutes : on relit donc l'effectif une seconde fois un peu plus tard.
 try{const v=String(window.Pont.version());if(reg('versione','')!==v){for(const k in D)D[k].t=0;noter('versione',v);setTimeout(()=>tache('rosa'),36e4)}}catch(e){}
