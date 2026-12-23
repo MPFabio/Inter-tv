@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["rosa.py", "prestiti.json", ".github/workflows/rosa.yml"]
+    paths: ["rosa.py", "prestiti.json", "valori.json", ".github/workflows/rosa.yml"]
 permissions:
   contents: write
 concurrency: rosa

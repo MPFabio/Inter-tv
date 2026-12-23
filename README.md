@@ -23,7 +23,7 @@ Android 8 ou plus récent. Les versions suivantes s'installent depuis l'applicat
 - `app/assets` : l'interface commune. `app/clubs` : ce qui est propre à chaque club (couleurs, sites, chaînes, icône). `app/java` : l'enveloppe Android. Chaque modification publiée sur `main` fabrique une nouvelle version des trois applications.
 - Essai du guide : `python guide.py tests/feeds.json /tmp/guide`.
 
-Effectifs : `rosa.py` réunit les statistiques d'ESPN et les prêts listés par [Wikipédia](https://en.wikipedia.org) (CC BY-SA 4.0) et les valeurs marchandes de [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) (CC0, base arrêtée en juin 2026).
+Effectifs : `rosa.py` réunit les statistiques d'ESPN et les prêts listés par [Wikipédia](https://en.wikipedia.org) (CC BY-SA 4.0) et les valeurs marchandes de [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) (CC0, base arrêtée en juin 2026). Les révisions suivantes de Transfermarkt sont relevées dans la presse et notées dans `valori.json` (mois, joueur, millions d'euros, sources) ; la plus récente l'emporte.
 
 Dans les pages ouvertes depuis l'app, `app/assets/rifiuta.js` refuse les cookies (d'après les règles d'[autoconsent](https://github.com/duckduckgo/autoconsent), MPL 2.0) et ne clique jamais sur « accepter ». Blocage des publicités : `filtri.txt`, extrait par `filtri.py` d'[EasyList, EasyPrivacy et EasyList Italy](https://easylist.to) (licences GPLv3 et CC BY-SA 3.0), renouvelé chaque semaine.
 

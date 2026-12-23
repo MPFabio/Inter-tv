@@ -1,5 +1,5 @@
 """Effectif de chaque club : joueurs et statistiques (ESPN), prêts (Wikipédia en anglais, CC BY-SA),
-valeur marchande (base libre transfermarkt-datasets, CC0).
+valeur marchande (base libre transfermarkt-datasets, CC0, puis valori.json relevé dans la presse).
 Écrit rosa.json pour l'Inter, lazio/rosa.json et milan/rosa.json. Usage : python rosa.py"""
 import csv, gzip, io, json, re, unicodedata, urllib.error, urllib.parse, urllib.request
 from collections import defaultdict
@@ -55,6 +55,12 @@ def wiki(titre):
     presi = [(x.get("no", ""), x["name"], m[1]) for x in fiches(parti[0]) if (m := re.search(r"on loan from ([^,(]+)", x.get("other", "")))]
     return prestati, presi
 
+def stampa():
+    """Valeurs relevées dans la presse, de la plus ancienne à la plus récente : [(mois, mots du nom, nom, euros)]."""
+    try: m = json.load(open("valori.json", encoding="utf-8"))["milioni"]
+    except Exception as e: print("valori.json illisible :", e); return []
+    return [(mese, set(plat(n).split()), n, round(v * 1e6)) for mese in sorted(m) for n, v in m[mese].items() if re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", mese) and isinstance(v, (int, float)) and 0 < v <= 250]
+
 SQUADRE = {}
 def in_prestito(p):
     """Cherche le joueur dans l'effectif ESPN de son club d'accueil : (championnat, fiche) ou (None, None)."""
@@ -89,6 +95,7 @@ def main():
     per_nome = defaultdict(list)
     for l in (par_date or {}).values():
         for p in l: per_nome[plat(p["name"])].append(p)
+    giornali, trovati = stampa(), set()
     for dossier, (espn, tm, titre) in CLUBS.items():
         joueurs, comps = {}, []
         for c in COMPETITIONS:
@@ -134,9 +141,16 @@ def main():
             j = j or {"id": "p-" + plat(p["nome"]).replace(" ", "-"), "displayName": p["nome"], "position": {"abbreviation": {"GK": "G", "DF": "D", "MF": "M", "FW": "F"}.get(p["pos"], "")}, "citizenship": p["nat"], "flag": {"href": f"https://a.espncdn.com/i/teamlogos/countries/500/{p['nat'].lower()}.png"} if p["nat"] else {}, "dateOfBirth": l[0]["date_of_birth"] if l else ""}
             s = statistiche(j); x = ficha(j["id"], j, {lega: s} if s.get("p") else {}, l[0] if l else None)
             x.update({"nome": p["nome"], "n": "", "club": p["club"], **({"fino": p["fino"]} if p["fino"] else {}), **({"lega": LEGHE[lega]} if lega else {})}); fuori.append(x)
+        for x in sortie + fuori:
+            mots = set(plat(x["nome"]).split())
+            for mese, nomi, n, v in giornali:
+                if not (nomi <= mots or mots <= nomi): continue
+                trovati.add(n)
+                if mese >= x.get("vd", ""): x["v"], x["vd"], x["vmax"] = v, mese, max(v, x.get("vmax", 0))
         neuf = {"comp": comps, "g": sortie, "p": fuori}
         print(chemin, "prêtés :", [(x["nome"], x["club"], x.get("fino"), x.get("lega"), x["s"], x.get("v")) for x in fuori], "| empruntés :", [(x["nome"], x["da"]) for x in sortie if "da" in x])
         print(chemin, len(sortie), "joueurs,", sum("v" in x for x in sortie), "valeurs,", comps, "| sans valeur :", [x["nome"] for x in sortie if "v" not in x])
         if neuf != {k: avant.get(k) for k in neuf}:
             with open(chemin, "w", encoding="utf-8") as h: json.dump({"d": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), **neuf}, h, ensure_ascii=False, separators=(",", ":"))
+    print("valori.json, noms sans joueur :", sorted({n for _, _, n, _ in giornali} - trovati))
 main()

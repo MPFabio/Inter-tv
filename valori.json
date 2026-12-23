@@ -1,0 +1,27 @@
+{
+ "fonti": [
+  "https://sport.sky.it/calciomercato/2026/12/22/giocatori-piu-preziosi-serie-a-2026-2027",
+  "https://www.pianetamilan.it/news-economiche-milan/valori-rosa-milan-transfermarkt-457-milioni-con-amorim-vola-moreira/",
+  "https://www.archysport.com/2026/12/nico-paz-reached-100-million-market-value-transfermarkts-year-end/",
+  "https://www.dazn.com/it-IT/news/calcio/inter-valore-rosa-dati-completi/1ugxdadkfmqbb1w2zwz12voi06",
+  "https://www.dazn.com/it-IT/news/calcio/milan-valore-rosa-dati-completi/18xffgeyr2cljzs7ty071mzpx",
+  "https://www.radiorossonera.it/news/337020096006/milan-valori-mercato-trasnfermarkt-aggiornamento-news"
+ ],
+ "milioni": {
+  "2026-12": {
+   "Lautaro Martínez": 80, "Pio Esposito": 70, "Alessandro Bastoni": 60, "Marcus Thuram": 50, "Yann Bisseck": 50,
+   "Nicolò Barella": 45, "Petar Sucic": 45, "Federico Dimarco": 40, "Djed Spence": 35,
+   "Kenneth Taylor": 35, "Oliver Provstgaard": 35, "Gustav Isaksen": 30, "Davide Frattesi": 30, "Christos Mandas": 20, "Reda Belahyane": 20,
+   "Diego Moreira": 60, "Gonçalo Ramos": 50, "Alphadjo Cissè": 40, "Strahinja Pavlovic": 40, "Christian Pulisic": 35, "Mario Gila": 35,
+   "Koni De Winter": 30, "Yunus Musah": 22, "Ardon Jashari": 22, "Samuel Chukwueze": 20, "Davide Bartesaghi": 18, "Francesco Camarda": 15,
+   "Sankhoun Diawara": 13, "Christian Comotto": 10, "Fikayo Tomori": 9, "Ruben Loftus-Cheek": 6
+  },
+  "2026-09": {
+   "Ange-Yoan Bonny": 35, "Curtis Jones": 35, "Aleksandar Stankovic": 32, "Carlos Augusto": 23, "Luis Henrique": 22, "Andy Diouf": 20,
+   "Manuel Akanji": 17, "Hakan Çalhanoglu": 16, "Benjamin Pavard": 12, "John Stones": 12, "Josep Martínez": 10, "Piotr Zielinski": 10,
+   "Henrikh Mkhitaryan": 3, "Ivan Provedel": 3, "Raffaele Di Gennaro": 0.3,
+   "Omari Hutchinson": 30, "Mike Maignan": 20, "Alexis Saelemaekers": 18, "Adrien Rabiot": 18, "Matteo Gabbia": 17, "Pervis Estupiñán": 12,
+   "Filippo Terracciano": 4.5, "Luka Modric": 3.5, "Lorenzo Torriani": 2, "Pietro Terracciano": 0.9, "Valeri Vladimirov": 0.8, "Lorenzo Ossola": 0.8
+  }
+ }
+}
