@@ -1,14 +1,10 @@
 package fr.mpfabio.intertv;
 
 import android.app.Activity;
-import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
-import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
-import android.content.pm.PackageInstaller;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
@@ -67,8 +63,6 @@ public class MainActivity extends Activity {
     private WebView page;
     private View pleinEcran;
     private WebChromeClient.CustomViewCallback finPleinEcran;
-    private String majEnAttente;
-    private BroadcastReceiver suiviMaj;
     private volatile Filtre filtre;
     private volatile String refus = "";
     private volatile String siteOuvert = "";
@@ -340,52 +334,16 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void direMaj(String etat) { runOnUiThread(() -> { if (vue != null) vue.evaluateJavascript("__maj('" + etat + "')", null); }); }
-
-    /** Télécharge la dernière version et la confie à l'installateur d'Android, sans passer par le dossier Téléchargements. */
-    private void mettreAJour(final String adresse) {
-        if (!getPackageManager().canRequestPackageInstalls()) {
-            majEnAttente = adresse;
-            direMaj("permesso");
-            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
-            return;
-        }
-        majEnAttente = null;
-        direMaj("scarico");
-        reseau.execute(() -> {
-            try { installer(octets(adresse, 40_000_000)); } catch (Exception e) { direMaj("errore"); }
-        });
-    }
-
-    private void installer(byte[] apk) throws IOException {
-        String action = getPackageName() + ".MAJ";
-        runOnUiThread(() -> suivreMaj(action));
-        direMaj("installo");
-        Aggiorna.riaprire(this);
-        Aggiorna.installa(this, apk, PendingIntent.getBroadcast(this, 8, new Intent(action).setPackage(getPackageName()), Aggiorna.mutabile()).getIntentSender());
-    }
-
-    private void suivreMaj(String action) {
-        if (suiviMaj != null) return;
-        suiviMaj = new BroadcastReceiver() {
-            @Override public void onReceive(Context c, Intent i) {
-                int etat = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
-                if (etat == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-                    Intent demande = i.getParcelableExtra(Intent.EXTRA_INTENT);
-                    if (demande != null) startActivity(demande);
-                } else if (etat == PackageInstaller.STATUS_FAILURE_ABORTED) direMaj("annullato");
-                else if (etat != PackageInstaller.STATUS_SUCCESS) direMaj("errore");
-            }
-        };
-        IntentFilter f = new IntentFilter(action);
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(suiviMaj, f, Context.RECEIVER_NOT_EXPORTED); else registerReceiver(suiviMaj, f);
+    /** Une nouvelle version de la partie Android : le navigateur la télécharge, l'utilisateur l'installe. */
+    private void scaricare(final String adresse) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(adresse))); } catch (RuntimeException e) { /* aucun navigateur */ }
     }
 
     private final class Pont {
         @JavascriptInterface public void mettreAJour(String depot, String apk) {
             if (depot == null || apk == null || !depot.matches("MPFabio/[\\w.-]+") || !apk.matches("[\\w-]+\\.apk")) return;
             final String u = Aggiorna.indirizzo(depot, apk);
-            runOnUiThread(() -> MainActivity.this.mettreAJour(u));
+            runOnUiThread(() -> scaricare(u));
         }
         @JavascriptInterface public void lire(final int id, final String adresse) {
             reseau.execute(() -> {
@@ -451,7 +409,6 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void mostraPagine() { runOnUiThread(() -> { if (vue != null && page == null) MainActivity.this.mostraPagine(); }); }
         /** Les mises à jour s'installent-elles seules sur ce téléphone ? */
-        @JavascriptInterface public boolean daSola() { return Aggiorna.daSola(MainActivity.this); }
     }
 
     private void ouvrirReglage(Intent i) { try { startActivity(i); } catch (ActivityNotFoundException e) { /* réglage absent de ce téléphone */ } }
@@ -495,9 +452,9 @@ public class MainActivity extends Activity {
         if (page != null) { if (page.canGoBack()) page.goBack(); else fermerPage(); return; }
         vue.evaluateJavascript("window.retour&&retour()", r -> { if (!"true".equals(r)) finish(); });
     }
-    @Override protected void onStart() { super.onStart(); Aggiorna.visibile = true; Avvisi.riaperta(this); if (page == null && Interfaccia.inAttesa(this)) mostraPagine(); }
+    @Override protected void onStart() { super.onStart(); Aggiorna.visibile = true; if (page == null && Interfaccia.inAttesa(this)) mostraPagine(); }
     @Override protected void onStop() { super.onStop(); Aggiorna.visibile = false; Aggiorna.traPoco(getApplicationContext()); }
     @Override protected void onPause() { super.onPause(); vue.onPause(); if (page != null) page.onPause(); }
-    @Override protected void onResume() { super.onResume(); vue.onResume(); vue.evaluateJavascript("window.__avvisi&&__avvisi()", null); if (page != null) page.onResume(); if (majEnAttente != null && getPackageManager().canRequestPackageInstalls()) mettreAJour(majEnAttente); }
-    @Override protected void onDestroy() { reseau.shutdownNow(); if (suiviMaj != null) unregisterReceiver(suiviMaj); fermerPage(); vue.removeCallbacks(controllo); vue.destroy(); vue = null; super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); vue.onResume(); vue.evaluateJavascript("window.__avvisi&&__avvisi()", null); if (page != null) page.onResume(); }
+    @Override protected void onDestroy() { reseau.shutdownNow(); fermerPage(); vue.removeCallbacks(controllo); vue.destroy(); vue = null; super.onDestroy(); }
 }

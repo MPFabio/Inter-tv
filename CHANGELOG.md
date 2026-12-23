@@ -2,6 +2,12 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.41, 23 décembre 2026
+
+- L'app ne peut plus rien installer elle-même : cette autorisation, retirée, est la cause probable du blocage de la 1.40 par Google Play Protect. Les pages continuent de se renouveler seules.
+- Si la partie Android change un jour, un bouton ouvre le téléchargement dans le navigateur.
+- Contient les avis dessinés et la nouvelle icône de la 1.40.
+
 ## Version 1.40, 23 décembre 2026
 
 - Avis dessinés dans le style des animations : une bannière quand le but tombe, un grand dessin quand on déplie l'avis. But, but adverse, but annulé, carton rouge, avant-match et résultat final.

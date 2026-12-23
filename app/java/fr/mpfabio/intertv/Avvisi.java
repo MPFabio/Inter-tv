@@ -71,7 +71,7 @@ final class Avvisi {
         NotificationChannel d = new NotificationChannel("diretta", "Punteggio in diretta", NotificationManager.IMPORTANCE_LOW);
         d.setShowBadge(false);
         g.createNotificationChannel(d);
-        g.createNotificationChannel(new NotificationChannel("app", "Aggiornamenti dell'app", NotificationManager.IMPORTANCE_HIGH));
+        g.deleteNotificationChannel("app");
     }
 
     static PendingIntent apri(Context c, String partita) {
@@ -110,10 +110,6 @@ final class Avvisi {
     private static boolean noi(Context c, Partite.Partita p, String q) { return Partite.testo(c, "club_id").equals(p.squadra(q)); }
     private static String nostra(Context c, Partite.Partita p) { return noi(c, p, "h") ? "h" : "a"; }
     private static String punti(Partite.Partita p) { return p.score().replace(" ", ""); }
-
-    /** L'app vient d'être mise à jour à la demande de l'utilisateur ; l'avis part dès qu'elle est rouverte. */
-    static void aggiornata(Context c) { inviare(c, "app", base(c, "app", null, "Aggiornamento completato", "Tocca per riaprire " + Partite.testo(c, "nom") + ".").setTimeoutAfter(10 * 60_000L)); }
-    static void riaperta(Context c) { gestore(c).cancel("app", 2); }
 
     static String ora(long t) { return new SimpleDateFormat("HH:mm", Locale.ITALY).format(new Date(t)); }
     private static String duello(Context c, Partite.Partita p) { return Partite.nome(c, p, "h") + " – " + Partite.nome(c, p, "a"); }
