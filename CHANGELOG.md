@@ -2,6 +2,13 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.39, 23 décembre 2026
+
+- Nouveau style pour toute l'app, celui des animations : fond aux couleurs du club, trames de points, contours à l'encre, lettres d'affiche. L'Inter en bleu et noir, le Milan en rouge et noir, la Lazio en clair, blanc et celeste.
+- Affiches de match redessinées : maillots à l'encre, les deux couleurs de chaque club, l'heure ou le score en lettres géantes.
+- Emblèmes redessinés dans le même trait. L'icône du téléphone change à la prochaine installation.
+- Nouvel ordre des onglets : Home, Notizie, TV, Partite, Classifiche, Rosa.
+
 ## Version 1.38, 23 décembre 2026
 
 - Nouvelle chronologie du match : l'équipe à domicile à gauche, l'autre à droite, une icône par action, le score à chaque but. Nos actions ressortent dans la couleur du club.
