@@ -184,7 +184,7 @@ final class Avvisi {
         String n = Partite.nome(c, p, q);
         String testo = punteggio(c, p) + (chi.isEmpty() ? "" : ", " + chi);
         inviare(c, "gol" + p.id + q + p.punti(q), disegna(c, base(c, "gol", p.id, noi ? "⚽ GOL " + n.toUpperCase(Locale.ITALY) + "!" : "Gol " + n, testo),
-            tinta(c, p, q), noi, noi ? "GOAL!" : "GOAL", chi.isEmpty() ? n : noi ? firma(p, q, true) : n + ", " + firma(p, q, true), punti(p), Vignetta.PALLA, testo));
+            tinta(c, p, q), noi, noi ? "GOL!" : "GOL", chi.isEmpty() ? n : noi ? firma(p, q, true) : n + ", " + firma(p, q, true), punti(p), Vignetta.PALLA, testo));
     }
     /** Le but annulé disparaît : le prochain au même score doit sonner comme un but nouveau. */
     static void annullato(Context c, Partite.Partita p, String q, int era) {
@@ -240,6 +240,6 @@ final class Avvisi {
     static void prova(Context c) {
         String n = Partite.testo(c, "club_nom"), testo = "Gli avvisi funzionano. Durante le partite li riceverai così.";
         String[] t = "Inter".equals(n) ? new String[]{"#0a5bd3", "#000000", "r"} : "Milan".equals(n) ? new String[]{"#d8102a", "#000000", "r"} : new String[]{"#86cdf5", "#ffffff", "u"};
-        inviare(c, "prova", disegna(c, base(c, "gol", null, "⚽ GOL " + n.toUpperCase(Locale.ITALY) + "!", testo), t, true, "GOAL!", "Avviso di prova", "1–0", Vignetta.PALLA, testo).setOnlyAlertOnce(false));
+        inviare(c, "prova", disegna(c, base(c, "gol", null, "⚽ GOL " + n.toUpperCase(Locale.ITALY) + "!", testo), t, true, "GOL!", "Avviso di prova", "1–0", Vignetta.PALLA, testo).setOnlyAlertOnce(false));
     }
 }

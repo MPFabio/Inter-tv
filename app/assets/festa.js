@@ -41,7 +41,7 @@ const Festa=(()=>{
   const maglie=(col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineJoin=c.lineCap='round';c.beginPath();for(let k=-N;k<=N;k++)for(const o of[0,1]){for(let g=-N*4;g<=N*4;g++){const[a,b]=o?sp(k+.5,g/4):sp(g/4,k+.5);g===-N*4?c.moveTo(a,b):c.lineTo(a,b)}}c.stroke()};
   c.rotate(-.13);maglie('#07080d',U*.034);maglie('#fff',U*.016);c.restore();
   retino('#07080d',U*.05,(X,Y)=>lim((X*.5+Y)*1.15-.42));
-  c.save();c.translate(-W*1.3*(1-e),0);nastro(H*.1,U*.23,mix(W*.35,-W*.45,x),'GOAL! GOAL! GOAL! GOAL!','#fff','#07080d',O.oro);c.restore();c.save();c.translate(W*1.3*(1-e),0);nastro(H*.76,U*.23,mix(-W*.35,W*.45,x),'GOAL! GOAL! GOAL! GOAL!','#07080d',O.oro,'#07080d');c.restore()}
+  c.save();c.translate(-W*1.3*(1-e),0);nastro(H*.1,U*.23,mix(W*.35,-W*.45,x),'GOL! GOL! GOL! GOL! GOL!','#fff','#07080d',O.oro);c.restore();c.save();c.translate(W*1.3*(1-e),0);nastro(H*.76,U*.23,mix(-W*.35,W*.45,x),'GOL! GOL! GOL! GOL! GOL!','#07080d',O.oro,'#07080d');c.restore()}
  function disegnaEmblema(x,y,s,col,ink,rot=0){const v=emb;c.save();c.translate(x,y);c.rotate(rot);c.scale(s/512,s/512);c.translate(-256,-256);c.lineJoin='round';if(ink){c.strokeStyle=ink;c.lineWidth=44;for(const p of v.p)c.stroke(p)}c.fillStyle=col;for(const p of v.p)c.fill(p);if(v.buchi){c.fillStyle=ink||O.noir;c.fill(v.buchi);c.fillStyle=col;c.fill(v.denti)}c.restore()}
 
  const sfondo=(a,b)=>{tutto(a);if(O.k==='r'){c.save();c.translate(W/2,H/2);c.rotate(-.21);c.fillStyle=b;const p=W*.26,R=Math.hypot(W,H);for(let x=-R;x<R;x+=p)c.fillRect(x,-R,p/2,R*2);c.restore()}};
@@ -56,7 +56,7 @@ const Festa=(()=>{
   else if(t<1430)rete(t,A,B);
   else{lampo(t,1430,1475);if(t<1475)return;const k=seg(t,1475,3200);c.save();scossa(t,1475,U*.03,160);scossa(t,1475+375,U*.045,220);scossa(t,2130,U*.03,160);const z=mix(1,1.05,k);c.translate(cx,cy);c.scale(z,z);c.translate(-cx,-cy);
    sfondo(A,B);raggi(cx,cy,U*.62,58,misto(A,'#05060a',.72),14,1);retino('rgba(255,255,255,.5)',U*.05,(x,y)=>lim((-x*.5-y)*1.1-.32));retino('#07080d',U*.05,(x,y)=>lim((x*.5+y)*1.15-.3));
-   const L=[...'GOAL!'],px=U*.42,ws=L.map(l=>misura(l,px)*.93),tot=ws.reduce((a,b)=>a+b,0),sc=Math.min(1,W*.87/tot);let x=cx-tot*sc/2-U*.03;c.save();c.translate(0,-U*.3);c.translate(cx,cy);c.rotate(-.13);c.translate(-cx,-cy);
+   const L=[...'GOL!'],px=U*.42,ws=L.map(l=>misura(l,px)*.93),tot=ws.reduce((a,b)=>a+b,0),sc=Math.min(1,W*.87/tot);let x=cx-tot*sc/2-U*.03;c.save();c.translate(0,-U*.3);c.translate(cx,cy);c.rotate(-.13);c.translate(-cx,-cy);
    L.forEach((l,i)=>{const e=seg(t,1475+i*75,1475+i*75+130),s=mix(3.4,1,out(e));if(e>0)scritta(l,x+ws[i]*sc/2,cy+(i%2?-1:1)*U*.018,px*sc,{s,sy:2.05,col:'#fff',bordo:.15,rilievo:.12,skew:-.1});x+=ws[i]*sc});c.restore();
    // « SEGNA », puis le nom du buteur sur toute la largeur
    const g=out(seg(t,1860,1980)),e=out(seg(t,1960,2150));if(g>0)scritta(O.csc?'AUTOGOL':'SEGNA',W*(O.csc?.345:.325)-W*(1-g),cy+U*.163,O.csc?U*.092:U*.126,{rot:-.13,sy:1.35,col:O.oro,bordo:.2,rilievo:.1});
@@ -65,16 +65,16 @@ const Festa=(()=>{
    c.restore();lampo(t,1475+375,1475+395)}}},
  subito:{ms:1900,taglio:1650,f(t){const cx=W/2,cy=H*.45,A=misto(O.a,'#05060a',.35);if(t<70){tutto('#07080d');raggi(cx,cy,U*.2,40,'#fff',1,1.3);return}
   c.save();scossa(t,70,U*.045,240);tutto(misto(O.a,'#05060a',.78));const r=caso(5+q);c.fillStyle=A;c.beginPath();for(let i=0;i<26;i++){const x=r()*W,w=W*(.004+r()*.03),l=H*(.3+r()*.7),y=-H*.2+r()*H*.6;c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w*.5,y+l)}c.fill();
-  retino('#07080d',U*.05,(x,y)=>lim(y*1.3-.05));const e=out(seg(t,70,200)),chi=O.squadra.toUpperCase(),chiaro=misto(O.a,'#ffffff',.3);scritta('GOAL',cx,H*.23,entra('GOAL',U*.42,W*.8),{sy:1.8,s:mix(2.4,1,e),rot:-.13,col:'#fff',bordo:.15,rilievo:.1});
+  retino('#07080d',U*.05,(x,y)=>lim(y*1.3-.05));const e=out(seg(t,70,200)),chi=O.squadra.toUpperCase(),chiaro=misto(O.a,'#ffffff',.3);scritta('GOL',cx,H*.23,entra('GOL',U*.42,W*.8),{sy:1.8,s:mix(2.4,1,e),rot:-.13,col:'#fff',bordo:.15,rilievo:.1});
   const k=out(seg(t,230,360));if(k>0)scritta(chi,mix(-W*1.2,cx,k),H*.23+U*.47,entra(chi,U*.24,W*.86),{sy:1.7,rot:-.13,col:chiaro,bordo:.16,rilievo:.1});
   const j=out(seg(t,340,470));if(j>0&&O.nome){c.save();c.translate(W*1.3*(1-j),0);const y=H*.23+U*.78;fascia(y,U*.19,.13);c.fillStyle='#07080d';c.fill();c.lineWidth=U*.01;c.strokeStyle=chiaro;c.stroke();const n=((O.csc?'AUTOGOL ':'SEGNA ')+O.nome+' '+(O.min||'')).trim().toUpperCase();c.save();c.translate(cx,y+U*.095);c.rotate(-.155);scritta(n,0,U*.005,entra(n,U*.13,W*.88),{col:'#fff',bordo:0,rilievo:0});c.restore();c.restore()}c.restore()}},
  rosso:{ms:2500,taglio:2250,f:t=>carta(t,'#f0142f','ROSSO!','ESPULSO')},
  giallo:{ms:1900,taglio:1650,f:t=>carta(t,'#ffd21f','GIALLO!','AMMONITO')},
  annullato:{ms:2400,taglio:2150,f(t){const cx=W/2,cy=H*.44;
-  if(t<430){sfondo(O.a,misto(O.a,'#05060a',.5));raggi(cx,cy,U*.6,54,'#07080d',3,1);c.save();c.translate(cx,cy);c.rotate(-.13);scritta('GOAL!',0,0,entra('GOAL!',U*.42,W*.9),{sy:1.9,s:mix(1.5,1,out(seg(t,0,120))),bordo:.15,rilievo:.12});c.restore();return}
+  if(t<430){sfondo(O.a,misto(O.a,'#05060a',.5));raggi(cx,cy,U*.6,54,'#07080d',3,1);c.save();c.translate(cx,cy);c.rotate(-.13);scritta('GOL!',0,0,entra('GOL!',U*.42,W*.9),{sy:1.9,s:mix(1.5,1,out(seg(t,0,120))),bordo:.15,rilievo:.12});c.restore();return}
   if(t<520){tutto('#07080d');c.save();c.translate(cx,cy);c.rotate(-.62);c.fillStyle='#fff';const w=U*.05*(1-seg(t,430,520))+U*.008;c.beginPath();c.moveTo(-W*1.4,0);c.lineTo(0,-w);c.lineTo(W*1.4,0);c.lineTo(0,w);c.fill();c.restore();return}
   tutto('#dfe2e8');retino('#9aa0ad',U*.045,(x,y)=>lim(.55+y*.6));raggi(cx,cy,U*.75,40,'#b9bec9',4,.9);const k=seg(t,520,1500),d=out(seg(t,520,760))*U*.05+inn(k)*H*.5;
-  for(const s of[-1,1]){c.save();c.beginPath();c.translate(cx,cy);c.rotate(-.62);c.rect(-W*2,s<0?-H*2:0,W*4,H*2);c.clip();c.rotate(.62);c.translate(s*d*.75,s<0?d*.18:d);c.rotate(s*k*.35-.13);scritta('GOAL!',0,0,entra('GOAL!',U*.42,W*.9),{sy:1.9,col:'#8b909c',ink:'#3a3e48',bordo:.15,rilievo:.12});c.restore()}
+  for(const s of[-1,1]){c.save();c.beginPath();c.translate(cx,cy);c.rotate(-.62);c.rect(-W*2,s<0?-H*2:0,W*4,H*2);c.clip();c.rotate(.62);c.translate(s*d*.75,s<0?d*.18:d);c.rotate(s*k*.35-.13);scritta('GOL!',0,0,entra('GOL!',U*.42,W*.9),{sy:1.9,col:'#8b909c',ink:'#3a3e48',bordo:.15,rilievo:.12});c.restore()}
   const e=seg(t,860,960);if(e>0){c.save();scossa(t,940,U*.04,200);c.translate(cx,cy);c.rotate(-.13);c.scale(mix(2.4,1,out(e)),mix(2.4,1,out(e)));const n='ANNULLATO',p=entra(n,U*.2,W*.8),w=misura(n,p)+U*.1;c.lineWidth=U*.022;c.strokeStyle='#d4142f';c.fillStyle='rgba(255,255,255,.93)';c.fillRect(-w/2,-U*.15,w,U*.3);c.strokeRect(-w/2,-U*.15,w,U*.3);scritta(n,0,U*.01,p,{col:'#d4142f',bordo:0,rilievo:0,skew:0});c.restore();c.save();c.globalAlpha=seg(t,1000,1080);scritta('NON VALE!',cx,cy+U*.4,entra('NON VALE!',U*.15,W*.82),{sy:1.4,col:'#07080d',bordo:0,rilievo:0,rot:-.13});c.restore()}}},
  vittoria:{ms:4200,taglio:3900,f(t){const cx=W/2,cy=H*.37,A=O.a,D=misto(O.a,'#05060a',.6);
   if(t<100){tutto('#07080d');raggi(cx,cy,U*.05,60,O.oro,1,1.4);return}
