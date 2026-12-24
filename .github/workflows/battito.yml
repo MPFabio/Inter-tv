@@ -1,0 +1,30 @@
+name: Battito
+# Réveille la veille toutes les vingt minutes. L'attente vient du minuteur de l'environnement « attesa » : aucune machine ne tourne pendant ce temps.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/battito.yml"]
+permissions:
+  contents: read
+  actions: write
+concurrency: {group: battito, cancel-in-progress: true}
+jobs:
+  battito:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: attesa
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 veille.py
+        env:
+          JETON: ${{ github.token }}
+      - name: Prochain battement
+        run: |
+          DA="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -q .run_started_at)"
+          ATTESA=$(( $(date +%s) - $(date -d "$DA" +%s) ))
+          # Sans minuteur, la relance tournerait sans arrêt : on s'arrête là.
+          if [ "$ATTESA" -lt 600 ]; then echo "::warning::Minuteur absent dans l'environnement attesa ($ATTESA s) : pas de relance."; exit 0; fi
+          gh workflow run battito.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

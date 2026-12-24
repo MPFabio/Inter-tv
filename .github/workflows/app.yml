@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["app/**", ".github/workflows/app.yml"]
+    paths: ["app/**", "tests/**", ".github/workflows/app.yml"]
 permissions:
   contents: write
 jobs:
@@ -12,7 +12,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      # Rien n'est publié si une app ne passe pas les contrôles.
+      - run: pip install -q playwright && playwright install --with-deps --only-shell chromium >/dev/null
+      - run: python3 tests/prova.py
       - run: sh app/build.sh ${{ github.run_number }}
+        env:
+          CHIAVE_APP: ${{ secrets.CHIAVE_APP }}
       # Les anciens noms de fichier restent publiés pour les versions déjà installées.
       - run: cd app/sortie && cp Tutto-Inter.apk Inter-tv.apk && cp Tutto-Lazio.apk Lazio-tv.apk
       - run: python3 note.py ${{ github.run_number }} > note.md
