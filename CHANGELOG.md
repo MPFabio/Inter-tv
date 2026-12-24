@@ -2,6 +2,12 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.64, 24 décembre 2026
+
+- « Rivivi la partita » : toutes les actions d'un match terminé, enchaînées avec nos scènes, du coup d'envoi au bilan final.
+- « Chi è? » : nouvelles questions chaque jour à 8 heures, heure de Paris, avec un avis pour prévenir.
+- Cette version s'installe une fois par-dessus l'app, sans rien perdre. Elle porte aussi la nouvelle clé de signature.
+
 ## Version 1.63, 24 décembre 2026
 
 - Partite : les probabili formazioni des deux équipes sur le terrain, d'après la presse ou, à défaut, un calcul sur les dix derniers matchs. Les compositions officielles les remplacent dès leur sortie.

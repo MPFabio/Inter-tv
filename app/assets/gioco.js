@@ -6,7 +6,9 @@ const e=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}},vibra=p=>{try{navigator.vibrate?.(p)}catch{}};
 // n: giornate finite; g: giorno dell'ultima; corso: quella lasciata a metà; album: quante volte hai indovinato ognuno
 const leggi=()=>{let T;try{T=JSON.parse(localStorage.getItem(K))}catch{}S=T||{};S[mio]={n:0,g:'',giuste:0,pt:0,perfette:0,rec:0,album:{},...S[mio]}},io=()=>S[mio];
-const oggi=()=>{const d=new Date;return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+/** La journée de jeu commence à 8 heures, heure de Paris, où que soit le téléphone. */
+const parigi=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date).map(x=>[x.type,+x.value]));return p};
+const oggi=()=>{const p=parigi();return new Date(Date.UTC(p.year,p.month-1,p.day-(p.hour<8?1:0))).toISOString().slice(0,10)};
 const MESI='gennaio,febbraio,marzo,aprile,maggio,giugno,luglio,agosto,settembre,ottobre,novembre,dicembre'.split(','),data=t=>{const[a,m,g]=t.split('-');return`${+g} ${MESI[m-1]} ${a}`};
 const NOMI={P:'Portiere',D:'Difensore',C:'Centrocampista',A:'Attaccante'},SU={Inter:"sull'Inter",Lazio:'sulla Lazio',Milan:'sul Milan'},IN={Inter:"nell'Inter",Lazio:'nella Lazio',Milan:'nel Milan'};
 const giocatore=(f,i)=>({i,n:f[0],y:f[1],luogo:f[2],r:f[3],P:f[4],club:[...new Set(f[4].map(p=>p[0]))]});
@@ -30,7 +32,7 @@ let casa_=true;const schermo=()=>{casa_=false;R.innerHTML=definizioni()+'<div cl
 const testa=(ico,nome,f,extra='')=>{const t=$('div','testa',`<button class="tondo" aria-label="${nome}">${ico}</button>${extra}`);t.firstChild.onclick=f;R.append(t);return t};
 
 
-const fatta=()=>io().g===oggi()&&!io().corso,tra=()=>{const d=new Date,m=Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d)/6e4);return m>90?Math.round(m/60)+' ore':m>1?m+' minuti':'un minuto'};
+const fatta=()=>io().g===oggi()&&!io().corso,tra=()=>{const p=parigi(),m=(480-p.hour*60-p.minute+1440)%1440||1440;return m>90?Math.round(m/60)+' ore':m>1?m+' minuti':'un minuto'};
 const caselle=(E,tot=5)=>`<div class="caselle">${Array.from({length:tot},(_,i)=>`<i class="${E[i]===undefined?'':E[i]?'si':'no'}"></i>`).join('')}</div>`;
 function inizio(){schermo();casa_=true;testa(X,'Chiudi',esci);const c=$('div','corpo'),I=io(),A=D.album,n=A.filter(volte).length,tot=A.length,ok=fatta(),mezza=I.corso,fine_=I.n>=D.G.length;
   c.innerHTML=`<div class="titolo"><div class="ventaglio">${coperta_('sx','')}${coperta_('dx','')}${coperta_('su')}</div><h1>CHI È?</h1></div>
@@ -102,4 +104,4 @@ function album(){schermo();testa(IND,'Indietro',inizio,'<div class="d" style="fo
   const altri=()=>{for(const z of L.slice(i,i+=48)){if(volte(z)){const b=$('button','',figurina(z,'',11.5));b.onclick=()=>foglio(z,'',`<p class="nuova">${volte(z)>=5?`Figurina d'oro`:`Indovinato ${volte(z)} ${volte(z)===1?'volta':'volte'}, ${volte(z)<3?'3 per l\'argento':'5 per l\'oro'}`}</p>`,'Chiudi');G.append(b)}else G.append($('span','fig vuota','<b>?</b>'))}};altri();
   c.onscroll=()=>{if(i<L.length&&c.scrollTop+c.clientHeight>c.scrollHeight-500)altri()};c.append(p,G);R.append(c)}
 
-return{oggi(club){const s=S,m=mio;mio=club;leggi();const o={fatta:fatta(),esiti:fatta()?io().u:io().corso?.e||[],tra:tra()};if(s){S=s;mio=m}return o},apri(el,{club,dati,stagione,chiudi}){R=el;R.classList.add('chi');mio=club;esci=chiudi||esci;st=null;if(dati){const F=dati.F.map(giocatore),q={};dati.G.forEach(g=>g.forEach(z=>{if(z.x!==undefined)q[z.x]=(q[z.x]||0)+1}));F.forEach((x,i)=>x.q=q[i]||0);D={...dati,F,album:F.filter(x=>x.club.includes(mio)),sta:[]};unisci(stagione)}leggi();inizio()},indietro(){casa_?esci():inizio()},get stato(){return st},get dati(){return D}}})();
+return{oggi(club){const s=S,m=mio;mio=club;leggi();const o={fatta:fatta(),esiti:fatta()?io().u:io().corso?.e||[],tra:tra()};if(s){S=s;mio=m}return o},apri(el,{club,dati,stagione,chiudi}){R=el;R.classList.add('chi');mio=club;esci=chiudi||esci;st=null;if(dati){const F=dati.F.map(giocatore),q={};dati.G.forEach(g=>g.forEach(z=>{if(z.x!==undefined)q[z.x]=(q[z.x]||0)+1}));F.forEach((x,i)=>x.q=q[i]||0);D={...dati,F,album:F.filter(x=>x.club.includes(mio)),sta:[]};unisci(stagione)}leggi();inizio()},indietro(){casa_?esci():inizio()},get stato(){return st},get dati(){return D},get giorno(){return oggi()}}})();

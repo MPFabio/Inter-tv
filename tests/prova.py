@@ -37,7 +37,7 @@ def sito(nome):
     """Un flux de news inventé."""
     return "<rss><channel>" + "".join(f"<item><title>{nome}, titolo di prova numero {i} con parole piuttosto lunghe</title><link>https://prova.it/{nome.replace(' ', '')}/{i}</link><pubDate>Wed, 23 Dec 2026 {9 - i % 9:02}:{i % 60:02}:00 +0000</pubDate></item>" for i in range(12)) + "</channel></rss>"
 
-PONTE = """window.LOG=[];window.FUORI=false;const AV={on:false,anticipo:60,permesso:true,batteria:false,widget:true,prima:true,formazioni:true,gol:true,finale:true};
+PONTE = """window.LOG=[];window.FUORI=false;const AV={on:false,anticipo:60,permesso:true,batteria:false,widget:true,prima:true,formazioni:true,gol:true,finale:true,gioco:true};
 window.Pont={version:()=>1,lire:(i,u)=>__leggi(u).then(t=>window.__recu(i,FUORI?null:t)),lettore:(i,v)=>setTimeout(()=>window.__recu(i,'OK'),40),ouvrir:u=>LOG.push('apri '+u),video:v=>LOG.push('video '+v),mettreAJour(){},
  avvisi:()=>JSON.stringify(AV),imposta:j=>{Object.assign(AV,JSON.parse(j));LOG.push(j)},salva:j=>{window.SALVATO=j},partita:()=>'',batteria(){},widget(){},prova:()=>LOG.push('prova')}"""
 
@@ -128,6 +128,12 @@ async def prova(p, club, porta):
         await g.evaluate("document.querySelector('.scheda .art').click()"); verifica(await g.evaluate("!!E.art&&window.retour()&&E.vue==='rosa'&&!!E.gio"), dove, "retour de l'article à la fiche")
         await g.evaluate("document.querySelector('[data-parla]').click()"); verifica(await g.evaluate("E.vue==='news'&&document.querySelectorAll('#vue .art').length===6"), dove, "toutes les news du joueur")
         await g.evaluate("()=>{D.news.v=window.__n;D.news.t++;E.q=document.querySelector('#q').value='';E.gio='';E.site='';aller('accueil')}")
+        # Rivivi la partita : le score avance fait par fait, le retour ferme, la fin montre le bilan.
+        await g.evaluate("""()=>{const m=M().filter(m=>m.etat==='post').at(-1);m.h.s='1';m.a.s='1';aller('matchs');E.detail=m.id;const x=(k,q,m,p,r,y={})=>({k,q,m,p,r,nome:'M.Rossi',...y});E.resume={id:m.id,stats:[],compo:[],faits:[x('gol','h',"12'",1,'1–0'),x('giallo','a',"45'+2'",1),x('cambio','h',"45'",2,0,{cambi:[{e:'A.Neri',u:'B.Verdi',ne:'9',nu:'7'}]}),x('rigore','a',"90'+3'",2,'1–1')]};rendre();window.__g=Festa.gioca;window.__s=[];Festa.gioca=async o=>{__s.push([o.tipo,o.punti,document.querySelector('.rivivi strong').textContent])};document.querySelector('[data-rivivi]').click()}""")
+        await g.evaluate("document.querySelector('.rivivi .piu').click()"); await attendi("!!document.querySelector('.rivivi .ancora')")
+        n = await g.evaluate("[__s,document.querySelector('.rivivi strong').textContent,document.querySelectorAll('.rivivi .visto').length,document.documentElement.scrollWidth<=innerWidth]")
+        verifica([x[2] for x in n[0]] == ["0–0", "1–0", "1–0", "1–0"] and n[0][0][1] == "1–0" and n[0][3][1] == "1–1" and n[1:] == ["1–1", 4, True], dove, f"rivivi la partita : {n}")
+        await g.evaluate("document.querySelector('.rivivi .ancora').click()"); verifica(await g.evaluate("window.retour()&&!document.querySelector('.rivivi')&&!!E.detail"), dove, "le retour ferme le replay"); await g.evaluate("Festa.gioca=__g;E.detail=E.resume=null")
         # Probabili formazioni : les deux équipes sur le terrain, la source, puis plus rien quand les compositions officielles sont là.
         riga = lambda k: [[["1", f"Por Tiere{k}"]], [[str(i), f"Di Fensore{k}{i}"] for i in range(2, 6)], [[str(i), f"Mario Medio{k}{i}"] for i in range(6, 9)], [[str(i), f"Attaccante{k}{i}"] for i in range(9, 12)]]
         finta = {"h": {"f": "4-3-3", "l": riga("H"), "da": [["Sito Prova", "https://esempio.it/a", 0]], "b": ["Luca Riserva"], "no": [], "db": []}, "a": {"f": "4-3-3", "l": riga("A"), "da": [], "b": [], "no": ["Mario Fermo"], "db": ["Ugo Forse"]}}
@@ -163,6 +169,12 @@ async def prova(p, club, porta):
         verifica(await g.evaluate("window.retour();window.retour();document.querySelector('#gioco').hidden"), dove, "retour depuis le jeu")
         verifica(await g.evaluate("Gioco.oggi(CLUB.nom).fatta"), dove, "sfida notée comme jouée")
         await g.clock.set_system_time("2026-12-24T12:00:00Z"); verifica(not await g.evaluate("Gioco.oggi(CLUB.nom).fatta"), dove, "nouvelle sfida le lendemain")
+        # La journée de jeu change à 8 heures, heure de Paris, été comme hiver.
+        giorni = []
+        for q in ("2026-12-30T06:59:00Z", "2026-12-30T07:00:00Z", "2026-12-31T06:30:00Z", "2027-07-10T05:59:00Z", "2027-07-10T06:01:00Z", "2027-01-01T03:00:00Z"): await g.clock.set_system_time(q); giorni.append(await g.evaluate("Gioco.giorno"))
+        verifica(giorni == ["2026-12-29", "2026-12-30", "2026-12-30", "2027-07-09", "2027-07-10", "2026-12-31"], dove, f"journée de jeu : {giorni}")
+        await g.clock.set_system_time("2026-12-30T20:00:00Z"); verifica(await g.evaluate("Gioco.oggi(CLUB.nom).tra") == "11 ore", dove, "temps avant la prochaine sfida")
+        await g.evaluate("()=>{const p=window.Pont.partita;window.Pont.partita=()=>'gioco';window.__partita();window.Pont.partita=p}"); await attendi(f"!!{dentro}?.querySelector('[data-m=sfida]')"); verifica(await g.evaluate("!document.querySelector('#gioco').hidden"), dove, "l'avis ouvre le jeu"); await g.evaluate("window.retour()")
         await g.clock.set_system_time("2026-12-30T12:00:00Z")
         # Figurine cachée : ni nationalité ni initiales, et rien ne déborde une fois tout découvert.
         await g.evaluate("gioca()"); await attendi(f"!!{dentro}?.querySelector('[data-m=sfida]')")

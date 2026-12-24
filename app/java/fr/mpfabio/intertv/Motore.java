@@ -8,6 +8,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Calendar;
 
 /** Décide quoi faire maintenant, puis règle un seul réveil pour la suite. Tout part de la liste des matchs : rien à rattraper après un redémarrage. */
@@ -43,6 +45,7 @@ final class Motore {
             }
             if (ora < p.t - 2 * MIN) poi = Math.min(poi, p.t - 2 * MIN);
         }
+        poi = Math.min(poi, gioco(c, ora));
         // Sans service (refusé par le téléphone, ou widget seul), le score est relu par réveils espacés.
         if (viva != null && !seguita) {
             if (ora >= viva.t) try { Diretta.controlla(c, viva); } catch (Exception e) { /* prochain réveil */ }
@@ -51,6 +54,22 @@ final class Motore {
         if (widget) poi = Math.min(poi, mezzanotte());
         Vetrina.aggiorna(c);
         sveglia(c, poi == Long.MAX_VALUE ? 0 : Math.max(poi, ora + 20_000L));
+    }
+
+    /** « Chi è? » change de questions à 8 heures, heure de Paris : un avis par jour, jamais plus de douze heures en retard. Rend l'heure du suivant. */
+    private static long gioco(Context c, long ora) {
+        android.content.SharedPreferences r = Avvisi.regole(c);
+        if (!Avvisi.vuole(c, "gioco")) { if (r.contains("giocoDa")) r.edit().remove("giocoDa").commit(); return Long.MAX_VALUE; }
+        // Au moment où l'on active l'avis, la sfida du jour est déjà connue : on commence le lendemain.
+        if (!r.contains("giocoDa")) r.edit().putLong("giocoDa", ora).commit();
+        ZonedDateTime otto = ZonedDateTime.now(ZoneId.of("Europe/Paris")).withHour(8).withMinute(0).withSecond(0).withNano(0);
+        long q = otto.toInstant().toEpochMilli();
+        String oggi = otto.toLocalDate().toString();
+        if (ora >= q && ora < q + 12 * 60 * MIN && q > r.getLong("giocoDa", ora) && !oggi.equals(r.getString("giocoIl", ""))) {
+            r.edit().putString("giocoIl", oggi).commit();
+            Avvisi.gioco(c);
+        }
+        return ora < q ? q : otto.plusDays(1).toInstant().toEpochMilli();
     }
 
     /** Le match qui se joue, va commencer dans deux minutes, ou dont la fin n'a pas été vue. */

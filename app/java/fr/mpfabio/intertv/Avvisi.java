@@ -22,7 +22,7 @@ import org.json.JSONObject;
 /** Réglages des avis et rédaction de chacun d'eux. */
 final class Avvisi {
     static final int DIRETTA = 1;
-    private static final String[] VOCI = {"prima", "formazioni", "gol", "finale"};
+    private static final String[] VOCI = {"prima", "formazioni", "gol", "finale", "gioco"};
 
     private Avvisi() { }
 
@@ -71,6 +71,7 @@ final class Avvisi {
         NotificationChannel d = new NotificationChannel("diretta", "Punteggio in diretta", NotificationManager.IMPORTANCE_LOW);
         d.setShowBadge(false);
         g.createNotificationChannel(d);
+        g.createNotificationChannel(new NotificationChannel("gioco", "Chi è?, la sfida del giorno", NotificationManager.IMPORTANCE_DEFAULT));
         g.deleteNotificationChannel("app");
     }
 
@@ -91,7 +92,7 @@ final class Avvisi {
 
     /** Ajoute le dessin : la petite image à droite du texte, la grande quand l'avis est déplié. */
     private static Notification.Builder disegna(Context c, Notification.Builder b, String[] tinta, boolean noi, String titolo, String sinistra, String destra, int simbolo, String testo) {
-        android.graphics.Bitmap g = Vignetta.grande(c, tinta, noi, Vignetta.su(titolo), Vignetta.su(sinistra), Vignetta.su(destra), simbolo), p = Vignetta.piccola(tinta, noi, simbolo);
+        android.graphics.Bitmap g = Vignetta.grande(c, tinta, noi, Vignetta.su(titolo), Vignetta.su(sinistra), Vignetta.su(destra), simbolo), p = Vignetta.piccola(c, tinta, noi, simbolo);
         if (p != null) b.setLargeIcon(p);
         android.graphics.Bitmap s = Vignetta.striscia(c, tinta, noi, Vignetta.su(titolo), Vignetta.su(sinistra), Vignetta.su(destra), simbolo);
         if (s != null) {
@@ -122,6 +123,18 @@ final class Avvisi {
         String testo = "Tra " + fra + ", " + p.comp() + ". " + (tv == null ? "Canale TV non ancora annunciato." : "In TV: " + tv[0] + ("Confermato".equals(tv[1]) ? "." : " (abituale, da confermare)."));
         inviare(c, "prima" + p.id, disegna(c, base(c, "partite", p.id, duello(c, p) + ", " + ora(p.t), testo), tinta(c, p, nostra(c, p)), true,
             "SI GIOCA!", duello(c, p).replace(" – ", "–"), ora(p.t), Vignetta.OROLOGIO, testo));
+    }
+
+    /** Les couleurs du club, pour un avis qui ne concerne pas un match. */
+    private static String[] nostre(Context c) {
+        String n = Partite.testo(c, "club_nom");
+        return "Inter".equals(n) ? new String[]{"#0a5bd3", "#000000", "r"} : "Milan".equals(n) ? new String[]{"#d8102a", "#000000", "r"} : new String[]{"#86cdf5", "#ffffff", "u"};
+    }
+
+    /** La sfida du jour est là. L'avis de la veille, s'il est resté, est remplacé. */
+    static void gioco(Context c) {
+        String n = Partite.testo(c, "club_nom"), testo = "Cinque nuove domande " + ("Inter".equals(n) ? "sull'Inter" : "Milan".equals(n) ? "sul Milan" : "sulla Lazio") + ". Quante ne indovini?";
+        inviare(c, "gioco", disegna(c, base(c, "gioco", "gioco", "Chi è? La sfida del giorno", testo), nostre(c), true, "CHI È?", "Sfida del giorno", "0/5", Vignetta.FIGURINA, testo).setOnlyAlertOnce(false));
     }
 
     /** Compositions officielles, si la source les a publiées. Rend faux sinon. */
@@ -259,7 +272,7 @@ final class Avvisi {
 
     static void prova(Context c) {
         String n = Partite.testo(c, "club_nom"), testo = "Gli avvisi funzionano. Durante le partite li riceverai così.";
-        String[] t = "Inter".equals(n) ? new String[]{"#0a5bd3", "#000000", "r"} : "Milan".equals(n) ? new String[]{"#d8102a", "#000000", "r"} : new String[]{"#86cdf5", "#ffffff", "u"};
+        String[] t = nostre(c);
         inviare(c, "prova", disegna(c, base(c, "gol", null, "⚽ GOL " + n.toUpperCase(Locale.ITALY) + "!", testo), t, true, "GOL!", "Avviso di prova", "1–0", Vignetta.PALLA, testo).setOnlyAlertOnce(false));
     }
 }

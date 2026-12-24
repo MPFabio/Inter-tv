@@ -13,7 +13,7 @@ import java.util.Random;
 
 /** Les dessins des avis, au trait des animations de l'app : rayures du club, encre, trames de points et lettres d'affiche. */
 final class Vignetta {
-    static final int PALLA = 0, CARTA = 1, ANNULLATA = 2, OROLOGIO = 3;
+    static final int PALLA = 0, CARTA = 1, ANNULLATA = 2, OROLOGIO = 3, FIGURINA = 4;
     private static final int INK = 0xff07080d, ORO = 0xffe0b85c, L = 1000, A = 500;
     private static Typeface lettere;
     private final Canvas k;
@@ -132,8 +132,9 @@ final class Vignetta {
     }
 
     /** La petite image, à droite du texte quand l'avis est replié. */
-    static Bitmap piccola(String[] tinta, boolean nostra, int simbolo) {
+    static Bitmap piccola(Context c, String[] tinta, boolean nostra, int simbolo) {
         try {
+            if (lettere == null) lettere = Typeface.createFromAsset(c.getAssets(), "dela.ttf");
             Bitmap b = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888);
             Vignetta v = new Vignetta(b);
             v.tela(tinta, nostra, 128, 128);
@@ -220,6 +221,7 @@ final class Vignetta {
     private void simbolo(int quale, float x, float y, float r) {
         if (quale == CARTA) { carta(x, y, r); return; }
         if (quale == OROLOGIO) { orologio(x, y, r); return; }
+        if (quale == FIGURINA) { figurina(x, y, r); return; }
         palla(x, y, r);
         if (quale != ANNULLATA) return;
         p.reset(); p.setAntiAlias(true); p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
@@ -251,6 +253,20 @@ final class Vignetta {
         p.setColor(INK); p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(r * .15f);
         k.drawLine(x, y, x, y - r * .5f, p); k.drawLine(x, y, x + r * .36f, y + r * .2f, p);
         p.setStyle(Paint.Style.FILL);
+    }
+
+    /** La figurine cachée de « Chi è? » : une carte de dos derrière, le point d'interrogation devant. */
+    private void figurina(float x, float y, float r) {
+        for (int i = 0; i < 2; i++) {
+            k.save();
+            k.translate(x + (i == 0 ? -r * .2f : r * .1f), y); k.rotate(i == 0 ? -15 : 7);
+            float w = r * .84f, h = r * 1.14f;
+            p.reset(); p.setAntiAlias(true); p.setColor(INK); k.drawRect(-w - r * .1f, -h - r * .1f, w + r * .2f, h + r * .22f, p);
+            p.setColor(Color.WHITE); k.drawRect(-w, -h, w, h, p);
+            p.setColor(i == 0 ? 0xff39415a : INK); k.drawRect(-w + r * .1f, -h + r * .1f, w - r * .1f, h - r * .1f, p);
+            if (i == 1) { p.setTypeface(lettere); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(r * 1.75f); p.setColor(ORO); k.drawText("?", 0, r * .64f, p); }
+            k.restore();
+        }
     }
 
     private void palla(float x, float y, float r) {

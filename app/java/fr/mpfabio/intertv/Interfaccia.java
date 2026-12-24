@@ -20,7 +20,7 @@ import org.json.JSONObject;
  */
 final class Interfaccia {
     /** Augmente quand les pages ont besoin d'une nouvelle app Android ; il faut alors réinstaller. */
-    static final int LIVELLO = 4;
+    static final int LIVELLO = 5;
     /** Version des pages affichées en ce moment ; 0 : celles livrées avec l'app. */
     private static volatile int servita;
 
