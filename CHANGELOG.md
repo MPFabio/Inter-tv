@@ -5,7 +5,7 @@ Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan
 ## Version 1.54, 24 décembre 2026
 
 - « Chi è? » suit la saison : chaque jour, une des cinq questions porte sur un match de l'année (buteur, match à retrouver, composition). Trois nouvelles questions après chaque match.
-- Vidéos : le robot connaît 60 chaînes de clubs européens et cherche lui-même celle des prochains adversaires qui manquent.
+- Vidéos : le robot connaît 66 chaînes de clubs européens et cherche lui-même celle des prochains adversaires qui manquent.
 
 ## Version 1.53, 24 décembre 2026
 
