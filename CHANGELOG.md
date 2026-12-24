@@ -2,6 +2,10 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.46, 24 décembre 2026
+
+- « GOL! » partout, à l'italienne : animations et notifications.
+
 ## Version 1.45, 24 décembre 2026
 
 - Classements : les buts marqués et encaissés s'affichent à côté de la différence.
