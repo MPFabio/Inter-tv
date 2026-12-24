@@ -1,6 +1,6 @@
 """Résumés vidéo officiels : lit les flux publics des chaînes YouTube de chaque club et de la Serie A et complète les videos.json.
 Après un match de coupe d'Europe, lit aussi la chaîne officielle de l'adversaire : elle est souvent visible là où celle du club ne l'est pas."""
-import datetime, html, json, re, sys, urllib.error, urllib.request
+import datetime, functools, html, json, re, sys, time, urllib.error, urllib.request
 
 SERIE_A = "UCBJeMCIeLQos7wacox4hmLQ"
 CLUBS = [("", "inter", {"Inter": "UCvXzEblUa0cfny4HAJ_ZOWw", "Serie A": SERIE_A}), ("lazio/", "lazio", {"S.S. Lazio": "UCVtDCsB0UlIkDn2kjsva3WA", "Serie A": SERIE_A}),
@@ -23,9 +23,17 @@ NOMS = {"110": r"\b(inter|интер|інтер|ίντερ|ինտեր)\b", "112"
 RESUME = re.compile(r"highlight|огляд|обзор|resum|résum|samenvat|összefoglal|στιγμι|zostrih|zhrnut|sestřih|skrót|özet|sintesi|extended|ամփոփ|\d\s?[-–:]\s?\d", re.I)
 AUTRE = re.compile(r"press|conferen|interview|training|preview|pre-?match|women|frauen|vrouwen|v1\b|femen|fémin|\bu-?\d\d\b|youth|tunnel|behind|inside|backstage|aftermovie|\bcam\b|vlog|react|\blive\b|podcast|classic|reveja|trailer", re.I)
 
-def ouvrir(u): return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "inter-tv (usage personnel)"}), timeout=30).read().decode("utf-8")
+def ouvrir(u):
+    """Lit une adresse. Une panne passagère du serveur (5xx, réseau) a droit à deux nouvelles tentatives."""
+    for pause in (8, 25, None):
+        try: return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "inter-tv (usage personnel)"}), timeout=30).read().decode("utf-8")
+        except OSError as e:
+            if pause is None or getattr(e, "code", 500) < 500: raise
+            time.sleep(pause)
+@functools.lru_cache(None)
+def rss(ident): return ouvrir("https://www.youtube.com/feeds/videos.xml?channel_id=" + ident)
 def flux(ident):
-    x = ouvrir("https://www.youtube.com/feeds/videos.xml?channel_id=" + ident)
+    x = rss(ident)
     for e in re.findall(r"<entry>(.*?)</entry>", x, re.S): yield "/shorts/" in e, lambda b, e=e: html.unescape(re.search(rf"<{b}>(.*?)</{b}>", e, re.S)[1])
 
 def integrable(i):
@@ -59,8 +67,7 @@ def ancienne(t, annee):
     return False
 
 def lire(chaine, ident, club):
-    q = urllib.request.Request("https://www.youtube.com/feeds/videos.xml?channel_id=" + ident, headers={"User-Agent": "inter-tv (usage personnel)"})
-    x = urllib.request.urlopen(q, timeout=30).read().decode("utf-8")
+    x = rss(ident)
     for e in re.findall(r"<entry>(.*?)</entry>", x, re.S):
         g = lambda b: html.unescape(re.search(rf"<{b}>(.*?)</{b}>", e, re.S)[1])
         t = g("title")
