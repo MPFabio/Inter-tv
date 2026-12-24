@@ -150,3 +150,6 @@ table td:last-child b{font:400 15px/1 Dela,sans-serif}.nous td{font-weight:600}.
 .k-annullato .fatto>span>b{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#ff4356}.k-cambio .esce+b{margin-top:6px}.mossa .esce{font-size:14px;color:var(--gris)}.k-cambio .fatto>span>*:before{content:"▲";font-size:.72em;color:var(--su);margin-right:5px}.k-cambio .fatto>span>.esce:before{content:"▼";color:var(--giu)}.k-cambio .fatto b,.mossa .fatto b.s{font:700 17px/1.15 Condensed}.mossa:is(.k-gol,.k-rigore,.k-autogol) .fatto b.s{font-size:19px}.k-cambio .fatto b.xs{font-size:14.5px;letter-spacing:-.02em}
 .mia.k-cambio .fatto>span>*:before{filter:brightness(1.25)}
 .tempo{position:relative;text-align:center;font:400 13px/1 Dela,sans-serif;text-transform:uppercase;color:var(--or);padding:5px 0}.tempo span{background:var(--noir);padding:3px 10px}
+
+.ligne .m>.vin>span{font-weight:600}.ligne .m>.vin b,.ris .vin{background:var(--oro);color:#07080d;box-shadow:0 0 0 2px #07080d}.ligne .m b{min-width:26px;padding:3px 0;text-align:center}.ligne .m>.vin,.ligne .m>.perd{padding:2px 0}.ligne .m>.perd{opacity:.72}
+.ris{display:flex;align-items:center;gap:5px}.ris span{min-width:26px;padding:3px 0;text-align:center}.ris i{font-style:normal;color:var(--gris)}.vinc{font-weight:600}.ris .perd{opacity:.8}
