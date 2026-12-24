@@ -2,6 +2,10 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.59, 24 décembre 2026
+
+- Un seul fichier par app à télécharger : les copies sous l'ancien nom « Inter-tv » et « Lazio-tv » ne sont plus publiées.
+
 ## Version 1.58, 24 décembre 2026
 
 - Sécurité : règles de page plus strictes, scores et classements nettoyés avant affichage, contrôles séparés de la signature des apps.
