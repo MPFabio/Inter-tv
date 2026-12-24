@@ -153,3 +153,5 @@ table td:last-child b{font:400 15px/1 Dela,sans-serif}.nous td{font-weight:600}.
 
 .ligne .m>.vin>span{font-weight:600}.ligne .m>.vin b,.ris .vin{background:var(--oro);color:#07080d;box-shadow:0 0 0 2px #07080d}.ligne .m b{min-width:26px;padding:3px 0;text-align:center}.ligne .m>.vin,.ligne .m>.perd{padding:2px 0}.ligne .m>.perd{opacity:.72}
 .ris{display:flex;align-items:center;gap:5px}.ris span{min-width:26px;padding:3px 0;text-align:center}.ris i{font-style:normal;color:var(--gris)}.vinc{font-weight:600}.ris .perd{opacity:.8}
+.gfs{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:372px){.dr{display:none}}

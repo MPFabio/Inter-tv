@@ -2,6 +2,10 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.45, 24 décembre 2026
+
+- Classements : les buts marqués et encaissés s'affichent à côté de la différence.
+
 ## Version 1.44, 24 décembre 2026
 
 - Liste des matchs : le score doré suffit à montrer le gagnant, la lettre V, N ou P disparaît.
