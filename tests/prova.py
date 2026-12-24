@@ -25,6 +25,14 @@ def domande(club, nome):
             k = json.dumps([q["t"], q["s"][q["k"]], q.get("m"), q.get("u"), q.get("r") if q["t"] == "descr" else q["c"] if q["t"] == "primato" else ""]); doppie += k in viste; viste.add(k)
     verifica(len(d["G"]) > 300, nome, f"{len(d['G'])} journées de jeu"); verifica(not (rotte or doppie or giorni), nome, f"questions : {rotte} cassées, {doppie} en double, {giorni} journées mal composées")
 
+def stagione(club, nome):
+    """Les questions de la saison, écrites par stagione.py."""
+    d = json.loads(apri(("" if club == "inter" else club + "/") + "stagione.json")); rotte = 0
+    for q in d["Q"]:
+        buco = d["U"][q["u"]][4][q["b"][0]][q["b"][1]][0] if "u" in q else ""
+        rotte += len(set(q["s"])) != 5 or not 0 <= q["k"] < 5 or ("x" in q and q["s"][q["k"]] != d["F"][q["x"]][0]) or buco not in q["s"][q["k"]] or ("m" in q and len(d["M"][q["m"]]) != 7)
+    verifica(not rotte and len({q["i"] for q in d["Q"]}) == len(d["Q"]), nome, f"questions de la saison : {rotte} cassées"); return {q["i"]: q["t"] for q in d["Q"]}
+
 def sito(nome):
     """Un flux de news inventé."""
     return "<rss><channel>" + "".join(f"<item><title>{nome}, titolo di prova numero {i} con parole piuttosto lunghe</title><link>https://prova.it/{nome.replace(' ', '')}/{i}</link><pubDate>Wed, 23 Dec 2026 {9 - i % 9:02}:{i % 60:02}:00 +0000</pubDate></item>" for i in range(12)) + "</channel></rss>"
@@ -50,13 +58,13 @@ async def prova(p, club, porta):
     siti.update({u: n for _, n, u in re.findall(r"""\[(['"])(.+?)\1,'(https://[^']+)'\]""", apri(f"app/clubs/{club}/club.js"))})
 
     def leggi(u):
-        for f in ("rosa.json", "guide.json", "videos.json", "habituels.json"):
+        for f in ("rosa.json", "guide.json", "videos.json", "habituels.json", "stagione.json"):
             if u.endswith(f): return apri(f if f == "habituels.json" else k + f)
         if u in siti: return sito(siti[u])
         r = PARTITE.get(u.replace("https://site.api.espn.com/apis/", ""))
         return None if r is None else json.dumps(r)
 
-    b = await p.chromium.launch(); domande(club, nome)
+    b = await p.chromium.launch(); domande(club, nome); nuove = stagione(club, nome)
     for largo in (390, 340):
         dove = f"{nome} {largo}"; x = await b.new_context(viewport={"width": largo, "height": 780}, timezone_id="Europe/Paris", locale="it-IT"); g = await x.new_page(); g.set_default_timeout(10000); js = []
         g.on("pageerror", lambda e: js.append(str(e)))
@@ -104,6 +112,19 @@ async def prova(p, club, porta):
         verifica(await g.evaluate("window.retour();window.retour();document.querySelector('#gioco').hidden"), dove, "retour depuis le jeu")
         verifica(await g.evaluate("Gioco.oggi(CLUB.nom).fatta"), dove, "sfida notée comme jouée")
         await g.clock.set_system_time("2026-12-24T12:00:00Z"); verifica(not await g.evaluate("Gioco.oggi(CLUB.nom).fatta"), dove, "nouvelle sfida le lendemain")
+        # Chaque jour, une question de la saison tant qu'il en reste, jamais deux fois la même.
+        if nuove:
+            viste = []
+            for giorno in range(24, 28):
+                await g.clock.set_system_time(f"2026-12-{giorno}T12:00:00Z"); await g.evaluate("gioca()"); await attendi(f"!!{dentro}?.querySelector('[data-m=sfida]')")
+                await g.evaluate(f"{dentro}.querySelector('[data-m=sfida]').click()"); tipi = []; quante = 0; c = await g.evaluate("JSON.parse(localStorage.getItem('chie'))[CLUB.nom].corso.s"); viste.append(c)
+                for n in range(5):
+                    d = await g.evaluate("({t:Gioco.stato.d.tipo,s:Gioco.dati.sta.includes(Gioco.stato.Q[Gioco.stato.n])?Gioco.stato.Q[Gioco.stato.n].i:'',x:!Gioco.stato.d.x||!!Gioco.stato.d.x.n})"); tipi.append(d["t"]); quante += bool(d["s"])
+                    if d["s"]: verifica(d["s"] == c and nuove.get(c) == d["t"] and d["x"], dove, f"question de la saison {c} : {d}")
+                    verifica(await g.evaluate(f"[...{dentro}.querySelectorAll('.testa,.scheda,.testo,.nome,.prato')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"), dove, f"question {d['s'] or d['t']} déborde")
+                    await g.evaluate(f"{dentro}.querySelectorAll('.nome')[Gioco.stato.d.giusta].click()"); await attendi(f"!!{dentro}.querySelector('.foglio .avanti')"); await g.evaluate(f"{dentro}.querySelector('.foglio .avanti').click()")
+                verifica(len(set(tipi)) == 5 and quante == 1, dove, f"types du jour avec la saison : {tipi}, {quante} de la saison"); await g.evaluate("window.retour();window.retour()")
+            verifica(len({v for v in viste if v}) == min(4, len(nuove) - 1), dove, f"questions de la saison : {viste}")
         # Sans réseau, l'app garde ses dernières données.
         await g.add_init_script("window.FUORI=true"); await pagina(); await g.wait_for_timeout(1200); verifica(await g.query_selector(".affiche"), dove, "Home sans réseau")
         verifica(not js, dove, f"erreurs dans la page : {js[:3]}"); await x.close(); print(dove, "controllato")

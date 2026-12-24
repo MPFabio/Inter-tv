@@ -24,6 +24,8 @@ Android 8 ou plus récent. Les versions suivantes s'installent depuis l'applicat
 - `app/assets` : l'interface commune. `app/clubs` : ce qui est propre à chaque club (couleurs, sites, chaînes, icône). `app/java` : l'enveloppe Android. Chaque modification publiée sur `main` fabrique une nouvelle version des trois applications, dont les notes viennent de `CHANGELOG.md`.
 - Essai du guide : `python guide.py tests/feeds.json /tmp/guide`.
 
+Questions de la saison : `stagione.py` ajoute chaque jour à `stagione.json` les questions de « Chi è? » tirées des derniers matchs (ESPN).
+
 Veille : GitHub saute parfois des passages programmés ; `veille.py` relance tout robot dont les données sont trop anciennes.
 
 Effectifs : `rosa.py` réunit les statistiques d'ESPN et les prêts listés par [Wikipédia](https://en.wikipedia.org) (CC BY-SA 4.0) et les valeurs marchandes de [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) (CC0, base arrêtée en juin 2026). Les révisions suivantes de Transfermarkt sont relevées dans la presse et notées dans `valori.json` (mois, joueur, millions d'euros, sources) ; la plus récente l'emporte. Les suspensions sont calculées d'après les cartons de chaque match et les règles de la compétition ; la décision du juge sportif fait foi.
