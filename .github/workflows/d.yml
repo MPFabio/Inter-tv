@@ -1,0 +1,15 @@
+name: d
+on: {push: {branches: [diag]}}
+permissions: {contents: write}
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright==1.63.0 && playwright install --with-deps webkit >/dev/null 2>&1
+      - run: |
+          mkdir -p foto; python3 tests/prova_web.py webkit foto > esito.txt 2>&1 || true
+          python3 web/costruisci.py /tmp/sito 1; (cd /tmp/sito && python3 -m http.server 8340 >/dev/null 2>&1 &) ; sleep 2; python3 reale.py > reale.txt 2>&1 || true
+          git config user.name MPFabio; git config user.email 128690691+MPFabio@users.noreply.github.com
+          git add -f foto esito.txt reale.txt; git commit -qm "Résultat"; git push -q origin HEAD:diag
