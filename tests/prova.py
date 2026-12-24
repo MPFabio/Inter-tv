@@ -104,6 +104,10 @@ async def prova(p, club, porta):
         verifica(len(l) > 10 and l == sorted(l, reverse=True) and all(3 <= v <= 10 for v in l), dove, f"moyennes : {l}")
         for r in "MG":
             await g.evaluate("r=>{E.gio=D.rosa.v.g.filter(g=>g.r===r&&mediaVoto(g))[0].id;rendre()}", r); verifica(await g.evaluate("document.querySelectorAll('.barre7 span').length>2&&document.querySelectorAll('.voce3').length>3"), dove, f"fiche avec notes ({r})"); await stretta("fiche avec notes")
+        # Chaque tri a sa propre fiche : notes, valeur ou saison.
+        for o, c, no in (("voto", ".barre7", ".curva,table"), ("v", ".curva", ".barre7,table"), ("g", "table", ".barre7,.curva")):
+            await g.evaluate("o=>{E.ordine=o;E.gio=D.rosa.v.g.find(g=>g.r!=='G'&&mediaVoto(g)&&g.vs?.length>2&&somma(g,'g')).id;rendre()}", o); q = await g.evaluate("([a,b])=>[document.querySelectorAll('.scheda '+a).length,document.querySelectorAll(b.split(',').map(x=>'.scheda '+x).join()).length]", [c, no]); verifica(q[0] > 0 and not q[1], dove, f"fiche du tri {o} : {q}"); await stretta("fiche " + o)
+        verifica("Variazione" not in await g.inner_text("#vue") and "Valutazione" in await g.inner_text("#vue"), dove, "onglets de l'effectif")
         await g.evaluate("E.ordine='r';E.gio=''")
         # Les avis se règlent.
         await g.evaluate("aller('accueil')"); await g.click("[data-attiva]"); await g.wait_for_timeout(300); verifica('"on":true' in "".join(await g.evaluate("LOG")).replace(" ", ""), dove, "avis activés")
