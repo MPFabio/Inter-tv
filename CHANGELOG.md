@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.44, 24 décembre 2026
+
+- Liste des matchs : le score doré suffit à montrer le gagnant, la lettre V, N ou P disparaît.
+- Calendrier : jeudi s'écrit G, en italien.
+
 ## Version 1.43, 24 décembre 2026
 
 - Buteurs et passeurs : un filtre par compétition, comme pour les tours de la Coupe d'Italie. Les buteurs de la Coupe d'Italie sont ajoutés.
