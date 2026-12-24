@@ -111,6 +111,26 @@ async def prova(p, club, porta):
         verifica(len(l) > 10 and l == sorted(l, key=lambda x: (-x[0], -x[1])), dove, f"présences puis minutes : {l[:8]}")
         verifica("Variazione" not in await g.inner_text("#vue") and "Valutazione" in await g.inner_text("#vue"), dove, "onglets de l'effectif")
         await g.evaluate("E.ordine='r';E.gio=''")
+        # Notizie par sujet : chaque titre va dans la bonne rubrique, et l'onglet ne montre que les siens.
+        casi = [["Calciomercato, chieste informazioni per il centrale", "mercato"], ["Rinnovo in vista: la firma si avvicina", "mercato"], ["Le pagelle della partita: super Rossi", "partite"], ["Rossi arbitrerà la sfida: i precedenti", "partite"],
+                ["Infortunio Rossi, i tempi di recupero", "infortuni"], ["Rossi: “Siamo un grande gruppo”", "interviste"], ["Primavera, vittoria nel derby", "giovani"], ["Rossi non si ferma più: destino incrociato con il capitano", ""], ["Calendario, date e guida tv", ""]]
+        temi = await g.evaluate("l=>l.map(([t])=>TEMI.filter(x=>temaDi({t,u:'https://esempio.it/news/a/'},x[0])).map(x=>x[0]).join())", casi); verifica(temi == [c[1] for c in casi], dove, f"sujets : {temi}")
+        await g.evaluate("l=>{window.__n=D.news.v;D.news.v=l.map(([t],i)=>({s:SITES[i%SITES.length][0],t,u:'https://esempio.it/news/'+i,d:Date.now()-i*36e5,i:''}));D.news.t++;E.site='';aller('news')}", casi)
+        verifica(await g.evaluate("(()=>{const b=[...document.querySelectorAll('[data-site]')].map(x=>x.dataset.site);return TEMI.every(t=>b.includes(t[0]))&&!SITES.some(s=>b.includes(s[0]))})()"), dove, "filtres par sujet, plus par site"); await stretta("news par sujet")
+        for q in ("mercato", "partite", "infortuni", "interviste", "giovani"):
+            await g.evaluate("k=>{E.site=k;rendre()}", q); n = await g.evaluate("[...document.querySelectorAll('#vue .art b')].map(b=>b.textContent)"); verifica(sorted(n) == sorted(c[0] for c in casi if c[1] == q), dove, f"rubrique {q} : {n}")
+        await g.evaluate("E.site='VecchioSito';rendre()"); verifica(await g.evaluate("E.site===''"), dove, "ancien filtre par site oublié")
+        # Notizie d'un joueur : le bon Rossi seulement, et le lien vers la recherche.
+        rosa = [{"nome": "Mario Rossi", "s": {"a": {"p": 9}}}, {"nome": "Luca Rossi", "s": {}}, {"nome": "Çağlar Bìanchi", "s": {}}]
+        chi = await g.evaluate("([r,l])=>r.map(g=>{const q=parlaDi(g,r);return l.map(t=>q({t})?1:0).join('')})", [rosa, ["Rossi decisivo", "Luca Rossi in prestito", "Sebastiano Bianchi segna", "Caglar Bianchi segna", "Bianchini in gol", "Infortunio Bianchi"]]); verifica(chi == ["100000", "010000", "000101"], dove, f"articles par joueur : {chi}")
+        await g.evaluate("()=>{const x=D.rosa.v.g.find(g=>g.r==='M'&&g.v);D.news.v=[1,2,3,4,5,6].map(i=>({s:SITES[0][0],t:chiaveDi(x,D.rosa.v.g)+' numero '+i+' '+'abcdef'[i]+'zzz',u:'https://esempio.it/g/'+i,d:Date.now()-i*36e6,i:''}));D.news.t++;E.ordine='r';E.gio=x.id;aller('rosa')}")
+        verifica(await g.evaluate("document.querySelectorAll('.scheda .art').length") == 4, dove, "quatre articles dans la fiche"); await stretta("news d'un joueur")
+        await g.evaluate("document.querySelector('.scheda .art').click()"); verifica(await g.evaluate("!!E.art&&window.retour()&&E.vue==='rosa'&&!!E.gio"), dove, "retour de l'article à la fiche")
+        await g.evaluate("document.querySelector('[data-parla]').click()"); verifica(await g.evaluate("E.vue==='news'&&document.querySelectorAll('#vue .art').length===6"), dove, "toutes les news du joueur")
+        await g.evaluate("()=>{D.news.v=window.__n;D.news.t++;E.q=document.querySelector('#q').value='';E.gio='';E.site='';aller('accueil')}")
+        # L'arbitre dans la fiche du match, avant et après.
+        for stato in ("pre", "post"):
+            n = await g.evaluate("s=>{const m=M().filter(m=>m.etat===s).at(s==='pre'?0:-1);D.arbitri={t:Date.now(),v:{[m.id]:'Mario <b>Rossi'}};E.detail=m.id;E.resume={id:m.id,faits:[],stats:[],compo:[]};rendre();const t=document.querySelector('#vue').innerText;E.detail=null;return t}", stato); verifica("Arbitro" in n and "Mario <b>Rossi" in n, dove, f"arbitre ({stato})")
         # Un texte piégé venu d'une source reste du texte, dans chaque rubrique.
         sporchi = await g.evaluate("""()=>{const v='<img src=x class=trappola onerror=alert(1)>',copia=JSON.stringify([D.matchs.v,D.news?.v,D.sa?.v,D.rosa.v]),sporca=o=>{for(const k in o)if(o[k]&&typeof o[k]==='object')sporca(o[k]);else if(['n','t','nome','lieu','j','tv','club'].includes(k)&&typeof o[k]==='string')o[k]=v};
           [D.matchs.v,D.news?.v,D.sa?.v,D.rosa.v.g].forEach(o=>o&&sporca(o));const l=[];for(const x of ['accueil','news','tv','matchs','classements','rosa'])try{aller(x);if(document.querySelector('.trappola'))l.push(x)}catch(e){l.push(x+' '+e.message)}

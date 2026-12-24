@@ -36,7 +36,7 @@ const json=async u=>JSON.parse(await lire(u));
 const D={};
 // Coupes d'Europe : aucune n'est fixée d'avance, l'app regarde chaque jour où le club est engagé.
 const EUROPE=['uefa.champions','uefa.europa','uefa.europa.conf'],QUALIF=EUROPE.map(l=>l+'_qual');
-const CLES=['matchs','sa','sonde','europe',...EUROPE,'coppa','stats','news','guide','hab','videos','rosa','stagione','voti','teste'];
+const CLES=['matchs','sa','sonde','europe',...EUROPE,'coppa','stats','news','guide','hab','videos','rosa','stagione','voti','teste','arbitri'];
 for(const k of CLES)try{const v=JSON.parse(localStorage.getItem('d_'+k));if(v)D[k]=v}catch(e){}
 // Si la liste des sites a changé (mise à jour de l'app), les news en mémoire sont à recharger tout de suite.
 try{const s=SITES.join()+' 2';if(localStorage.getItem('sites')!==s){if(D.news){D.news.t=0;(D.news.v||[]).forEach(a=>delete a.c)}localStorage.setItem('sites',s)}}catch(e){}
@@ -90,6 +90,7 @@ const VOULU=/highlight|sintesi|\bgol\b|\bgoals?\b|\d+\s?[-–]\s?\d+/i,EXCLU=/wo
 const ancienne=v=>[...v.t.matchAll(/\b((?:19|20)?\d\d)\/(\d\d)\b/g)].some(([,a,b])=>{const n=+a+(a.length===2?2000:0),e=new Date(v.d).getFullYear()-n;return(n+1)%100===+b&&e!==0&&e!==1});
 if(D.rosa&&!D.rosa.v.p)D.rosa.t=0;
 async function chargerRosa(){const r=JSON.parse(await lire(DEPOT+CLUB.dossier+'rosa.json'));if(!r.g?.length)throw Error('vide');garder('rosa',r)}
+async function chargerArbitri(){const r=JSON.parse(await lire(DEPOT+'arbitri.json'));if(!r.M)throw Error('vide');garder('arbitri',r.M)}
 async function chargerVoti(){const r=JSON.parse(await lire(DEPOT+CLUB.dossier+'voti.json'));if(!r.P)throw Error('vide');garder('voti',r)}
 async function chargerStagione(){const r=JSON.parse(await lire(DEPOT+CLUB.dossier+'stagione.json'));if(!r.Q)throw Error('vide');garder('stagione',r)}
 async function chargerVideos(){const t=new Map((D.videos?.v||[]).map(v=>[v.id,v]));const r=await Promise.allSettled([(async()=>JSON.parse(await lire(DEPOT+CLUB.dossier+'videos.json')))(),
@@ -159,6 +160,22 @@ const mots=t=>new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 function regrouper(l){const g=[];for(const a of l){const m=mots(a.t);let x=null;for(let i=g.length-1;i>=0&&g[i].d-a.d<288e5&&!x;i--){const y=g[i];if(y.s!==a.s&&!y.plus.some(p=>p.s===a.s)&&(()=>{let c=0;for(const w of m)if(y.m.has(w))c++;return c>=3&&c/Math.min(m.size,y.m.size)>=.55})())x=y}
  if(x){x.plus.push({s:a.s,u:a.u});if(!x.i)x.i=a.i}else g.push({...a,m,plus:[]})}return g.map(({m,...a})=>a)}
 const ARCHIVE=BRUT+'/donnees/'+CLUB.nom.toLowerCase()+'/',propre=a=>({...a,u:https(a.u),d:a.d*1000,i:senzaEmoji(https(a.i))});
+// --- sujets et joueurs des articles ---
+/** Le sujet d'un article, d'après son titre et la rubrique que le site met dans l'adresse. Un article peut avoir deux sujets. */
+const TEMI=[['mercato','Mercato',/calciomercat|mercato\b|trattativ|\bofferta\b|\bofferte\b|cession|acquist|\bprestito\b|rinnov|riscatt|clausola|\bin uscita\b|\bin entrata\b|\bobiettivo\b.*\b(difesa|attacco|gennaio)|pretendent|svincolat|visite mediche|sessione invernale|nel mirino|parametro zero|(chiest|chiesto).{0,3} informazioni|blindare|a caccia d(i|el) (un |una )?(sostitut|difensor|attaccant|centrocampist|portier|terzin)|caccia al(l'|l’| )?(centrale|difensore|attaccante|centrocampista|portiere|terzino|bomber)|scambio|sondaggio|\bpiace\b|sul piede di partenza|valuta(zione)? .*milion/i,/\/(calcio)?mercato|calciomercato-/],
+ ['partite','Partite',/pagell|\bformazion|moviola|arbitr[oa]\b|arbitrer|highlight|tabellin|convocat|diretta|dove veder|precedent|ballottagg|\btitolar[ei]\b|rifinitura|sintesi|biglietti|\bVAR\b|cronaca|\b\d-\d\b/i,/\/(pagelle|partite|match|moviola|le-partite)/],
+ ['infortuni','Infortuni',/infortun|lesion|infermeri|affaticament|\bstiramento|risonanza|esami strumentali|distorsion|rientr[oa] in gruppo|torna in gruppo|\bin gruppo\b|lavoro (a parte|differenziato|personalizzato)|\bstop per\b|tempi di recupero|out per|ai box|forfait|\bcrociato|operazione al|frattura|problem[ai] (muscolar|al |alla )|prossimo al rientro|rientro anticipato|in dubbio per|tempi di recupero|in ansia per|contusion|le condizioni di|(?<!non )si ferma (di nuovo|ancora)?(per|in allenamento)/i,/^\/infortun/],
+ ['interviste','Interviste',/^[^:«“"]{2,70}: ?[«“"‘]|conferenza|intervist|esclusiva|\bai microfoni\b|parole di/i,/\/(interviste|esclusiv|hanno-detto|le-interviste)|intervista|esclusiva/],
+ ['giovani','Giovani e donne',/primavera|under ?-?\d\d|\bu ?(15|16|17|18|19|20|21|23)\b|giovanil|futuro\b.*serie d|\bwomen\b|femminil/i,/\/(primavera|giovanili|settore-giovanile|femminile|women|inter-women|lazio-women|under)/]];
+const parte=a=>{try{return new URL(a.u).pathname.toLowerCase()}catch(e){return''}},temaDi=(a,k)=>{if(/partners-commerciali|scommesse/.test(parte(a)))return false;const x=TEMI.find(t=>t[0]===k);return!!x&&(x[2].test(a.t)||x[3].test(parte(a)))};
+/** Les articles qui parlent d'un joueur : son nom de famille dans le titre. S'il est partagé, il revient au plus utilisé, les autres ont besoin de leur prénom ; un autre prénom devant le nom écarte l'article (« Sebastiano Esposito »). */
+const semplice=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/ø/g,'o').replace(/đ/g,'d').replace(/ı/g,'i'),parti=n=>semplice(n).split(/[ -]+/).filter(x=>x.length>2);
+const PRIMI=new Set('Sebastiano Seba Salvatore Khephren Lorenzo Marco Andrea Alessandro Matteo Luca Simone Federico Francesco Giovanni Giuseppe Antonio Roberto Paolo Davide Daniele Stefano Riccardo Filippo Nicola Mario Carlo Luigi Fabio Mattia Tommaso Diego Pedro Juan Jose Luis Carlos David Thomas Lucas Kevin Daniel'.split(' '));
+function parlaDi(g,rosa){const io=parti(g.nome),cog=io.at(-1),pres=x=>Object.values(x.s||{}).reduce((n,s)=>n+(s.p||0),0),omonimi=rosa.filter(x=>x!==g&&parti(x.nome).at(-1)===cog),primo=omonimi.every(x=>pres(x)<pres(g)),tuoi=new Set(omonimi.flatMap(x=>parti(x.nome).slice(0,-1)));
+ const suo=omonimi.length?new RegExp(`(?<!\\p{L})(${io.slice(0,-1).join('|')||cog})(?!\\p{L})`,'u'):null,q=new RegExp(`(?:(\\p{Lu}\\p{Ll}+) )?(?<![\\p{L}-])${cog}(?!\\p{L})`,'gu');
+ return a=>{const t=semplice(a.t);if(suo?.test(t))return true;if(omonimi.length&&!primo)return false;for(const m of t.matchAll(q))if(!m[1]||io.includes(m[1])||!PRIMI.has(m[1])&&!tuoi.has(m[1]))return true;return false}}
+/** Le mot à chercher pour retrouver tous ses articles. */
+const chiaveDi=(g,rosa)=>{const io=parti(g.nome);return rosa.some(x=>x!==g&&parti(x.nome).at(-1)===io.at(-1))?io[0]:io.at(-1)};
 const pannes=new Set(),SEMAINE=7*864e5;let archive=0;
 async function chargerNews(){const r=await Promise.allSettled(SITES.map(async([s,u])=>articles(s,await lire(u))));pannes.clear();
  const noms=SITES.map(s=>s[0]),vieux=(D.news?.v||[]).filter(a=>noms.includes(a.s));const l=r.flatMap((x,i)=>{if(x.status==='fulfilled')return x.value;pannes.add(noms[i]);return[]}).concat(vieux);

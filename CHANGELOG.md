@@ -2,6 +2,12 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.62, 24 décembre 2026
+
+- Notizie : les filtres par site laissent place à des sujets, Mercato, Partite, Infortuni, Interviste, Giovani e donne.
+- Rosa : les derniers articles sur un joueur dans sa fiche, avec un lien vers toutes ses news.
+- Partite : le nom de l'arbitre, dès que la presse annonce la désignation.
+
 ## Version 1.61, 24 décembre 2026
 
 - « Chi è? », figurine cachée : la nationalité est remplacée par les matchs et les buts du joueur avec le club.
