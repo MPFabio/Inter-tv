@@ -175,9 +175,9 @@ const V={
 accueil(){const l=M(),vif=enCours(),fini=l.filter(m=>m.etat==='post'&&!reporte(m)),der=fini.at(-1),av=l.filter(m=>m.etat==='pre'&&m!==vif&&!reporte(m)&&Date.parse(m.date)>Date.now()),recent=der&&Date.now()-Date.parse(der.date)<18*36e5,h=vif||(recent?der:av[0]);
  if(!h)return bandeau()+vide('matchs','Nessuna partita in programma.');const suite=av.filter(m=>m!==h).slice(0,3),passate=fini.filter(m=>m!==h).slice(-4).reverse(),rec=fini.slice(-3).reverse(),mv=rec.find(x=>videosDe(x).length),pre=h.etat==='pre',ass=pre?caselleAssenti(h):null,g=D.news?groupes().slice(0,5):[];
  for(const x of rec)verifica(videosDe(x,1));const fv=mv?videosDe(mv).filter(nota):[];
- return`<div class="arena">${affiche(h)}</div>`+bandeau()+invito()+'<div class="mosaico">'
+ return`<div class="arena">${affiche(h)}</div>`+bandeau()+invito()+'<div class="mosaico">'+(h.etat==='in'?'':cartaGioco())
  +(h.etat!=='post'?casellaTv(h,pre?!ass||ass.larga:!provvisoria(h)):'')+(ass?ass.html:'')+(h.etat==='in'?(provvisoria(h)||'')+cronaca(h):'')
- +(h.etat!=='pre'?`<button class="casella invita" data-match="${h.id}">Formazioni e statistiche</button>`:'')+(h.etat==='in'?'':podio()+cartaGioco())
+ +(h.etat!=='pre'?`<button class="casella invita" data-match="${h.id}">Formazioni e statistiche</button>`:'')+(h.etat==='in'?cartaGioco():podio())
  +(fv.length?filmato(fv[0],mv)+fv.slice(1,2).map(v=>`<div class="casella stretta">${video(v,mv)}</div>`).join(''):'')
  +(suite.length?`<section class="casella"><h2>Prossime partite</h2>${suite.map(ligne).join('')}</section>`:'')+(passate.length?`<section class="casella"><h2>Ultimi risultati</h2>${passate.map(ligne).join('')}</section>`:'')
  +(g.length?(g[0].i?lien(g[0],'casella une',image(g[0])+`<span><b>${esc(g[0].t)}</b>${signature(g[0])}</span>`):'')+`<section class="casella stretta">${g.slice(g[0].i?1:0).map(article).join('')}<button class="lien" data-aller="news">Tutte le notizie</button></section>`:`<section class="casella">${vide('news','')}</section>`)+'</div>'},
