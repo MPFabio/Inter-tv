@@ -134,6 +134,16 @@ async def prova(p, club, porta):
         verifica(await g.evaluate("window.retour();window.retour();document.querySelector('#gioco').hidden"), dove, "retour depuis le jeu")
         verifica(await g.evaluate("Gioco.oggi(CLUB.nom).fatta"), dove, "sfida notée comme jouée")
         await g.clock.set_system_time("2026-12-24T12:00:00Z"); verifica(not await g.evaluate("Gioco.oggi(CLUB.nom).fatta"), dove, "nouvelle sfida le lendemain")
+        await g.clock.set_system_time("2026-12-30T12:00:00Z")
+        # Figurine cachée : la nationale ne vient qu'après les clubs, et rien ne déborde une fois tout découvert.
+        await g.evaluate("gioca()"); await attendi(f"!!{dentro}?.querySelector('[data-m=sfida]')")
+        await g.evaluate("()=>{window.__m=localStorage.getItem('chie');const l=Gioco.dati.G,k=l.findIndex(q=>q.some(z=>z.t==='coperta'&&z.a.length===5)),q=l[k].find(z=>z.t==='coperta'&&z.a.length===5);Gioco.dati.G=l.map(()=>[q,...l[k].filter(z=>z!==q)]);Gioco.dati.sta=[]}")
+        await g.evaluate(f"{dentro}.querySelector('[data-m=sfida]').click()")
+        while await g.evaluate(f"!!{dentro}.querySelector('.scopri')"): await g.evaluate(f"{dentro}.querySelector('.scopri').click()")
+        indizi = await g.evaluate(f"[...{dentro}.querySelectorAll('.aiuti small')].map(e=>e.textContent)"); verifica(indizi == ["Nato nel", "Ha giocato anche", "Più partite", "Nazionale"], dove, f"ordre des indices : {indizi}")
+        await g.wait_for_timeout(1200)
+        verifica(await g.evaluate(f"(()=>{{const c={dentro}.querySelector('.carta').getBoundingClientRect();return[...{dentro}.querySelectorAll('.aiuti b')].every(b=>{{const r=document.createRange();r.selectNodeContents(b);const q=r.getBoundingClientRect();return q.right<=innerWidth-12&&(q.bottom<=c.top+6||q.right<=c.left+6)}})}})()"), dove, "indices sous la figurine")
+        await g.evaluate("window.retour();window.retour();window.__m===null?localStorage.removeItem('chie'):localStorage.setItem('chie',window.__m)")
         # Chaque jour, une question de la saison tant qu'il en reste, jamais deux fois la même.
         if nuove:
             viste = []
@@ -141,10 +151,12 @@ async def prova(p, club, porta):
                 await g.clock.set_system_time(f"2026-12-{giorno}T12:00:00Z"); await g.evaluate("gioca()"); await attendi(f"!!{dentro}?.querySelector('[data-m=sfida]')")
                 await g.evaluate(f"{dentro}.querySelector('[data-m=sfida]').click()"); tipi = []; quante = 0; c = await g.evaluate("JSON.parse(localStorage.getItem('chie'))[CLUB.nom].corso.s"); viste.append(c)
                 for n in range(5):
+                    await g.evaluate("rendre()")  # l'accueil se met à jour derrière le jeu
                     d = await g.evaluate("({t:Gioco.stato.d.tipo,s:Gioco.dati.sta.includes(Gioco.stato.Q[Gioco.stato.n])?Gioco.stato.Q[Gioco.stato.n].i:'',x:!Gioco.stato.d.x||!!Gioco.stato.d.x.n})"); tipi.append(d["t"]); quante += bool(d["s"])
                     if d["s"]: verifica(d["s"] == c and nuove.get(c) == d["t"] and d["x"], dove, f"question de la saison {c} : {d}")
                     verifica(await g.evaluate(f"[...{dentro}.querySelectorAll('.testa,.scheda,.testo,.nome,.prato')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"), dove, f"question {d['s'] or d['t']} déborde")
                     await g.evaluate(f"{dentro}.querySelectorAll('.nome')[Gioco.stato.d.giusta].click()"); await attendi(f"!!{dentro}.querySelector('.foglio .avanti')"); await g.evaluate(f"{dentro}.querySelector('.foglio .avanti').click()")
+                verifica(await g.evaluate(f"{dentro}.querySelector('.numero').textContent+{dentro}.querySelectorAll('.fine .caselle .si').length") == "5/55", dove, "résultat compté malgré les rafraîchissements : " + await g.evaluate(f"{dentro}.querySelector('.numero').textContent"))
                 verifica(len(set(tipi)) == 5 and quante == 1, dove, f"types du jour avec la saison : {tipi}, {quante} de la saison"); await g.evaluate("window.retour();window.retour()")
             verifica(len({v for v in viste if v}) == min(4, len(nuove) - 1), dove, f"questions de la saison : {viste}")
         # Sans réseau, l'app garde ses dernières données.

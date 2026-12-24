@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.60, 24 décembre 2026
+
+- « Chi è? », figurine cachée : la nationalité n'arrive plus qu'en dernier indice, après l'année et les clubs, et les initiales disparaissent.
+- « Chi è? » : le résultat affichait parfois 0/5 malgré de bonnes réponses, quand l'accueil se mettait à jour pendant la partie.
+
 ## Version 1.59, 24 décembre 2026
 
 - Un seul fichier par app à télécharger : les copies sous l'ancien nom « Inter-tv » et « Lazio-tv » ne sont plus publiées.

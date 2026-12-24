@@ -62,10 +62,12 @@ function corpo(d){const capo=`<p class="capo entra">${e(d.capo)}</p>`,m=d.m;
   if(d.tipo==='formazione'){const u=d.u,c=u[0]==='Italia'?'Italia':u[0],R=u[4].map((r,a)=>[r,a]).reverse();return`<p class="capo entra">${e(d.capo)}</p><p class="quando entra">${e(d.quando)}</p><div class="prato" style="--n:${R.length}">${R.map(([r,a])=>`<div>${r.map((p,b)=>[p,b]).reverse().map(([p,b])=>{const q=d.buco[0]===a&&d.buco[1]===b;return`<span class="${q?'buco':''}">${maglietta(c,q)}<b>${q?'?':e(p[0])}</b></span>`}).join('')}</div>`).join('')}</div>`}
   if(d.tipo==='coperta')return`${capo}<div class="aiuti"></div>`;
   return capo+d.righe.map(riga).join('')}
-function scopri(k,d){const A=k.querySelector('.aiuti'),b=$('button','scopri');const dis=()=>{const n=st.aperti;A.innerHTML=d.aiuti.map((a,i)=>i<n?`<div class="${i===n-1?'entra':''}${i>1?' largo':''}"><small>${a[0]}</small><b>${e(a[1])}</b></div>`:'').join('');b.textContent='Scopri un indizio';if(n<d.aiuti.length)A.append(b)};b.onclick=()=>{if(st.chiuso)return;st.aperti++;vibra(12);dis()};dis()}
+// La nazionale quasi dice il nome: arriva per ultima, dopo l'anno e i club. Le iniziali lo direbbero del tutto: mai.
+const LARGHI=['Ha giocato anche','Più partite'],ordinati=a=>a&&a.filter(x=>x[0]!=='Iniziali').sort((x,y)=>(x[0]==='Nazionale')-(y[0]==='Nazionale'));
+function scopri(k,d){const A=k.querySelector('.aiuti'),b=$('button','scopri');const dis=()=>{const n=st.aperti;A.innerHTML=d.aiuti.map((a,i)=>i<n?`<div class="${i===n-1?'entra':''}${LARGHI.includes(a[0])?' largo':''}"><small>${a[0]}</small><b>${e(a[1])}</b></div>`:'').join('');b.textContent='Scopri un indizio';if(n<d.aiuti.length)A.append(b)};b.onclick=()=>{if(st.chiuso)return;st.aperti++;vibra(12);dis()};dis()}
 function prossima(){
   if(st.n>=st.Q.length)return fine();
-  const q=st.Q[st.n],d={tipo:q.t,capo:q.c,righe:q.r||[],scelte:q.s.map(n=>({n})),giusta:q.k,x:q.x===undefined?undefined:D.F[q.x],m:q.m===undefined?undefined:D.M[q.m],lato:q.l,quando:q.q,u:q.u===undefined?undefined:D.U[q.u],buco:q.b,aiuti:q.a,valori:q.v,club:q.g};st.d=d;st.aperti=1;st.chiuso=false;
+  const q=st.Q[st.n],d={tipo:q.t,capo:q.c,righe:q.r||[],scelte:q.s.map(n=>({n})),giusta:q.k,x:q.x===undefined?undefined:D.F[q.x],m:q.m===undefined?undefined:D.M[q.m],lato:q.l,quando:q.q,u:q.u===undefined?undefined:D.U[q.u],buco:q.b,aiuti:ordinati(q.a),valori:q.v,club:q.g};st.d=d;st.aperti=1;st.chiuso=false;
   schermo();const t=testa(X,'Esci',inizio,caselle(st.esiti));t.append($('div','punti',st.punti.toLocaleString('it')),$('div','serie',st.fila>1?'x'+st.fila:''));
   const g=$('div','gioco'),k=$('div','scheda t-'+d.tipo,`${['descr','coperta'].includes(d.tipo)?'':d.club?`<div class="grossa">${maglia(d.club,d.tipo==='intruso'?'?':'')}</div>`:''}<div class="testo">${corpo(d)}${['descr','coperta'].includes(d.tipo)?`<div class="carta">${coperta_('','?',true)}</div>`:''}</div>`);
   const N=$('div','nomi');d.scelte.forEach((o,i)=>{const b=$('button','nome'+(d.scelte.some(z=>z.n.length>26)?' lungo':''),e(o.n));b.onclick=()=>rispondi(i);N.append(b)});g.append(k,N);R.append(g);if(d.tipo==='coperta')scopri(k,d);st.resto=1}
@@ -76,7 +78,7 @@ function rispondi(i){if(st.chiuso)return;st.chiuso=true;const d=st.d,x=d.x,ok=i=
   if(ok){st.fila++;p=Math.round((100+100*st.resto)/10)*10*st.fila;st.punti+=p;I.giuste++;vibra(25);
     if(x&&x.club.includes(mio)){const v=volte(x)+1;I.album[x.n+x.y]=v;if(v===1)st.nuove.push(x);st.nuovo=v===1?'Nuova figurina':v===3?`Figurina d'argento!`:v===5?`Figurina d'oro!`:v<5?`Ancora ${(v<3?3:5)-v} per l'${v<3?'argento':'oro'}`:''}}
   else{st.fila=0;vibra([40,50,90])}
-  C.e.push(ok);C.p=st.punti;C.f=st.fila;
+  C.e.push(ok);st.esiti=C.e;C.p=st.punti;C.f=st.fila;
   if(st.n===st.Q.length){I.n++;I.g=C.g;I.u=C.e;I.up=C.p;I.pt+=C.p;if(C.e.every(Boolean))I.perfette++;if(C.p>I.rec){st.record=I.n>1;I.rec=C.p}delete I.corso}
   salva();const P=R.querySelector('.punti'),F=R.querySelector('.serie');P.textContent=st.punti.toLocaleString('it');F.textContent=st.fila>1?'x'+st.fila:'';if(st.fila>1)F.classList.add('su');R.querySelectorAll('.testa .caselle i')[st.n-1].className=ok?'si':'no';
   const gr=$('div','grido'+(ok?'':' no'),ok?`GIUSTO!<small>+${p}</small>`:'NO!');R.append(gr);setTimeout(()=>gr.remove(),860);
@@ -98,4 +100,4 @@ function album(){schermo();testa(IND,'Indietro',inizio,'<div class="d" style="fo
   const altri=()=>{for(const z of L.slice(i,i+=48)){if(volte(z)){const b=$('button','',figurina(z,'',11.5));b.onclick=()=>foglio(z,'',`<p class="nuova">${volte(z)>=5?`Figurina d'oro`:`Indovinato ${volte(z)} ${volte(z)===1?'volta':'volte'}, ${volte(z)<3?'3 per l\'argento':'5 per l\'oro'}`}</p>`,'Chiudi');G.append(b)}else G.append($('span','fig vuota','<b>?</b>'))}};altri();
   c.onscroll=()=>{if(i<L.length&&c.scrollTop+c.clientHeight>c.scrollHeight-500)altri()};c.append(p,G);R.append(c)}
 
-return{oggi(club){mio=club;leggi();return{fatta:fatta(),esiti:fatta()?io().u:io().corso?.e||[],tra:tra()}},apri(el,{club,dati,stagione,chiudi}){R=el;R.classList.add('chi');mio=club;esci=chiudi||esci;st=null;if(dati){const F=dati.F.map(giocatore),q={};dati.G.forEach(g=>g.forEach(z=>{if(z.x!==undefined)q[z.x]=(q[z.x]||0)+1}));F.forEach((x,i)=>x.q=q[i]||0);D={...dati,F,album:F.filter(x=>x.club.includes(mio)),sta:[]};unisci(stagione)}leggi();inizio()},indietro(){casa_?esci():inizio()},get stato(){return st},get dati(){return D}}})();
+return{oggi(club){const s=S,m=mio;mio=club;leggi();const o={fatta:fatta(),esiti:fatta()?io().u:io().corso?.e||[],tra:tra()};if(s){S=s;mio=m}return o},apri(el,{club,dati,stagione,chiudi}){R=el;R.classList.add('chi');mio=club;esci=chiudi||esci;st=null;if(dati){const F=dati.F.map(giocatore),q={};dati.G.forEach(g=>g.forEach(z=>{if(z.x!==undefined)q[z.x]=(q[z.x]||0)+1}));F.forEach((x,i)=>x.q=q[i]||0);D={...dati,F,album:F.filter(x=>x.club.includes(mio)),sta:[]};unisci(stagione)}leggi();inizio()},indietro(){casa_?esci():inizio()},get stato(){return st},get dati(){return D}}})();
