@@ -179,6 +179,26 @@ final class Avvisi {
         return u.trim();
     }
 
+    /** Le dernier but du match, pour le widget : « Zaccagni 38' ». */
+    static String ultimoGol(Partite.Partita p) {
+        JSONArray f = p.o.optJSONArray("faits");
+        for (int i = f == null ? -1 : f.length() - 1; i >= 0; i--) { JSONObject x = f.optJSONObject(i); if (x.optBoolean("g") && !x.optString("j").isEmpty()) return x.optString("j").replaceFirst("^\\p{Lu}\\.\\s*", "") + " " + x.optString("m"); }
+        return "";
+    }
+
+    /** Les scènes du widget, avec les mêmes mots que les avis. */
+    static void scenaGol(Context c, Partite.Partita p, String q, String chi) {
+        boolean noi = noi(c, p, q);
+        String n = Partite.nome(c, p, q);
+        Vetrina.scena(c, p, tinta(c, p, q), noi, noi ? "GOL!" : "GOL", chi.isEmpty() ? n : firma(p, q, true), punti(p), Vignetta.PALLA);
+    }
+    static void scenaAnnullato(Context c, Partite.Partita p, String q) { Vetrina.scena(c, p, new String[]{"#8a909c", "#b9bec9", "u"}, false, "NON VALE!", Partite.nome(c, p, q), punti(p), Vignetta.ANNULLATA); }
+    static void scenaRosso(Context c, Partite.Partita p, String q, int n) { Vetrina.scena(c, p, tinta(c, p, q), noi(c, p, q), "ROSSO!", ultimo(p, q, false, n).isEmpty() ? Partite.nome(c, p, q) : firma(p, q, false), punti(p), Vignetta.CARTA); }
+    static void scenaFinale(Context c, Partite.Partita p) {
+        String q = nostra(c, p);
+        if (differenza(p, q, "h".equals(q) ? "a" : "h") > 0) Vetrina.scena(c, p, tinta(c, p, q), true, "VITTORIA!", Partite.nome(c, p, q), punti(p), Vignetta.PALLA);
+    }
+
     static void gol(Context c, Partite.Partita p, String q, String chi) {
         boolean noi = noi(c, p, q);
         String n = Partite.nome(c, p, q);

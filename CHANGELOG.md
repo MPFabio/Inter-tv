@@ -2,6 +2,16 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.48, 24 décembre 2026
+
+À installer (un appui dans l'app).
+
+- Nouveau widget, au style des affiches de match : maillots, heure ou score en grand, chaîne, minute en direct.
+- Le widget s'anime pendant le match : but, but adverse, but annulé, carton rouge, victoire.
+- « Chi è? » : la sfida del giorno, sur la Home. Cinq questions par jour sur le club, toujours de types différents, et un album de figurines. Un jour sauté n'est pas perdu.
+- Rubriques du bas en doré, comme les filtres.
+- « GOL! » aussi dans les images des notifications.
+
 ## Version 1.47, 24 décembre 2026
 
 - Matchs européens : quand la vidéo du club n'est pas visible en France, l'app propose celle de la chaîne officielle de l'adversaire.

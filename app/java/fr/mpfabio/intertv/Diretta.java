@@ -78,29 +78,36 @@ public final class Diretta extends Service {
         if (nuovo) u = new JSONObject().put("id", p.id);
         boolean muto = nuovo && ora > p.t + 12 * 60_000L;
         boolean gol = Avvisi.vuole(c, "gol") && !muto;
+        // Le widget joue la dernière chose arrivée, une fois tous les avis partis.
+        final Partite.Partita ora_ = p;
+        Runnable scena = null;
         for (String q : new String[]{"h", "a"}) {
             int prima = u.optInt(q, 0), adesso = numero(p.punti(q)), rossi = 0;
-            if (gol && adesso > prima) {
+            if (!muto && adesso > prima) {
                 String chi = Avvisi.ultimo(p, q, true, adesso);
-                Avvisi.gol(c, p, q, chi);
+                if (gol) Avvisi.gol(c, p, q, chi);
+                scena = () -> Avvisi.scenaGol(c, ora_, q, chi);
                 u.put("att" + q, chi.isEmpty());
-            } else if (gol && adesso < prima) { Avvisi.annullato(c, p, q, prima); u.put("att" + q, false); }
-            else if (gol && u.optBoolean("att" + q)) {
+            } else if (!muto && adesso < prima) { if (gol) Avvisi.annullato(c, p, q, prima); scena = () -> Avvisi.scenaAnnullato(c, ora_, q); u.put("att" + q, false); }
+            else if (!muto && u.optBoolean("att" + q)) {
                 // Le nom du buteur arrive souvent un peu après le score : l'avis est complété sans sonner à nouveau.
                 String chi = Avvisi.ultimo(p, q, true, adesso);
-                if (!chi.isEmpty()) { Avvisi.gol(c, p, q, chi); u.put("att" + q, false); }
+                if (!chi.isEmpty()) { if (gol) Avvisi.gol(c, p, q, chi); scena = () -> Avvisi.scenaGol(c, ora_, q, chi); u.put("att" + q, false); }
             }
             u.put(q, adesso);
             org.json.JSONArray f = p.o.optJSONArray("faits");
             for (int i = 0; f != null && i < f.length(); i++) if (!f.getJSONObject(i).optBoolean("g") && p.squadra(q).equals(f.getJSONObject(i).optString("eq"))) rossi++;
-            if (gol && rossi > u.optInt("r" + q, 0)) Avvisi.rosso(c, p, q, rossi);
+            final int quanti = rossi;
+            if (!muto && rossi > u.optInt("r" + q, 0)) { if (gol) Avvisi.rosso(c, p, q, rossi); scena = () -> Avvisi.scenaRosso(c, ora_, q, quanti); }
             u.put("r" + q, rossi);
         }
         if (p.finita() && !Avvisi.fatto(c, "fine" + p.id)) {
             Avvisi.segna(c, "fine" + p.id);
             if (Avvisi.vuole(c, "finale")) Avvisi.finale(c, p);
+            if (ora < p.t + 4 * 3_600_000L) scena = () -> Avvisi.scenaFinale(c, ora_);
         }
         m.edit().putString("vivo", u.toString()).commit();
+        if (scena != null) scena.run();
         return p;
     }
 

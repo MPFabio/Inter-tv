@@ -107,7 +107,7 @@ main:not(:has(>.mosaico)){margin:4px 13px 0;padding:2px 14px 18px;background:var
 main:not(:has(>.mosaico)) .puces{margin:0 -14px;padding-left:16px;padding-right:16px}
 nav{position:fixed;inset:auto 0 0;display:flex;background:var(--barra);border-top:4px solid var(--ink);z-index:3;overflow-x:clip}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 9px;font-size:min(11.5px,3vw);font-weight:600;color:var(--gris);position:relative;isolation:isolate}
-nav button[aria-current=page]{color:var(--sur-club)}nav button[aria-current=page]:before{content:"";position:absolute;z-index:-1;inset:-8px -3px 0;background:var(--club);border:4px solid var(--ink);border-bottom:0;transform:skewX(-9deg)}nav button[aria-current=page] svg{stroke-width:2.3}
+nav button[aria-current=page]{color:var(--ink)}nav button[aria-current=page]:before{content:"";position:absolute;z-index:-1;inset:-8px -3px 0;background:var(--oro);border:4px solid var(--ink);border-bottom:0;transform:skewX(-9deg)}nav button[aria-current=page] svg{stroke-width:2.3}
 h2{font:400 20px/1.15 Dela,sans-serif;text-transform:uppercase;transform:skewX(-6deg);transform-origin:left}h3{font:400 15.5px/1.2 Dela,sans-serif;text-transform:uppercase}
 /* L'affiche d'un match. */
 .arena{margin:4px 0 16px}.retour+.arena{margin-top:12px}
@@ -155,3 +155,6 @@ table td:last-child b{font:400 15px/1 Dela,sans-serif}.nous td{font-weight:600}.
 .ris{display:flex;align-items:center;gap:5px}.ris span{min-width:26px;padding:3px 0;text-align:center}.ris i{font-style:normal;color:var(--gris)}.vinc{font-weight:600}.ris .perd{opacity:.8}
 .gfs{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:372px){.dr{display:none}}
+/* La sfida del giorno, sulla Home. */
+.gioca{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:3px 16px;align-items:center;padding:14px 15px 15px!important}.gioca>*{position:relative}.gioca b{grid-row:1/4;font:400 min(35px,9vw)/.9 Dela,sans-serif;color:var(--oro);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;rotate:-5deg;padding:3px 0}.gioca strong{font:400 min(17px,4.4vw)/1.15 Dela,sans-serif}.gioca span{font-size:14.5px;line-height:1.3;color:var(--gris)}.gioca i{display:flex;gap:4px;margin-top:5px}.gioca i u{width:19px;height:19px;background:var(--trait);box-shadow:0 0 0 2px var(--ink)}.gioca i .si{background:#1f9d5b}.gioca i .no{background:#d3203a}
+#gioco{position:fixed;inset:0;z-index:20;background:var(--ink)}#gioco[hidden]{display:none}
