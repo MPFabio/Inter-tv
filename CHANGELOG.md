@@ -2,6 +2,12 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.55, 24 décembre 2026
+
+- Pagelle Tutto Inter, Tutto Lazio et Tutto Milan : une note sur dix pour chaque joueur après chaque match, dans la fiche du match, avec le meilleur en tête.
+- Rosa : tri « Voto », et dans la fiche d'un joueur ses sept dernières notes et ses statistiques détaillées avec son rang dans l'effectif.
+- Nouvelle clé de signature : la mise à jour s'installe par-dessus l'app, comme d'habitude.
+
 ## Version 1.54, 24 décembre 2026
 
 - « Chi è? » suit la saison : chaque jour, une des cinq questions porte sur un match de l'année (buteur, match à retrouver, composition). Trois nouvelles questions après chaque match.

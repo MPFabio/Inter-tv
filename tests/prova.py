@@ -58,7 +58,7 @@ async def prova(p, club, porta):
     siti.update({u: n for _, n, u in re.findall(r"""\[(['"])(.+?)\1,'(https://[^']+)'\]""", apri(f"app/clubs/{club}/club.js"))})
 
     def leggi(u):
-        for f in ("rosa.json", "guide.json", "videos.json", "habituels.json", "stagione.json"):
+        for f in ("rosa.json", "guide.json", "videos.json", "habituels.json", "stagione.json", "voti.json"):
             if u.endswith(f): return apri(f if f == "habituels.json" else k + f)
         if u in siti: return sito(siti[u])
         r = PARTITE.get(u.replace("https://site.api.espn.com/apis/", ""))
@@ -92,6 +92,14 @@ async def prova(p, club, porta):
             i = await g.evaluate("e=>{const l=M().filter(m=>m.etat===e&&!reporte(m)),m=e==='pre'?l[0]:l.at(-1);if(m){aller('matchs');E.detail=m.id;E.resume=null;rendre();chargerResume()}return m?.id}", e); await g.wait_for_timeout(400)
             verifica(i and len(await g.inner_text("#vue")) > 80, dove, f"fiche d'un match ({e})"); await stretta("fiche " + e)
         verifica(await g.evaluate("window.retour()===true&&!E.detail"), dove, "retour depuis une fiche")
+        # Les notes : fiche du match, tri de l'effectif, fiche d'un joueur de champ et du gardien.
+        i = await g.evaluate("()=>{const p=[...D.voti.v.P].reverse().find(p=>M().some(m=>m.id===p.i));aller('matchs');E.detail=p.i;E.resume={id:p.i,faits:[],stats:[],compo:[]};rendre();return[p.i,p.x.length]}")
+        verifica(await g.evaluate("document.querySelectorAll('.pagella').length") == i[1] and f"pagelle tutto {club}" in (await g.inner_text("#vue")).lower(), dove, "pagelle du match"); await stretta("pagelle"); await g.evaluate("window.retour()")
+        await g.evaluate("E.ordine='voto';E.gio='';aller('rosa')"); l = await g.evaluate("[...document.querySelectorAll('.gioc .voto')].map(e=>+e.textContent.replace(',','.'))")
+        verifica(len(l) > 10 and l == sorted(l, reverse=True) and all(3 <= v <= 10 for v in l), dove, f"moyennes : {l}")
+        for r in "MG":
+            await g.evaluate("r=>{E.gio=D.rosa.v.g.filter(g=>g.r===r&&mediaVoto(g))[0].id;rendre()}", r); verifica(await g.evaluate("document.querySelectorAll('.barre7 span').length>2&&document.querySelectorAll('.voce3').length>3"), dove, f"fiche avec notes ({r})"); await stretta("fiche avec notes")
+        await g.evaluate("E.ordine='r';E.gio=''")
         # Les avis se règlent.
         await g.evaluate("aller('accueil')"); await g.click("[data-attiva]"); await g.wait_for_timeout(300); verifica('"on":true' in "".join(await g.evaluate("LOG")).replace(" ", ""), dove, "avis activés")
         await g.click("#campana"); await g.wait_for_timeout(300); await g.click("[data-prova]"); verifica("prova" in await g.evaluate("LOG"), dove, "avis d'essai"); await stretta("avis"); await g.evaluate("window.retour()")
