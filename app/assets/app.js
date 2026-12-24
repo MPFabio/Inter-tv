@@ -151,6 +151,14 @@ function provvisoria(m){const v=D.sa?.v,io=v?.find(x=>x.id===CLUB.id);if(m.lg!==
  const t=v.map(x=>{const q=x.id===m.h.id?1:x.id===m.a.id?-1:0;return{id:x.id,pt:+x.pt+(q&&!dentro?(d*q>0?3:d?0:1):0),dr:+String(x.df).replace('+','')+(dentro?0:d*q)}}).sort((a,b)=>b.pt-a.pt||b.dr-a.dr),i=t.findIndex(x=>x.id===CLUB.id);
  return casella('Classifica provvisoria',`<b class="canale">${i+1}ª</b><small>${t[i].pt} punti</small>`,'mezza','data-aller="classements"')}
 function cronaca(m){const s=schede[m.id],l=s?s.filter(x=>x.k!=='cambio'):daDiretta(m);return`<section class="casella fatti"><span class="tit">Fatti della partita</span>${l.length?cronologia(m,l):'<b class="testo">Ancora nessun gol né cartellino</b>'}</section>`}
+/** La sfida « Chi è? » : cinq questions par jour, ouvertes par-dessus l'app. */
+const cartaGioco=()=>{const o=Gioco.oggi(CLUB.nom);return`<button class="casella gioca" data-gioca><b>CHI<br>È?</b><strong>Sfida del giorno</strong><span>${o.fatta?`La prossima tra ${o.tra}`:o.esiti.length?`Riprendi dalla domanda ${o.esiti.length+1}`:'Cinque domande, indovina chi è'}</span><i aria-hidden="true">${[0,1,2,3,4].map(n=>`<u class="${o.esiti[n]===undefined?'':o.esiti[n]?'si':'no'}"></u>`).join('')}</i></button>`};
+let domande,palco;
+async function gioca(){const q=$('#gioco');try{domande??=await(await fetch('domande.json')).json()}catch(e){domande=undefined;return}
+ // Un arbre à part : les styles du jeu et ceux de l'app ne se mélangent pas.
+ if(!palco){const r=q.attachShadow({mode:'open'});r.innerHTML='<link rel="stylesheet" href="gioco.css"><div></div>';palco=r.lastChild;await new Promise(f=>{r.firstChild.onload=r.firstChild.onerror=f;setTimeout(f,1500)})}
+ q.hidden=false;document.documentElement.style.overflow='hidden';Gioco.apri(palco,{club:CLUB.nom,dati:domande,chiudi:fermaGioco})}
+function fermaGioco(){$('#gioco').hidden=true;palco.innerHTML='';document.documentElement.style.overflow='';rendre()}
 const filmato=(v,m)=>`<button class="casella film" ${toccaVideo(v)}><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span><b>${genreVideo(v)}, ${esc(m.h.n)} – ${esc(m.a.n)}</b><span class="or">Guarda</span></span></button>`;
 const V={
  rosa(){const l=D.rosa?.v.g;if(!l?.length)return'<p class="dim">'+(erreurs.has('rosa')?'La rosa non è disponibile. Riprova più tardi.':'Caricamento della rosa…')+'</p>';
@@ -169,7 +177,7 @@ accueil(){const l=M(),vif=enCours(),fini=l.filter(m=>m.etat==='post'&&!reporte(m
  for(const x of rec)verifica(videosDe(x,1));const fv=mv?videosDe(mv).filter(nota):[];
  return`<div class="arena">${affiche(h)}</div>`+bandeau()+invito()+'<div class="mosaico">'
  +(h.etat!=='post'?casellaTv(h,pre?!ass||ass.larga:!provvisoria(h)):'')+(ass?ass.html:'')+(h.etat==='in'?(provvisoria(h)||'')+cronaca(h):'')
- +(h.etat!=='pre'?`<button class="casella invita" data-match="${h.id}">Formazioni e statistiche</button>`:'')+(h.etat==='in'?'':podio())
+ +(h.etat!=='pre'?`<button class="casella invita" data-match="${h.id}">Formazioni e statistiche</button>`:'')+(h.etat==='in'?'':podio()+cartaGioco())
  +(fv.length?filmato(fv[0],mv)+fv.slice(1,2).map(v=>`<div class="casella stretta">${video(v,mv)}</div>`).join(''):'')
  +(suite.length?`<section class="casella"><h2>Prossime partite</h2>${suite.map(ligne).join('')}</section>`:'')+(passate.length?`<section class="casella"><h2>Ultimi risultati</h2>${passate.map(ligne).join('')}</section>`:'')
  +(g.length?(g[0].i?lien(g[0],'casella une',image(g[0])+`<span><b>${esc(g[0].t)}</b>${signature(g[0])}</span>`):'')+`<section class="casella stretta">${g.slice(g[0].i?1:0).map(article).join('')}<button class="lien" data-aller="news">Tutte le notizie</button></section>`:`<section class="casella">${vide('news','')}</section>`)+'</div>'},
@@ -330,7 +338,7 @@ const pastiglia=(y,c)=>{const t=$('#tira');t.className=c||'';t.style.setProperty
 function sincro(){if(!giroDa)return;clearTimeout(fineGiro);const t=Date.now()-giroDa;
  if((charge>0&&t<15e3)||t<700){fineGiro=setTimeout(sincro,charge>0?500:700-t);return}giroDa=0;pastiglia(0,'torna')}
 function aggiorna(){giroDa=Date.now();pastiglia(112,'gira');direct=0;actualiser(true);battement();if(E.detail)chargerResume();sincro()}
-addEventListener('touchstart',e=>{tiro=e.touches.length===1&&scrollY<=0&&!giroDa?{x:e.touches[0].clientX,y:e.touches[0].clientY,d:0,si:false}:null},{passive:true});
+addEventListener('touchstart',e=>{tiro=e.touches.length===1&&scrollY<=0&&!giroDa&&$('#gioco').hidden?{x:e.touches[0].clientX,y:e.touches[0].clientY,d:0,si:false}:null},{passive:true});
 addEventListener('touchmove',e=>{if(!tiro)return;const x=e.touches[0].clientX-tiro.x,y=e.touches[0].clientY-tiro.y;
  // Le premier mouvement décide : vers le bas on tire ; vers le haut ou de côté, la page défile comme d'habitude.
  if(!tiro.si){if(Math.abs(x)<6&&Math.abs(y)<6)return;if(y<=0||Math.abs(x)>y||scrollY>0||e.touches.length>1){tiro=null;return}tiro.si=true}
@@ -351,10 +359,10 @@ addEventListener('online',()=>{direct=0;actualiser()});setInterval(()=>{if([...e
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){direct=0;actualiser();battement();nouvelleVersion()}});
 
 function aller(v){E.vue=v;E.avvisi=false;E.detail=E.art=null;E.nb=40;rendre();scrollTo(0,0)}
-window.retour=()=>{if(E.art){E.art=null;rendre();scrollTo(0,E.ya||0);return true}if(E.detail){E.detail=null;rendre();scrollTo(0,E.y||0);return true}if(E.avvisi){E.avvisi=false;rendre();scrollTo(0,0);return true}if(E.vue==='news'&&(E.q||E.arc)){E.q=$('#q').value='';E.arc=false;E.nb=40;rendre();return true}if(E.vue!=='accueil'){aller('accueil');return true}return false};
+window.retour=()=>{if(!$('#gioco').hidden){Gioco.indietro();return true}if(E.art){E.art=null;rendre();scrollTo(0,E.ya||0);return true}if(E.detail){E.detail=null;rendre();scrollTo(0,E.y||0);return true}if(E.avvisi){E.avvisi=false;rendre();scrollTo(0,0);return true}if(E.vue==='news'&&(E.q||E.arc)){E.q=$('#q').value='';E.arc=false;E.nb=40;rendre();return true}if(E.vue!=='accueil'){aller('accueil');return true}return false};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.festa){festa(JSON.parse(d.festa))}else if('attiva'in d||'permesso'in d)imposta({on:true});else if('rifiuta'in d){noter('avvisiNo','1');rendre()}else if('batteria'in d)window.Pont.batteria();else if('prova'in d)window.Pont.prova();else if('widget'in d)window.Pont.widget();else if(d.anticipo)imposta({anticipo:+d.anticipo});else if(b.id==='campana'){leggiAvvisi();E.art=E.detail=null;E.avvisi=!E.avvisi;rendre();scrollTo(0,0)}
- else if('maj'in d){E.scarica=1;window.Pont.mettreAJour(NOM_DEPOT,CLUB.apk);rendre()}else if(d.aller)aller(d.aller);else if(d.video)window.Pont.video(d.video);else if(d.page)window.Pont.ouvrir(d.page);else if(d.art){const a=tous().find(x=>x.u===d.art);if(a){E.ya=scrollY;E.art=a;rendre();scrollTo(0,0);if(!a.c||a.c.length<4)lireArticle(a)}}else if(d.match){if(E.detail===d.match)return;E.y=scrollY;E.detail=d.match;film=Date.now();rendre();scrollTo(0,0);chargerResume()}else if('retour'in d)retour();
+ else if('maj'in d){E.scarica=1;window.Pont.mettreAJour(NOM_DEPOT,CLUB.apk);rendre()}else if('gioca'in d)gioca();else if(d.aller)aller(d.aller);else if(d.video)window.Pont.video(d.video);else if(d.page)window.Pont.ouvrir(d.page);else if(d.art){const a=tous().find(x=>x.u===d.art);if(a){E.ya=scrollY;E.art=a;rendre();scrollTo(0,0);if(!a.c||a.c.length<4)lireArticle(a)}}else if(d.match){if(E.detail===d.match)return;E.y=scrollY;E.detail=d.match;film=Date.now();rendre();scrollTo(0,0);chargerResume()}else if('retour'in d)retour();
  else if(d.ordine){E.ordine=d.ordine;rendre()}else if(d.gio){E.gio=E.gio===d.gio?'':d.gio;rendre()}else if(d.comp!==undefined){E.comp=d.comp;rendre()}else if(d.mois!==undefined){if(d.mois){E.mois=d.mois;rendre()}}else if(d.tv){E.tv=d.tv;rendre()}else if(d.table){E.table=d.table;rendre()}else if(d.lega){E.lega=d.lega;rendre()}else if(d.turno){E.turno=d.turno;rendre()}else if(b.id==='arc'){E.arc=!E.arc;E.am=E.as=E.ag='';E.nb=40;if(E.arc)ouvrirArchive();else rendre()}else if(d.am!==undefined){E.nb=40;choisirMois(d.am)}else if(d.as!==undefined){E.as=E.as===d.as?'':d.as;E.ag='';E.nb=40;rendre()}else if(d.ag!==undefined){E.ag=E.ag===d.ag?'':d.ag;E.nb=40;rendre()}else if(d.site!==undefined){E.site=d.site;E.nb=40;rendre()}else if('plus'in d){E.nb+=40;rendre()}
  else if(b.id==='casa')aller('accueil')});
 let att=0;$('#q').addEventListener('input',e=>{clearTimeout(att);att=setTimeout(()=>{E.q=e.target.value.trim();E.nb=40;rendre();if(E.q.length>1&&E.site!=='+')chercherPartout()},250)});$('#cerca').addEventListener('submit',e=>{e.preventDefault();$('#q').blur()});
@@ -367,7 +375,7 @@ async function nouvelleVersion(){if(Date.now()-derniereVersion<12e4)return;derni
  if(r.livello&&r.livello===window.Pont.livello?.())window.Pont.prendiPagine();else{E.maj=n;rendre()}}catch(e){}}
 /** Nouvelles pages prêtes : on les montre dès que personne ne touche l'écran, sans quitter ce qui est affiché. Jamais pendant un match ou une animation. */
 let tocco=Date.now(),attesaPagine=0;for(const e of['touchstart','scroll','input'])addEventListener(e,()=>{tocco=Date.now()},{passive:true,capture:true});
-window.__pagine=()=>{clearInterval(attesaPagine);attesaPagine=setInterval(()=>{if(document.hidden||Date.now()-tocco<8e3||enCours()||inScena||giroDa||E.art||E.q)return;clearInterval(attesaPagine);
+window.__pagine=()=>{clearInterval(attesaPagine);attesaPagine=setInterval(()=>{if(document.hidden||Date.now()-tocco<8e3||enCours()||inScena||giroDa||E.art||E.q||!$('#gioco').hidden)return;clearInterval(attesaPagine);
  try{sessionStorage.setItem('ripresa',JSON.stringify({t:Date.now(),y:scrollY,e:{vue:E.vue,detail:E.detail,avvisi:E.avvisi,table:E.table,turno:E.turno,lega:E.lega,comp:E.comp,mois:E.mois,ordine:E.ordine,site:E.site,tv:E.tv}}))}catch(e){}window.Pont.mostraPagine()},1e3)};
 let ripresa=null;try{const r=JSON.parse(sessionStorage.getItem('ripresa'));sessionStorage.removeItem('ripresa');if(r&&Date.now()-r.t<2e4){Object.assign(E,r.e);ripresa=r}}catch(e){}
 document.title='Tutto '+CLUB.nom;$('#club').innerHTML='<small>Tutto</small> '+CLUB.nom;

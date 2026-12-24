@@ -12,7 +12,7 @@ DEPOT="${GITHUB_REPOSITORY:-MPFabio/tutto-calcio}"
 mkdir -p sortie/res && cp -r res/. sortie/res/ && sed -i "s#MPFabio/tutto-calcio#$DEPOT#" sortie/res/values/testi.xml
 for CLUB in inter lazio milan; do
   T="sortie/$CLUB"; mkdir -p "$T"
-  cp -r assets "$T/assets"; cp "clubs/$CLUB/club.js" "clubs/$CLUB/theme.css" "clubs/$CLUB/medaglia.webp" ../habituels.json ../filtri.txt "$T/assets/"
+  cp -r assets "$T/assets"; cp "clubs/$CLUB/club.js" "clubs/$CLUB/theme.css" "clubs/$CLUB/medaglia.webp" "clubs/$CLUB/domande.json" ../habituels.json ../filtri.txt "$T/assets/"
   echo "const NOM_DEPOT='$DEPOT';" > "$T/assets/depot.js"
   sed "s/PAQUET/fr.mpfabio.${CLUB}tv/" AndroidManifest.xml > "$T/AndroidManifest.xml"
   "$OUTILS/aapt2" compile --dir sortie/res -o "$T/commun.zip"

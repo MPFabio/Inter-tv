@@ -20,7 +20,8 @@ final class Vignetta {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float l, a;
 
-    private Vignetta(Bitmap b) { k = new Canvas(b); l = b.getWidth(); a = b.getHeight(); }
+    private Vignetta(Bitmap b) { this(new Canvas(b), b.getWidth(), b.getHeight()); }
+    private Vignetta(Canvas k, float l, float a) { this.k = k; this.l = l; this.a = a; }
 
     /** L'image large d'un avis : un titre géant, un dessin, et un bandeau avec un texte de chaque côté. Nulle si le téléphone manque de mémoire. */
     static Bitmap grande(Context c, String[] tinta, boolean nostra, String titolo, String sinistra, String destra, int simbolo) {
@@ -62,6 +63,74 @@ final class Vignetta {
         } catch (RuntimeException | OutOfMemoryError e) { return null; }
     }
 
+    // --- les scènes du widget ---
+    /** Images du mouvement, puis deux images de tenue qui se répondent. */
+    static final int MOSSE = 13, SCENA = MOSSE + 2;
+
+    /** Une image de la scène, de 0 à SCENA - 1 : l'action, le titre qui tombe, puis le bandeau avec le nom et le score. */
+    static void scena(Context c, Canvas k, int w, int h, int n, String[] tinta, boolean nostra, String titolo, String sinistra, String destra, int simbolo) {
+        if (lettere == null) lettere = Typeface.createFromAsset(c.getAssets(), "dela.ttf");
+        k.save();
+        k.scale(w / 1000f, w / 1000f);
+        new Vignetta(k, 1000, 1000f * h / w).scena(n, tinta, nostra, titolo, sinistra, destra, simbolo);
+        k.restore();
+    }
+    private static float in(int n, int da, int a) { float x = Math.max(0, Math.min(1, (n - da) / (float) (a - da))); return 1 - (1 - x) * (1 - x) * (1 - x); }
+
+    private void scena(int n, String[] t, boolean nostra, String titolo, String sinistra, String destra, int simbolo) {
+        float cx = l / 2, cy = a * .47f;
+        // Éclair d'encre, puis le ballon (ou le carton) qui arrive sur nous.
+        if (n == 0) { k.drawColor(Color.WHITE); punti(INK, false); corona(cx, cy, a * .16f, 40, INK); return; }
+        if (n < 5) {
+            if (nostra) tela(t, true, cx, cy); else { k.drawColor(INK); corona(cx, cy, a * .3f, 34, 0xff2a2f3d); }
+            corona(cx, cy, a * (.2f + n * .13f), 30, nostra ? ORO : 0xff565d70);
+            float r = a * new float[]{0, .13f, .27f, .5f, .95f}[n];
+            k.save(); k.rotate(simbolo == ANNULLATA ? 0 : n * 26 - 60, cx, cy); simbolo(simbolo, cx, cy, simbolo == CARTA ? r * .8f : r); k.restore();
+            return;
+        }
+        if (n == 5) { k.drawColor(nostra ? ORO : 0xffdfe2e8); corona(cx, cy, a * .12f, 46, Color.WHITE); punti(INK, false); return; }
+        // Le titre tombe, dépasse, se cale ; le bandeau traverse et le score suit.
+        boolean tenuta = n >= MOSSE;
+        float sx = l * .8f, sy = a * .36f, giu = Math.max(96, a * .27f), by = a - giu - 40, g = in(n, 7, 10), h = n == 6 ? 1.9f : n == 7 ? .92f : n == 8 ? 1.05f : tenuta ? 1 + (n - MOSSE) * .025f : 1, u = n == 7 ? -9 : n == 8 ? 6 : 0;
+        k.save();
+        k.translate(u, -u * .7f);
+        tela(t, nostra, sx, sy);
+        float r = Math.min(a * .27f, 150);
+        k.save(); k.rotate(tenuta ? (n - MOSSE) * 14 : n * 18, sx, sy); if (simbolo != ANNULLATA) simbolo(simbolo, sx, sy, r * (simbolo == CARTA ? .82f : 1)); k.restore();
+        if (simbolo == ANNULLATA) simbolo(simbolo, sx, sy, r * .9f);
+        float corpo = Math.min(a * .47f, 250);
+        k.save(); k.scale(h, h, l * .33f, a * .4f);
+        p.reset(); p.setTypeface(lettere); p.setTextSize(corpo);
+        float z = Math.min(1, l * .6f / Math.max(1, p.measureText(titolo)));
+        scritta(titolo, l * .04f, a * .39f + corpo * z * .53f, corpo, l * .6f, Color.WHITE, 1.3f, true, false);
+        k.restore();
+        k.restore();
+        if (g > 0) {
+            k.save(); k.translate(-l * 1.1f * (1 - g), 0);
+            fascia(by, giu, nostra ? ORO : Color.WHITE);
+            float x = giu * .56f;
+            scritta(sinistra, l * .045f, by + 50 + giu * .5f + x * .36f, x, l * .66f, Color.WHITE, 1.15f, false, false);
+            k.restore();
+            float e = in(n, 9, 12);
+            if (e > 0) { k.save(); k.translate(l * .4f * (1 - e), 0); scritta(destra, l * .965f, by - 47 + giu * .5f + x * .42f, x * 1.18f, l * .22f, nostra ? ORO : Color.WHITE, 1.15f, false, true); k.restore(); }
+        }
+    }
+
+    /** Coins de lumière autour d'un centre. */
+    private void corona(float cx, float cy, float q, int quanti, int col) {
+        Random r = new Random(quanti);
+        Path s = new Path();
+        for (int i = 0; i < quanti; i++) {
+            double g = (i + r.nextDouble() * .8) / quanti * Math.PI * 2, w = (.35 + r.nextDouble()) * 2.6 / quanti, d = q * (.8 + r.nextDouble() * .7);
+            s.moveTo(cx + (float) (Math.cos(g) * d), cy + (float) (Math.sin(g) * d));
+            s.lineTo(cx + (float) (Math.cos(g - w / 2) * 1600), cy + (float) (Math.sin(g - w / 2) * 1600));
+            s.lineTo(cx + (float) (Math.cos(g + w / 2) * 1600), cy + (float) (Math.sin(g + w / 2) * 1600));
+            s.close();
+        }
+        p.reset(); p.setAntiAlias(true); p.setColor(col);
+        k.drawPath(s, p);
+    }
+
     /** La petite image, à droite du texte quand l'avis est replié. */
     static Bitmap piccola(String[] tinta, boolean nostra, int simbolo) {
         try {
@@ -73,7 +142,7 @@ final class Vignetta {
         } catch (RuntimeException | OutOfMemoryError e) { return null; }
     }
 
-    private static int colore(String s) {
+    static int colore(String s) {
         if (s.length() == 4) s = "#" + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2) + s.charAt(3) + s.charAt(3);
         try { return Color.parseColor(s); } catch (IllegalArgumentException e) { return 0xff56617a; }
     }

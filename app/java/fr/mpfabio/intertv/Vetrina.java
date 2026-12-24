@@ -5,11 +5,8 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.Path;
-import android.view.View;
+import android.os.Build;
+import android.os.Bundle;
 import android.widget.RemoteViews;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -38,42 +35,105 @@ public final class Vetrina extends AppWidgetProvider {
     private static int id(Context c, String tipo, String nome) { return c.getResources().getIdentifier(nome, tipo, c.getPackageName()); }
 
     /** Le widget a changé de taille. */
-    @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager g, int i, android.os.Bundle o) { aggiorna(c.getApplicationContext()); }
+    @Override public void onAppWidgetOptionsChanged(Context c, AppWidgetManager g, int i, Bundle o) { aggiorna(c.getApplicationContext()); }
 
     static void aggiorna(Context c) {
         AppWidgetManager g = AppWidgetManager.getInstance(c);
-        for (int i : ids(c)) {
-            android.os.Bundle o = g.getAppWidgetOptions(i);
-            boolean grande = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) >= 165 && o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) >= 270;
-            g.updateAppWidget(i, disegna(c, grande));
+        for (int i : ids(c)) g.updateAppWidget(i, fermo(c, new Misura(c, g.getAppWidgetOptions(i))));
+    }
+
+    /** Taille du widget tenu debout, en pixels ; à défaut, celle d'un 4 × 2. */
+    private static final class Misura {
+        final int w, h;
+        final float d, raggio;
+        Misura(Context c, Bundle o) {
+            int l = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), a = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+            if (l < 100 || a < 60) { l = 340; a = 150; }
+            float x = c.getResources().getDisplayMetrics().density;
+            x = Math.min(x, Math.min(1080f / l, 1080f / a));
+            d = x; w = Math.round(l * x); h = Math.round(a * x);
+            float r = 22;
+            if (Build.VERSION.SDK_INT >= 31) r = Math.max(r, c.getResources().getDimension(android.R.dimen.system_app_widget_background_radius) / c.getResources().getDisplayMetrics().density);
+            raggio = Math.min(r, 32) * x;
         }
     }
 
-    private static RemoteViews disegna(Context c, boolean grande) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), id(c, "layout", grande ? "vetrina_grande" : "vetrina"));
-        Partite.Partita p = scelta(c);
-        int accento = c.getColor(id(c, "color", "accento")), rosso = 0xffff5d6c, grigio = 0xff9aa7c0;
-        v.setViewVisibility(id(c, "id", "duello"), p == null ? View.GONE : View.VISIBLE);
-        v.setViewVisibility(id(c, "id", "vuoto"), p == null ? View.VISIBLE : View.GONE);
+    private static RemoteViews base(Context c, Partite.Partita p, String nome) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), id(c, "layout", nome));
         v.setOnClickPendingIntent(id(c, "id", "vetrina"), Avvisi.apri(c, p == null ? null : p.id));
-        if (p != null) {
-            v.setTextViewText(id(c, "id", "comp"), p.comp());
-            v.setTextViewText(id(c, "id", "giorno"), giorno(p.t));
-            for (String q : new String[]{"h", "a"}) {
-                JSONObject e = Partite.equipe(c, p, q);
-                v.setTextViewText(id(c, "id", "nome_" + q), e.optString("n"));
-                v.setImageViewBitmap(id(c, "id", "maglia_" + q), maglia(e, Math.round((grande ? 68 : 44) * c.getResources().getDisplayMetrics().density)));
-            }
-            boolean prima = !p.viva() && !p.finita();
-            v.setTextViewText(id(c, "id", "centro"), !prima ? p.score() : p.rinviata() ? "– –" : p.sicura() ? Avvisi.ora(p.t) : "– –");
-            String[] tv = Partite.canale(c, p);
-            String sotto = p.viva() ? p.fase() : p.finita() ? "Finita" : p.rinviata() ? "Rinviata" : !p.sicura() ? "Orario da confermare" : tv == null ? "Canale non ancora annunciato" : tv[0];
-            v.setTextViewText(id(c, "id", "sotto"), sotto);
-            v.setTextColor(id(c, "id", "sotto"), p.viva() ? rosso : prima && tv != null ? accento : grigio);
-            v.setViewVisibility(id(c, "id", "conferma"), prima && p.sicura() && tv != null ? View.VISIBLE : View.GONE);
-            if (tv != null) { v.setTextViewText(id(c, "id", "conferma"), tv[1]); v.setTextColor(id(c, "id", "conferma"), "Confermato".equals(tv[1]) ? 0xff7be0ae : grigio); }
-        }
         return v;
+    }
+
+    private static RemoteViews fermo(Context c, Misura m) {
+        Partite.Partita p = scelta(c);
+        RemoteViews v = base(c, p, "vetrina");
+        int q = id(c, "id", "quadro");
+        if (p == null) {
+            String s = Partite.testo(c, "vuoto");
+            v.setImageViewBitmap(q, Quadro.vuoto(c, s, m.w, m.h, m.d, m.raggio));
+            v.setContentDescription(q, s);
+            return v;
+        }
+        Quadro.Dati x = dati(c, p);
+        v.setImageViewBitmap(q, Quadro.affiche(c, x, m.w, m.h, m.d, m.raggio));
+        v.setContentDescription(q, x.comp + ", " + x.nomi[0] + " " + x.centro + " " + x.nomi[1] + ", " + x.destra + ", " + x.targa);
+        return v;
+    }
+
+    static Quadro.Dati dati(Context c, Partite.Partita p) {
+        Quadro.Dati x = new Quadro.Dati();
+        x.comp = p.comp();
+        for (int i = 0; i < 2; i++) {
+            String q = i == 0 ? "h" : "a";
+            JSONObject m = Partite.equipe(c, p, q), f = Partite.equipe(c, p, q, true);
+            x.nomi[i] = m.optString("n");
+            x.maglie[i] = tinta(m); x.fondo[i] = tinta(f);
+            if (Partite.testo(c, "club_id").equals(p.squadra(q))) x.noi = i;
+        }
+        boolean prima = !p.viva() && !p.finita();
+        x.centro = !prima ? p.score().replace(" ", "") : p.sicura() ? Avvisi.ora(p.t) : "VS";
+        if (p.viva()) {
+            String u = Avvisi.ultimoGol(p);
+            x.destra = p.o.has("hp") && p.o.has("ap") ? "Rigori " + p.o.optString("hp") + "–" + p.o.optString("ap") : u.isEmpty() ? "In diretta" : u;
+            x.targa = p.fase().isEmpty() ? "In corso" : p.fase(); x.colore = Quadro.ROSSO;
+        } else if (p.finita()) {
+            x.destra = p.o.has("hp") && p.o.has("ap") ? p.o.optString("hp") + "–" + p.o.optString("ap") + " ai rigori" : giorno(p.t);
+            x.targa = "Finita";
+        } else {
+            String[] tv = Partite.canale(c, p);
+            x.destra = p.rinviata() ? "Rinviata" : p.sicura() ? giorno(p.t) : giorno(p.t) + ", orario da confermare";
+            // Contour seul : la chaîne habituelle, pas encore annoncée pour ce match.
+            if (tv != null && !p.rinviata()) { x.targa = tv[0].split(", ")[0]; x.piena = "Confermato".equals(tv[1]); }
+        }
+        return x;
+    }
+    private static String[] tinta(JSONObject e) { return new String[]{e.optString("a", "#56617a"), e.optString("b", "#ffffff"), e.optString("k", "u")}; }
+
+    /** Joue une scène sur le widget pendant quelques secondes, puis remet l'affiche à jour. À appeler hors de l'interface. */
+    static void scena(Context c, Partite.Partita p, String[] tinta, boolean nostra, String titolo, String sinistra, String destra, int simbolo) {
+        if (!presente(c)) return;
+        try {
+            AppWidgetManager g = AppWidgetManager.getInstance(c);
+            for (int i : ids(c)) {
+                Misura m = new Misura(c, g.getAppWidgetOptions(i));
+                // Assez petit pour que toutes les images tiennent dans la mémoire accordée à un widget.
+                float z = Math.min(1, (float) Math.sqrt(8_000_000.0 / Vignetta.SCENA / 4 / m.w / m.h));
+                int w = Math.round(m.w * z), h = Math.round(m.h * z);
+                RemoteViews v = base(c, p, "vetrina_scena");
+                Bitmap[] f = new Bitmap[Vignetta.SCENA];
+                for (int n = 0; n < f.length; n++) { final int k = n; f[n] = Quadro.cornice(w, h, m.d * z, m.raggio * z, q -> Vignetta.scena(c, q, w, h, k, tinta, nostra, Vignetta.su(titolo), Vignetta.su(sinistra), Vignetta.su(destra), simbolo)); }
+                // Le mouvement, puis la tenue : les deux dernières images alternent.
+                for (int n = 0; n < Vignetta.MOSSE + 50; n++) {
+                    RemoteViews u = new RemoteViews(c.getPackageName(), id(c, "layout", "vetrina_posa"));
+                    u.setImageViewBitmap(id(c, "id", "quadro"), f[n < Vignetta.MOSSE ? n : Vignetta.MOSSE + (n - Vignetta.MOSSE) / 3 % 2]);
+                    v.addView(id(c, "id", "film"), u);
+                }
+                g.updateAppWidget(i, v);
+            }
+            Thread.sleep(5200);
+        } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        catch (RuntimeException | OutOfMemoryError e) { android.util.Log.w("Tutto", "scena", e); }
+        aggiorna(c);
     }
 
     private static Partite.Partita scelta(Context c) {
@@ -94,45 +154,7 @@ public final class Vetrina extends AppWidgetProvider {
         if (g == 0) return "Oggi";
         if (g == 1) return "Domani";
         if (g == -1) return "Ieri";
-        return new SimpleDateFormat("EEE d MMM", Locale.ITALY).format(new Date(t));
-    }
-
-    private static int colore(String s) {
-        if (s.length() == 4) s = "#" + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2) + s.charAt(3) + s.charAt(3);
-        try { return Color.parseColor(s); } catch (IllegalArgumentException e) { return 0xff56617a; }
-    }
-
-    /** Le même maillot que dans l'app : rayures, moitiés, cercles ou uni. */
-    private static Bitmap maglia(JSONObject e, int lato) {
-        Bitmap b = Bitmap.createBitmap(lato, lato, Bitmap.Config.ARGB_8888);
-        Canvas k = new Canvas(b);
-        k.scale(lato / 48f, lato / 48f);
-        Path f = new Path();
-        float[][] punti = {{6, 9}, {1.5f, 19.5f}, {9.5f, 23.5f}, {11, 20.5f}, {11, 44}, {37, 44}, {37, 20.5f}, {38.5f, 23.5f}, {46.5f, 19.5f}, {42, 9}, {32, 4}};
-        f.moveTo(16, 4);
-        for (float[] p : punti) f.lineTo(p[0], p[1]);
-        f.quadTo(24, 11, 16, 4);
-        f.close();
-        Paint a = new Paint(Paint.ANTI_ALIAS_FLAG), s = new Paint(Paint.ANTI_ALIAS_FLAG);
-        a.setColor(colore(e.optString("a")));
-        s.setColor(colore(e.optString("b")));
-        k.drawPath(f, a);
-        k.save();
-        k.clipPath(f);
-        String m = e.optString("k");
-        if ("r".equals(m)) { for (float x : new float[]{14.7f, 22.1f, 29.5f}) k.drawRect(x, 0, x + 3.7f, 48, s); k.drawRect(0, 0, 11, 48, s); k.drawRect(37, 0, 48, 48, s); }
-        else if ("m".equals(m)) k.drawRect(24, 0, 48, 48, s);
-        else if ("c".equals(m)) for (float y : new float[]{14, 25, 36}) k.drawRect(0, y, 48, y + 5.5f, s);
-        else {
-            s.setStyle(Paint.Style.STROKE); s.setStrokeWidth(3.5f);
-            Path o = new Path();
-            o.moveTo(16, 4); o.quadTo(24, 11, 32, 4); o.moveTo(1.5f, 19.5f); o.lineTo(9.5f, 23.5f); o.moveTo(46.5f, 19.5f); o.lineTo(38.5f, 23.5f); o.moveTo(11, 43); o.lineTo(37, 43);
-            k.drawPath(o, s);
-        }
-        k.restore();
-        Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
-        t.setStyle(Paint.Style.STROKE); t.setStrokeWidth(1.2f); t.setColor(0x73ffffff);
-        k.drawPath(f, t);
-        return b;
+        String s = new SimpleDateFormat("EEE d MMM", Locale.ITALY).format(new Date(t));
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 }

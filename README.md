@@ -30,6 +30,10 @@ Effectifs : `rosa.py` réunit les statistiques d'ESPN et les prêts listés par 
 
 Dans les pages ouvertes depuis l'app, `app/assets/rifiuta.js` refuse les cookies (d'après les règles d'[autoconsent](https://github.com/duckduckgo/autoconsent), MPL 2.0) et ne clique jamais sur « accepter ». Blocage des publicités : `filtri.txt`, extrait par `filtri.py` d'[EasyList, EasyPrivacy et EasyList Italy](https://easylist.to) (licences GPLv3 et CC BY-SA 3.0), renouvelé chaque semaine.
 
+Jeu « Chi è? » : `gioco.js`, avec les questions toutes prêtes de chaque club dans `app/clubs/*/domande.json`. Données : [Wikidata](https://www.wikidata.org) (CC0), [football-data](https://github.com/schochastics/football-data) de David Schoch (ODC-BY 1.0) et [international_results](https://github.com/martj42/international_results) de Mart Jürisoo (CC0).
+
+Widget : `Vetrina.java` choisit le match, `Quadro.java` dessine l'affiche, `Vignetta.java` les scènes du direct.
+
 Icônes : aigle, serpent et diable dessinés pour l'app.
 
 Projet personnel, sans lien avec les clubs ni avec les diffuseurs.
