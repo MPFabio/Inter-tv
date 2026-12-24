@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["app/**", "tests/**", ".github/workflows/app.yml"]
+    paths: ["app/**", "web/**", "tests/**", ".github/workflows/app.yml"]
 permissions:
   contents: read
 jobs:
@@ -17,6 +17,7 @@ jobs:
       - run: pip install -q playwright==1.63.0 && playwright install --with-deps --only-shell chromium >/dev/null
       # Rien n'est publié si une app ne passe pas les contrôles.
       - run: python3 tests/prova.py
+      - run: python3 tests/prova_web.py
   apk:
     needs: controlli
     permissions: {contents: write}

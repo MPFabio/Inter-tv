@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.65, 24 décembre 2026
+
+- Version web pour iPhone, tablette et ordinateur, sans notifications ni widget : elle se met à jour toute seule.
+- « Rivivi la partita » : les noms à quatre lettres ne touchent plus le score.
+
 ## Version 1.64, 24 décembre 2026
 
 - « Rivivi la partita » : toutes les actions d'un match terminé, enchaînées avec nos scènes, du coup d'envoi au bilan final.

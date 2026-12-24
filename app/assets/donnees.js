@@ -178,11 +178,12 @@ function parlaDi(g,rosa){const io=parti(g.nome),cog=io.at(-1),pres=x=>Object.val
 /** Le mot à chercher pour retrouver tous ses articles. */
 const chiaveDi=(g,rosa)=>{const io=parti(g.nome);return rosa.some(x=>x!==g&&parti(x.nome).at(-1)===io.at(-1))?io[0]:io.at(-1)};
 const pannes=new Set(),SEMAINE=7*864e5;let archive=0;
-async function chargerNews(){const r=await Promise.allSettled(SITES.map(async([s,u])=>articles(s,await lire(u))));pannes.clear();
+async function chargerNews(){// Un navigateur ne peut pas lire les flux des sites : la version web se contente de l'archive.
+ const r=window.WEB?[]:await Promise.allSettled(SITES.map(async([s,u])=>articles(s,await lire(u))));pannes.clear();
  const noms=SITES.map(s=>s[0]),vieux=(D.news?.v||[]).filter(a=>noms.includes(a.s));const l=r.flatMap((x,i)=>{if(x.status==='fulfilled')return x.value;pannes.add(noms[i]);return[]}).concat(vieux);
  // Archive de la semaine, relue au plus deux fois par heure : elle comble les heures où l'app était fermée.
- let passe=[];if(Date.now()-archive>18e5)try{passe=JSON.parse(await lire(ARCHIVE+'semaine.json')).map(propre).filter(a=>noms.includes(a.s)&&a.u);archive=Date.now()}catch(e){}
- if(pannes.size===SITES.length&&!passe.length)throw Error('injoignable');
+ let passe=[];if(Date.now()-archive>(window.WEB?2e5:18e5))try{passe=JSON.parse(await lire(ARCHIVE+'semaine.json')).map(propre).filter(a=>noms.includes(a.s)&&a.u);archive=Date.now()}catch(e){}
+ if((pannes.size===SITES.length||window.WEB&&!vieux.length)&&!passe.length)throw Error('injoignable');
  const foto={};for(const a of passe.concat(l))if(senzaEmoji(a.i))foto[a.u]=a.i;for(const a of l)a.i=senzaEmoji(a.i)||foto[a.u]||'';
  const vus=new Set();const limite=Date.now()-SEMAINE;
  // Le texte complet n'est gardé que deux jours, pour ne pas remplir la mémoire ; ensuite il est relu à la demande.

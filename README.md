@@ -8,6 +8,8 @@ Trois applications Android pour suivre l'Inter, la Lazio et le Milan : score en 
 
 Android 8 ou plus récent. Les versions suivantes s'installent depuis l'application elle-même. Nouveautés : [journal des versions](CHANGELOG.md).
 
+Sur iPhone ou ordinateur, la **[version web](https://mpfabio.github.io/tutto-calcio/)** offre la même chose, sans notifications, widget ni blocage des publicités. Sur iPhone : l'ouvrir dans Safari, puis Partager, « Sur l'écran d'accueil ». iOS 16.4 ou plus récent.
+
 ## Fonctionnement
 
 - Les applications lisent directement les scores, les classements et les news, sans compte ni serveur.
@@ -22,6 +24,7 @@ Android 8 ou plus récent. Les versions suivantes s'installent depuis l'applicat
 ## Modifier
 
 - `app/assets` : l'interface commune. `app/clubs` : ce qui est propre à chaque club (couleurs, sites, chaînes, icône). `app/java` : l'enveloppe Android. Chaque modification publiée sur `main` fabrique une nouvelle version des trois applications, dont les notes viennent de `CHANGELOG.md`.
+- `web` : la version web. `costruisci.py` reprend les pages de `app/assets` telles quelles et `web.js` remplace l'enveloppe Android. Les news viennent de l'archive, car un navigateur ne peut pas lire les flux des sites. Publiée par `web.yml` après chaque nouvelle version.
 - Essai du guide : `python guide.py tests/feeds.json /tmp/guide`.
 
 Questions de la saison : `stagione.py` ajoute chaque jour à `stagione.json` les questions de « Chi è? » tirées des derniers matchs (ESPN).

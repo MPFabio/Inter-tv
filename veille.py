@@ -9,12 +9,16 @@ PAUSE = 30
 API = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/"
 
 def appel(chemin, corps=None):
-    q = urllib.request.Request(API + chemin, data=json.dumps(corps).encode() if corps else None, headers={"Authorization": "Bearer " + os.environ["JETON"], "Accept": "application/vnd.github+json"})
+    q = urllib.request.Request(API.removesuffix("/actions/workflows/") if chemin == "../.." else API + chemin, data=json.dumps(corps).encode() if corps else None, headers={"Authorization": "Bearer " + os.environ["JETON"], "Accept": "application/vnd.github+json"})
     b = urllib.request.urlopen(q, timeout=30).read()
     return json.loads(b) if b else None
 
 age = lambda r: (datetime.now(timezone.utc) - datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))).total_seconds() / 60
 erreurs = 0
+# La version web part seule dès que GitHub Pages est activé, puis au moins une fois par semaine.
+try:
+    if appel("../..")["has_pages"]: MAXIMUM["web.yml"] = 7 * 1440
+except Exception as e: erreurs += 1; print("web.yml contrôle impossible :", e)
 for robot, limite in MAXIMUM.items():
     try:
         l = appel(f"{robot}/runs?branch=main&per_page=30")["workflow_runs"]

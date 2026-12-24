@@ -1,0 +1,26 @@
+name: Version web
+# Publiée après chaque version des applications, une fois les contrôles réussis. Demande une fois : Settings, Pages, Source « GitHub Actions ».
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Application Android]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency: {group: pages, cancel-in-progress: false}
+jobs:
+  web:
+    if: github.event.repository.has_pages && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    permissions: {contents: read, pages: write, id-token: write}
+    environment: {name: github-pages, url: "${{ steps.sito.outputs.page_url }}"}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, ref: "${{ github.event.workflow_run.head_sha || github.sha }}"}
+      - run: python3 web/costruisci.py sito "$(git rev-parse --short HEAD)"
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: sito}
+      - id: sito
+        uses: actions/deploy-pages@v4
