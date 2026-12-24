@@ -55,10 +55,8 @@ function prossima(){
   if(st.n>=st.Q.length)return fine();
   const q=st.Q[st.n],d={tipo:q.t,capo:q.c,righe:q.r||[],scelte:q.s.map(n=>({n})),giusta:q.k,x:q.x===undefined?undefined:D.F[q.x],m:q.m===undefined?undefined:D.M[q.m],lato:q.l,quando:q.q,u:q.u===undefined?undefined:D.U[q.u],buco:q.b,aiuti:q.a,valori:q.v,club:q.g};st.d=d;st.aperti=1;st.chiuso=false;
   schermo();const t=testa(X,'Esci',inizio,caselle(st.esiti));t.append($('div','punti',st.punti.toLocaleString('it')),$('div','serie',st.fila>1?'x'+st.fila:''));
-  const g=$('div','gioco'),k=$('div','scheda t-'+d.tipo,`${['descr','coperta'].includes(d.tipo)?ombra(mio,true):d.club?`<div class="grossa">${maglia(d.club,d.tipo==='intruso'?'?':'')}</div>`:''}<div class="testo">${corpo(d)}</div>${d.tipo==='coperta'?'':'<div class="tempo"><u></u></div>'}`);
-  const N=$('div','nomi');d.scelte.forEach((o,i)=>{const b=$('button','nome'+(d.scelte.some(z=>z.n.length>26)?' lungo':''),e(o.n));b.onclick=()=>rispondi(i);N.append(b)});g.append(k,N);R.append(g);if(d.tipo==='coperta')scopri(k,d);
-  const u=k.querySelector('.tempo u'),DUR=45e3,t0=performance.now()+300;st.resto=1;const giro=()=>{if(!u)return;st.resto=Math.max(0,Math.min(1,1-(performance.now()-t0)/DUR));u.style.transform=`scaleX(${st.resto})`;if(st.resto&&!st.chiuso)oro=requestAnimationFrame(giro)};giro()}
-
+  const g=$('div','gioco'),k=$('div','scheda t-'+d.tipo,`${['descr','coperta'].includes(d.tipo)?ombra(mio,true):d.club?`<div class="grossa">${maglia(d.club,d.tipo==='intruso'?'?':'')}</div>`:''}<div class="testo">${corpo(d)}</div>`);
+  const N=$('div','nomi');d.scelte.forEach((o,i)=>{const b=$('button','nome'+(d.scelte.some(z=>z.n.length>26)?' lungo':''),e(o.n));b.onclick=()=>rispondi(i);N.append(b)});g.append(k,N);R.append(g);if(d.tipo==='coperta')scopri(k,d);st.resto=1}
 const VAL=[1,.8,.6,.4,.2];
 function rispondi(i){if(st.chiuso)return;st.chiuso=true;const d=st.d,x=d.x,ok=i===d.giusta,I=io(),C=I.corso;let p=0;st.n++;
   R.querySelectorAll('.nome').forEach((n,z)=>{n.classList.add(z===d.giusta?'giusto':z===i?'sbagliato':'spento');if(d.valori)n.append($('em','',d.valori[z]))});
