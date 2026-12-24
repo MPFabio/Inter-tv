@@ -46,15 +46,15 @@ def main(sortie):
         archive = {n[:7]: json.load(open(os.path.join(dossier, n), encoding="utf-8")) for n in os.listdir(dossier) if re.fullmatch(r"\d{4}-\d\d\.json", n)}
         l = {a["u"]: a for v in archive.values() for a in v}; avant = len(l); connus = {a["s"] for a in l.values()}
         for _, site, u in re.findall(r"""\[(['"])(.+?)\1,'(https://[^']+)'\]""", js):
-            # Première fois : on remonte une semaine de pages du flux quand le site les propose.
-            for page in range(1, 2 if site in connus else 26):
+            # On remonte les pages du flux, quand le site les propose, jusqu'à retrouver un article connu ; la première fois, une semaine.
+            for page in range(1, 6 if site in connus else 26):
                 try: neufs = list(articles(site, ouvrir(u if page == 1 else f"{u}?paged={page}")))
                 except Exception as e:
                     if page == 1: print(club, site, "indisponible :", e)
                     break
                 inedits = [a for a in neufs if a["u"] not in l]
                 for a in neufs: l[a["u"]] = {**a, "d": l.get(a["u"], a)["d"], "i": a["i"] or l.get(a["u"], a)["i"]}
-                if not inedits or min(a["d"] for a in neufs) < time.time() - JOURS * 86400: break
+                if not inedits or site in connus and len(inedits) < len(neufs) or min(a["d"] for a in neufs) < time.time() - JOURS * 86400: break
         illustrer(sorted(l.values(), key=lambda a: -a["d"]))
         par_mois = {}
         for a in sorted(l.values(), key=lambda a: -a["d"]): par_mois.setdefault(mois(a["d"]), []).append(a)
