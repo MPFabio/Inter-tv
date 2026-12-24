@@ -28,6 +28,8 @@ Questions de la saison : `stagione.py` ajoute chaque jour à `stagione.json` les
 
 Pagelle : `voti.py` note chaque joueur après chaque match, à partir de 6, avec les statistiques détaillées d'ESPN, et écrit `voti.json`.
 
+Coppa Italia : `coppa.py` retrouve chaque jour l'ordre des têtes de série et le contrôle avec les matchs connus ; l'app en déduit les adversaires possibles.
+
 Veille : GitHub saute parfois des passages programmés ; `veille.py` relance tout robot dont les données sont trop anciennes.
 
 Effectifs : `rosa.py` réunit les statistiques d'ESPN et les prêts listés par [Wikipédia](https://en.wikipedia.org) (CC BY-SA 4.0) et les valeurs marchandes de [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) (CC0, base arrêtée en juin 2026). Les révisions suivantes de Transfermarkt sont relevées dans la presse et notées dans `valori.json` (mois, joueur, millions d'euros, sources) ; la plus récente l'emporte. Les suspensions sont calculées d'après les cartons de chaque match et les règles de la compétition ; la décision du juge sportif fait foi.

@@ -60,6 +60,7 @@ async def prova(p, club, porta):
     def leggi(u):
         for f in ("rosa.json", "guide.json", "videos.json", "habituels.json", "stagione.json", "voti.json"):
             if u.endswith(f): return apri(f if f == "habituels.json" else k + f)
+        if u.endswith("/coppa.json"): return '{"S":2026,"T":["110","114","104","2572","103","111","105","107"]}'
         if u in siti: return sito(siti[u])
         r = PARTITE.get(u.replace("https://site.api.espn.com/apis/", ""))
         return None if r is None else json.dumps(r)
@@ -87,6 +88,10 @@ async def prova(p, club, porta):
             await g.evaluate("q=>{E.detail=null;aller(q)}", q); await g.wait_for_timeout(200)
             n = await g.evaluate("s=>document.querySelectorAll(s).length", dentro_)
             verifica(n >= almeno and len(await g.inner_text("#vue")) > 80, dove, f"rubrique {q} : {n} éléments"); await stretta(q)
+        # Le tableau de la coupe : adversaires possibles, puis le vainqueur une fois le huitième joué.
+        await g.evaluate("E.table='coppa';E.turno='quarterfinals';aller('classements')"); t = await g.inner_text("#vue"); verifica("Milan o Monza" in t and "Roma o Verona" in t and "Da definire" not in t, dove, f"quarts de la coupe : {t[-300:]!r}"); await stretta("quarts")
+        await g.evaluate("E.turno='semifinals';rendre()"); t = await g.inner_text("#vue"); verifica("Inter o Bologna" in t and "Cremonese, Milan o Monza" in t, dove, f"demi-finales : {t[-300:]!r}"); await stretta("demi-finales")
+        t = await g.evaluate("()=>{const x=D.coppa.v.find(x=>x.h.id==='103'&&x.tour==='round-of-16'),v={e:x.etat,h:x.h.s,a:x.a.s};x.etat='post';x.h.s='2';x.a.s='0';E.turno='quarterfinals';rendre();const t=document.querySelector('#vue').innerText;x.etat=v.e;x.h.s=v.h;x.a.s=v.a;E.table='sa';E.turno='';return t}"); verifica("Milan" in t and "Monza" not in t, dove, "vainqueur reporté dans le quart")
         # La fiche d'un match à venir et celle d'un match joué.
         for e in ("pre", "post"):
             i = await g.evaluate("e=>{const l=M().filter(m=>m.etat===e&&!reporte(m)),m=e==='pre'?l[0]:l.at(-1);if(m){aller('matchs');E.detail=m.id;E.resume=null;rendre();chargerResume()}return m?.id}", e); await g.wait_for_timeout(400)

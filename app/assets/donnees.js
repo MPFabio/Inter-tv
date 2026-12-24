@@ -34,7 +34,7 @@ const json=async u=>JSON.parse(await lire(u));
 const D={};
 // Coupes d'Europe : aucune n'est fixée d'avance, l'app regarde chaque jour où le club est engagé.
 const EUROPE=['uefa.champions','uefa.europa','uefa.europa.conf'],QUALIF=EUROPE.map(l=>l+'_qual');
-const CLES=['matchs','sa','sonde','europe',...EUROPE,'coppa','stats','news','guide','hab','videos','rosa','stagione','voti'];
+const CLES=['matchs','sa','sonde','europe',...EUROPE,'coppa','stats','news','guide','hab','videos','rosa','stagione','voti','teste'];
 for(const k of CLES)try{const v=JSON.parse(localStorage.getItem('d_'+k));if(v)D[k]=v}catch(e){}
 // Si la liste des sites a changé (mise à jour de l'app), les news en mémoire sont à recharger tout de suite.
 try{const s=SITES.join()+' 2';if(localStorage.getItem('sites')!==s){if(D.news){D.news.t=0;(D.news.v||[]).forEach(a=>delete a.c)}localStorage.setItem('sites',s)}}catch(e){}
@@ -44,7 +44,7 @@ const age=k=>D[k]?Date.now()-D[k].t:Infinity;
 // --- matchs ---
 function match(e,lg){const c=e.competitions[0],st=(c.status||e.status||{}),ty=st.type||{};
  const eq=q=>{const x=c.competitors.find(y=>y.homeAway===q)||{},s=x.score;return{id:x.team?.id,n:court(x.team?.displayName),ab:x.team?.abbreviation||'',c:x.team?.color,s:s&&typeof s==='object'?s.displayValue:s,p:x.shootoutScore}};
- const m={id:e.id,lg,date:e.date,sur:c.timeValid!==false,h:eq('home'),a:eq('away'),etat:ty.state||'pre',st:ty.name||'',min:st.displayClock||'',lieu:c.venue?.fullName||'',tour:e.season?.slug||''};
+ const m={id:e.id,lg,date:e.date,sur:c.timeValid!==false,h:eq('home'),a:eq('away'),etat:ty.state||'pre',st:ty.name||'',min:st.displayClock||'',lieu:c.venue?.fullName||'',tour:(e.season?.slug||'').replace(/^finals$/,'final')};
  if(c.details)m.faits=c.details.filter(d=>(d.scoringPlay||d.redCard||d.yellowCard)&&!d.shootout).map(d=>({m:d.clock?.displayValue||'',eq:d.team?.id,j:d.athletesInvolved?.[0]?.shortName||'',g:!!d.scoringPlay,y:!d.scoringPlay&&!d.redCard,p:!!d.penaltyKick,csc:!!d.ownGoal}));
  return m}
 const parDate=(x,y)=>x.date<y.date?-1:x.date>y.date?1:0;
@@ -72,7 +72,7 @@ async function chargerStats(){const r={};await Promise.all(['ita.1',...europe(),
 function moisCoppa(){const s=D.matchs?.v?.find(m=>m.lg==='ita.1')?.date.slice(0,4)||new Date().getFullYear();const tutti=[...['08','09','10','11','12'].map(m=>s+m),...['01','02','03','04','05'].map(m=>+s+1+m)];
  // Les premiers tours, une fois connus et joués, ne changent plus : on ne redemande que le mois passé et les suivants.
  const v=D.coppa?.v||[],noti=v.some(m=>m.tour==='preliminary-round')&&v.some(m=>m.tour==='second-round'),da=new Date(Date.now()-20*864e5).toISOString().slice(0,7).replace('-','');return noti?tutti.filter(m=>m>=da):tutti}
-async function chargerCoppa(){const r=await Promise.allSettled(moisCoppa().map(async m=>(await json(ESPN+'ita.coppa_italia/scoreboard?dates='+m)).events.map(e=>match(e,'ita.coppa_italia'))));
+async function chargerCoppa(){try{garder('teste',JSON.parse(await lire(DEPOT+'coppa.json')))}catch(e){}const r=await Promise.allSettled(moisCoppa().map(async m=>(await json(ESPN+'ita.coppa_italia/scoreboard?dates='+m)).events.map(e=>match(e,'ita.coppa_italia'))));
  const ok=r.filter(x=>x.status==='fulfilled');if(!ok.length)throw r[0].reason;const t=new Map((D.coppa?.v||[]).map(m=>[m.id,m]));ok.flatMap(x=>x.value).forEach(m=>t.set(m.id,m));garder('coppa',garderSaison([...t.values()].sort(parDate)))}
 
 // --- guide TV ---

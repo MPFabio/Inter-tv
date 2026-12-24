@@ -222,6 +222,10 @@ def main():
                 x["vs"] = sorted({**dict(x.get("vs", [])), mese: v}.items())
             v = connus.get(x["id"], {})
             if not giornali and v.get("vd", "") > x.get("vd", ""): x.update({k: v[k] for k in ("v", "vd", "vmax", "vs") if k in v})
+            # Mois où la valeur maximale a été atteinte pour la première fois, retenu avant de raccourcir l'historique.
+            if x.get("vmax"):
+                mesi = [m for m, z in x.get("vs", []) if z == x["vmax"]] + ([v["vmd"]] if v.get("vmd") and v.get("vmax") == x["vmax"] else [])
+                x.pop("vmd", None); x.update({"vmd": min(mesi)} if mesi else {})
             if "vs" in x: x["vs"] = [list(y) for y in x["vs"][-12:]]
         if totali:
             mese = max(totali); club = dossier.rstrip("/") or "inter"
