@@ -111,12 +111,12 @@ nav button[aria-current=page]{color:var(--ink)}nav button[aria-current=page]:bef
 h2{font:400 20px/1.15 Dela,sans-serif;text-transform:uppercase;transform:skewX(-6deg);transform-origin:left}h3{font:400 15.5px/1.2 Dela,sans-serif;text-transform:uppercase}
 /* L'affiche d'un match. */
 .arena{margin:4px 0 16px}.retour+.arena{margin-top:12px}
-.affiche{display:block;width:100%;overflow:hidden;border:3px solid var(--filo);background:#fff;box-shadow:var(--ombra);color:var(--ink)}
+.affiche{display:block;width:100%;overflow:hidden;border:3px solid var(--filo);background:var(--noir);box-shadow:var(--ombra);color:var(--blanc)}
 .quadro{position:relative;isolation:isolate;display:block;overflow:hidden;padding:12px 10px 16px;background:var(--ink)}.quadro canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover}
 .maglie{display:flex;justify-content:space-between;max-width:430px;margin:0 auto}.maglia.g{width:47%;height:auto;aspect-ratio:212/204;overflow:visible;filter:drop-shadow(5px 6px 0 var(--ink))}.maglie svg:first-child{transform:rotate(-5deg)}.maglie svg:last-child{transform:rotate(5deg)}
 .ora{display:block;position:relative;margin-top:-34px;text-align:center;font:400 min(74px,18.8vw)/1 Dela,sans-serif;letter-spacing:-.03em;white-space:nowrap;color:#fff;transform:rotate(-5deg) skewX(-9deg) scaleY(1.12);-webkit-text-stroke:min(15px,3.8vw) var(--ink);paint-order:stroke fill;text-shadow:4px 5px 0 var(--ink),6px 8px 0 var(--ink)}.ora.lunga{font-size:min(60px,15vw)}
 .nomi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);line-height:1.35;font-size:14.5px}.nomi>:nth-child(even){text-align:right}.nomi>b{font:400 20px/1 Dela,sans-serif;letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap;background:var(--ink);color:#fff;padding:11px 14px 12px;display:grid;align-items:center}.nomi>b.mio{color:var(--oro)}
-.nomi>span{padding:8px 14px 9px;font-weight:500}.nomi>span:empty{padding:0}.nomi div b{font-weight:600}.sotto{display:block;text-align:center;padding:7px 14px 10px;font-size:14px;font-weight:500}.nomi+.sotto{border-top:1px solid rgba(7,8,13,.14)}
+.nomi>span{padding:8px 14px 9px;font-weight:500}.nomi>span:empty{padding:0}.nomi div b{font-weight:600}.sotto{display:block;text-align:center;padding:7px 14px 10px;font-size:14px;font-weight:500}.nomi+.sotto{border-top:1px solid var(--trait)}
 /* Les cases de l'accueil. */
 .mosaico{gap:14px 15px}.casella{background:var(--noir);border:3px solid var(--filo);box-shadow:var(--ombra);padding:12px 14px 14px}.casella.une,.casella.film{overflow:hidden;padding:0}.casella.stretta{padding:2px 14px}.casella.une>span:last-child{padding:4px 14px 14px}
 .casella>.tit{align-self:flex-start;display:table;font:400 min(12.5px,3.15vw)/1.2 Dela,sans-serif;letter-spacing:-.02em;text-transform:uppercase;color:var(--ink);background:var(--oro);margin:-12px 0 0 -14px;padding:4px 19px 5px 11px;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
