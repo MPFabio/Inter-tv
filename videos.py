@@ -1,6 +1,6 @@
 """Résumés vidéo officiels : lit les flux publics des chaînes YouTube de chaque club et de la Serie A et complète les videos.json.
 Après un match de coupe d'Europe, lit aussi la chaîne officielle de l'adversaire : elle est souvent visible là où celle du club ne l'est pas."""
-import datetime, functools, html, json, re, sys, time, urllib.error, urllib.request
+import datetime, functools, html, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 SERIE_A = "UCBJeMCIeLQos7wacox4hmLQ"
 CLUBS = [("", "inter", {"Inter": "UCvXzEblUa0cfny4HAJ_ZOWw", "Serie A": SERIE_A}), ("lazio/", "lazio", {"S.S. Lazio": "UCVtDCsB0UlIkDn2kjsva3WA", "Serie A": SERIE_A}),
@@ -16,6 +16,8 @@ EUROPE = dict(x.split("=") for x in """86=UCWV3obpZVGgJ3j9FVhEjF2Q 83=UC14UlmYlS
 166=UCae9u1pNGzaklyZC8OKkeCQ 104=UCLttSYJ6kPtlcurY96kXkQw 175=UCE-f1Taamum6q2S-Ve4koSw 148=UC_2ynsXrRrKP8zYrU7Hc06A 887=UCX8HprRO1BYnQ6Mu2nB9VsQ 142=UCg_DGzRRIQlXpHxCrMMiAIQ
 21922=UCLHvmm7LodEtVO674a46NxQ 521=UC7ldMqVVX6CD6NMZaqsihTw 111=UCLzKhsxrExAC6yAdtZ-BOWw 1929=UC8zrah5cNf2c3jKKeD_Z3fw 349=UCeOCuVSSweaEj6oVtJZEKQw 622=UC7SCYzbKPsqQP9rT1wv8qdw
 5807=UCk9RAl0uUwjYbTaFQMFaX5g 435=UCLf7YXb-0PWEeq59Z_q318A 1895=UCLJVUlpsxZcIMECVDcZaM2g 2790=UCNXjAsLzro7bnZVWqnnkgsg 384=UCWB9N0012fG6bGyj486Qxmg 441=UCIr5bpTRrkwJprfaG1owIZw
+4411=UC989Kq_d33oi_wwR5NsRZLw 2980=UCPrcVYq9ieF4rZ4UycQlzsQ 494=UCPi3_GbTljPZ6b2Laiw-Z5g 131=UCSMZmPVql528Cph9WPvt0GA 147=UClDif_C8e6wNvQBz9Na5aGQ 140=UCXuBAfEJGzrDI962POtwOdA
+7911=UCYnzpk_ECf4E2QWc9DBWjBQ 490=UCl5a4nVdpmdyX6ZgQQnF96Q 176=UCoKweTwEeA-D9vuSVw_Z_DQ 617=UC-WCyqDVbvEe8ZPE3Z1cXLg 11505=UCO6SSgjx8XIuYkvRowhdrsw 3746=UCcReHK9o6bc5NT2cj4mpJKQ 13083=UCNm-8pzv9gl5N7ioPXfU8_A
 169=UC96bdUrtQVEqx_OmKwFAgXg 167=UCzHCZXmqIdjqRnpdp0l_T6g 256=UCBN-bb-hE7jYlcp4exwXRsQ 89=UCfeqewEKWQ8CXY8OiXoMxxw 366=UCrw-7k6yJc0EMJdf-0BAkoQ 3362=UCyLesTA3o3Wtlwg8T7386ww
 1010=UCoZ-4i_HbZL5tQOZAEJ6LiA 2990=UCEkMD0JOR9mFWp3n_H6olAQ 433=UCJcXzTZcKukYq9O4ZBtVxdw 85=UCCJLVZYqRb_85b2Flpg04cg 987=UCURTqDUkyzaVDBDKzfv7aGQ 20024=UCFzwA2WTexgusRXuBLTGPgw""".split())
 NUMERO = {"inter": "110", "lazio": "112", "(?<!inter )milan": "103"}
@@ -26,7 +28,7 @@ AUTRE = re.compile(r"press|conferen|interview|training|preview|pre-?match|women|
 def ouvrir(u):
     """Lit une adresse. Une panne passagère du serveur (5xx, réseau) a droit à deux nouvelles tentatives."""
     for pause in (8, 25, None):
-        try: return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "inter-tv (usage personnel)"}), timeout=30).read().decode("utf-8")
+        try: return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "tutto-calcio/1.0 (https://github.com/MPFabio/tutto-calcio; usage personnel)"}), timeout=30).read().decode("utf-8")
         except OSError as e:
             if pause is None or getattr(e, "code", 500) < 500: raise
             time.sleep(pause)
@@ -35,6 +37,35 @@ def rss(ident): return ouvrir("https://www.youtube.com/feeds/videos.xml?channel_
 def flux(ident):
     x = rss(ident)
     for e in re.findall(r"<entry>(.*?)</entry>", x, re.S): yield "/shorts/" in e, lambda b, e=e: html.unescape(re.search(rf"<{b}>(.*?)</{b}>", e, re.S)[1])
+
+# Clubs absents de la liste : Wikidata indique la chaîne officielle. Le résultat est gardé dans canali.json.
+WIKI = "https://www.wikidata.org/w/api.php?format=json&formatversion=2&"
+CLUB_CALCIO = {"Q476028", "Q847017", "Q103229495", "Q15944511"}
+def wikidata(nome):
+    ricerca = json.loads(ouvrir(WIKI + urllib.parse.urlencode({"action": "wbsearchentities", "search": nome, "language": "en", "type": "item", "limit": 10}))).get("search", [])
+    if not ricerca: return None
+    schede = json.loads(ouvrir(WIKI + urllib.parse.urlencode({"action": "wbgetentities", "ids": "|".join(x["id"] for x in ricerca), "props": "claims"})))["entities"]
+    for x in ricerca:
+        c = schede[x["id"]].get("claims", {}); tipi = {v["mainsnak"]["datavalue"]["value"]["id"] for v in c.get("P31", []) if "datavalue" in v["mainsnak"]}
+        # Un club de football, encore en activité (pas de date de fin sur la chaîne), équipe première masculine.
+        if not tipi & CLUB_CALCIO or re.search(r"women|femin|reserve|\bB\b|\bII\b|youth|futsal|basket|handball", x.get("label", "") + " " + x.get("description", ""), re.I): continue
+        l = [v for v in c.get("P2397", []) if "datavalue" in v["mainsnak"] and v["rank"] != "deprecated" and "P582" not in v.get("qualifiers", {})]
+        l.sort(key=lambda v: v["rank"] != "preferred")
+        if l: return l[0]["mainsnak"]["datavalue"]["value"]
+    return None
+
+def canale(sq):
+    """Chaîne officielle d'un adversaire : la liste ci-dessus, sinon canali.json, sinon Wikidata (nouvel essai tous les quinze jours si rien n'est trouvé)."""
+    if sq["id"] in EUROPE: return EUROPE[sq["id"]]
+    try: noti = json.load(open("canali.json", encoding="utf-8"))
+    except OSError: noti = {}
+    oggi = datetime.date.today(); x = noti.get(sq["id"])
+    if x and (x["c"] or (oggi - datetime.date.fromisoformat(x["d"])).days < 15): return x["c"]
+    try: c = wikidata(sq["displayName"]); time.sleep(5)
+    except Exception as ex: print("recherche de chaîne impossible :", sq["displayName"], ex); return None
+    noti[sq["id"]] = {"n": sq["displayName"], "c": c, "d": str(oggi)}; json.dump(noti, open("canali.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("chaîne", "trouvée" if c else "inconnue", ":", sq["displayName"], c or "")
+    return c
 
 def integrable(i):
     """Faux quand la chaîne ne permet de lire la vidéo que sur YouTube."""
@@ -45,15 +76,20 @@ def europe(num, connues):
     """Résumés publiés par l'adversaire dans les dix jours qui suivent un match européen."""
     ici = datetime.datetime.now(datetime.timezone.utc); date = lambda t: datetime.datetime.fromisoformat(t.replace("Z", "+00:00"))
     for lg in ("uefa.champions", "uefa.europa", "uefa.europa.conf"):
-        try: matchs = json.loads(ouvrir(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{lg}/teams/{num}/schedule")).get("events", [])
+        base = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{lg}/teams/{num}/schedule"
+        try: matchs = json.loads(ouvrir(base)).get("events", []); futurs = json.loads(ouvrir(base + "?fixture=true")).get("events", [])
         except Exception: continue
+        # Les chaînes des prochains adversaires sont cherchées à l'avance.
+        for m in futurs:
+            for x in m["competitions"][0]["competitors"]:
+                if x["team"]["id"] != num and int(x["team"]["id"]) > 0 and not re.search(r"TBD|winner|vincente", x["team"]["displayName"], re.I): canale(x["team"])
         for m in matchs:
             c = m["competitions"][0]; t0 = date(m["date"])
             if c["status"]["type"]["state"] != "post" or not datetime.timedelta(0) < ici - t0 < datetime.timedelta(10): continue
             adv = next(x["team"] for x in c["competitors"] if x["team"]["id"] != num)
-            if adv["id"] not in EUROPE: print("chaîne inconnue :", adv["id"], adv["displayName"]); continue
+            if not (ident := canale(adv)): print("sans chaîne :", adv["id"], adv["displayName"]); continue
             try:
-                for court, g in flux(EUROPE[adv["id"]]):
+                for court, g in flux(ident):
                     t, i = g("title"), g("yt:videoId")
                     if court or i in connues or date(g("published")) < t0 or not re.search(NOMS[num], t, re.I) or not RESUME.search(t) or AUTRE.search(t): continue
                     yield {"id": i, "t": t, "d": g("published")[:16] + "Z", "s": adv["displayName"], "a": adv["id"], **({} if integrable(i) else {"y": 1})}

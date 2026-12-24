@@ -19,6 +19,6 @@ jobs:
       - run: |
           git config user.name "robot-guide"
           git config user.email "robot-guide@users.noreply.github.com"
-          git add videos.json lazio/videos.json milan/videos.json
+          git add videos.json lazio/videos.json milan/videos.json canali.json
           git commit -m "Mise à jour des vidéos" || exit 0
           git pull --rebase && git push

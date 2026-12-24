@@ -157,7 +157,7 @@ let domande,palco;
 async function gioca(){const q=$('#gioco');try{domande??=await(await fetch('domande.json')).json()}catch(e){domande=undefined;return}
  // Un arbre à part : les styles du jeu et ceux de l'app ne se mélangent pas.
  if(!palco){const r=q.attachShadow({mode:'open'});r.innerHTML='<link rel="stylesheet" href="gioco.css"><div></div>';palco=r.lastChild;await new Promise(f=>{r.firstChild.onload=r.firstChild.onerror=f;setTimeout(f,1500)})}
- q.hidden=false;document.documentElement.style.overflow='hidden';Gioco.apri(palco,{club:CLUB.nom,dati:domande,chiudi:fermaGioco})}
+ q.hidden=false;document.documentElement.style.overflow='hidden';Gioco.apri(palco,{club:CLUB.nom,dati:domande,stagione:D.stagione?.v,chiudi:fermaGioco})}
 function fermaGioco(){$('#gioco').hidden=true;palco.innerHTML='';document.documentElement.style.overflow='';rendre()}
 const filmato=(v,m)=>`<button class="casella film" ${toccaVideo(v)}><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span><b>${genreVideo(v)}, ${esc(m.h.n)} – ${esc(m.a.n)}</b><span class="or">Guarda</span></span></button>`;
 const V={
@@ -347,7 +347,7 @@ addEventListener('touchmove',e=>{if(!tiro)return;const x=e.touches[0].clientX-ti
 const lascia=e=>{if(!tiro)return;const t=tiro;tiro=null;if(!t.si)return;if(e.type==='touchend'&&t.d>=TIRO)aggiorna();else pastiglia(0,'torna')};
 addEventListener('touchend',lascia);addEventListener('touchcancel',lascia);
 const erreurs=new Set(),dernier={};let charge=0,occupe={};
-const min=6e4,TACHES={matchs:[chargerMatchs,20,20],sa:[()=>chargerTable('sa','ita.1'),30,5],europe:[chargerEurope,60,5],stats:[chargerStats,120,10],coppa:[chargerCoppa,360,60],guide:[chargerGuide,60,30],news:[chargerNews,10,10],videos:[chargerVideos,30,15],rosa:[chargerRosa,60,30]};
+const min=6e4,TACHES={matchs:[chargerMatchs,20,20],sa:[()=>chargerTable('sa','ita.1'),30,5],europe:[chargerEurope,60,5],stats:[chargerStats,120,10],coppa:[chargerCoppa,360,60],guide:[chargerGuide,60,30],news:[chargerNews,10,10],videos:[chargerVideos,30,15],rosa:[chargerRosa,60,30],stagione:[chargerStagione,360,360]};
 async function tache(k){if(occupe[k])return;const avant=europe().join();occupe[k]=1;charge++;dernier[k]=Date.now();rendre();try{await TACHES[k][0]();erreurs.delete(k);}catch(e){erreurs.add(k)}occupe[k]=0;charge--;
  // Le club a changé de coupe d'Europe : classement et buteurs suivent tout de suite.
  if((k==='matchs'&&europe().join()!==(D.europe?.v||[]).join())||(k==='europe'&&europe().join()!==avant)){tache('europe');tache('stats')}
