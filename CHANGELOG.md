@@ -2,6 +2,10 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.49, 24 décembre 2026
+
+- La sfida del giorno est visible dès l'ouverture, juste sous l'affiche du match.
+
 ## Version 1.48, 24 décembre 2026
 
 À installer (un appui dans l'app).
