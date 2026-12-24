@@ -1,0 +1,123 @@
+"""Contrôles avant publication : ouvre les trois apps avec des données figées et les parcourt comme sur un téléphone.
+Une seule erreur bloque la mise en ligne. Usage : python3 tests/prova.py [club]   (demande playwright et chromium)"""
+import asyncio, functools, glob, gzip, http.server, json, os, re, shutil, sys, tempfile, threading
+from playwright.async_api import async_playwright
+
+RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
+CLUB = sys.argv[1:] or ["inter", "lazio", "milan"]
+ORA = "2026-12-23T12:00:00Z"
+PARTITE = json.loads(gzip.open(RADICE + "tests/partite.json.gz").read())
+apri = lambda f: open(RADICE + f, encoding="utf-8").read()
+errori, fatti = [], 0
+
+def verifica(vero, dove, cosa):
+    global fatti
+    fatti += 1
+    if not vero: errori.append(f"{dove} : {cosa}"); print("  NON", dove, ":", cosa)
+
+def domande(club, nome):
+    """Les questions du jeu : cinq types différents par jour, une bonne réponse parmi cinq, jamais deux fois la même."""
+    d = json.loads(apri(f"app/clubs/{club}/domande.json")); viste = set(); rotte = doppie = giorni = 0
+    for g in d["G"]:
+        giorni += len(g) != 5 or len({q["t"] for q in g}) != 5
+        for q in g:
+            rotte += len(set(q["s"])) != 5 or not 0 <= q["k"] < 5 or ("x" in q and q["s"][q["k"]] != d["F"][q["x"]][0])
+            k = json.dumps([q["t"], q["s"][q["k"]], q.get("m"), q.get("u"), q.get("r") if q["t"] == "descr" else q["c"] if q["t"] == "primato" else ""]); doppie += k in viste; viste.add(k)
+    verifica(len(d["G"]) > 300, nome, f"{len(d['G'])} journées de jeu"); verifica(not (rotte or doppie or giorni), nome, f"questions : {rotte} cassées, {doppie} en double, {giorni} journées mal composées")
+
+def sito(nome):
+    """Un flux de news inventé."""
+    return "<rss><channel>" + "".join(f"<item><title>{nome}, titolo di prova numero {i} con parole piuttosto lunghe</title><link>https://prova.it/{nome.replace(' ', '')}/{i}</link><pubDate>Wed, 23 Dec 2026 {9 - i % 9:02}:{i % 60:02}:00 +0000</pubDate></item>" for i in range(12)) + "</channel></rss>"
+
+PONTE = """window.LOG=[];window.FUORI=false;const AV={on:false,anticipo:60,permesso:true,batteria:false,widget:true,prima:true,formazioni:true,gol:true,finale:true};
+window.Pont={version:()=>1,lire:(i,u)=>__leggi(u).then(t=>window.__recu(i,FUORI?null:t)),lettore:(i,v)=>setTimeout(()=>window.__recu(i,'OK'),40),ouvrir:u=>LOG.push('apri '+u),video:v=>LOG.push('video '+v),mettreAJour(){},
+ avvisi:()=>JSON.stringify(AV),imposta:j=>{Object.assign(AV,JSON.parse(j));LOG.push(j)},salva:j=>{window.SALVATO=j},partita:()=>'',batteria(){},widget(){},prova:()=>LOG.push('prova')}"""
+
+AZIONI = """async()=>{const m=M().find(m=>m.etat==='pre'&&Date.parse(m.date)>Date.now());m.etat='in';m.st='STATUS_SECOND_HALF';m.min="70'";m.date=new Date(Date.now()-85*6e4).toISOString();m.h.s='0';m.a.s='0';m.faits=[];rendre();
+ const viste=[],vera=Festa.gioca;Festa.gioca=async o=>{viste.push(o.tipo)};const q=m.h.id===CLUB.id?'h':'a',z=q==='h'?'a':'h',poi=()=>new Promise(r=>setTimeout(r,250));
+ const passo=async(l,n,j,p)=>{m[l].s=n;m.faits=[...m.faits,{m:"81'",eq:m[l].id,j,g:true,...p}];rendre();await poi()};
+ await passo(q,'1','M. Rossi',{});await passo(z,'1','L. Bianchi',{p:true});await passo(q,'2','A. Neri',{csc:true});
+ const centro=document.querySelector('.affiche .ora')?.textContent;Festa.gioca=vera;return{viste,centro,testo:document.querySelector('.affiche').innerText}}"""
+
+async def prova(p, club, porta):
+    d = tempfile.mkdtemp(); nome = club.capitalize(); k = "" if club == "inter" else club + "/"
+    shutil.copytree(RADICE + "app/assets", d, dirs_exist_ok=True)
+    for f in ("club.js", "theme.css", "medaglia.webp", "domande.json"): shutil.copy(f"{RADICE}app/clubs/{club}/{f}", d)
+    shutil.copy(RADICE + "habituels.json", d); open(d + "/depot.js", "w").write("const NOM_DEPOT='x/y';")
+    muto = type("Q", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", porta), functools.partial(muto, directory=d)); threading.Thread(target=s.serve_forever, daemon=True).start()
+    siti = {u: n for n, u in re.findall(r"\['([^']+)','(https://[^']+)'\]", apri(f"app/clubs/{club}/club.js"))}
+    siti.update({u: n for _, n, u in re.findall(r"""\[(['"])(.+?)\1,'(https://[^']+)'\]""", apri(f"app/clubs/{club}/club.js"))})
+
+    def leggi(u):
+        for f in ("rosa.json", "guide.json", "videos.json", "habituels.json"):
+            if u.endswith(f): return apri(f if f == "habituels.json" else k + f)
+        if u in siti: return sito(siti[u])
+        r = PARTITE.get(u.replace("https://site.api.espn.com/apis/", ""))
+        return None if r is None else json.dumps(r)
+
+    b = await p.chromium.launch(); domande(club, nome)
+    for largo in (390, 340):
+        dove = f"{nome} {largo}"; x = await b.new_context(viewport={"width": largo, "height": 780}, timezone_id="Europe/Paris", locale="it-IT"); g = await x.new_page(); g.set_default_timeout(10000); js = []
+        g.on("pageerror", lambda e: js.append(str(e)))
+        await x.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
+        await g.clock.install(time=ORA); await g.expose_function("__leggi", leggi); await g.add_init_script(PONTE)
+        pagina = lambda: g.goto(f"http://127.0.0.1:{porta}/index.html")
+        async def attendi(cosa):
+            # Pas de wait_for_function : la page interdit, à raison, le code écrit en texte.
+            for _ in range(100):
+                if await g.evaluate(cosa): return
+                await g.wait_for_timeout(80)
+            raise TimeoutError(cosa)
+        async def stretta(q):
+            l = await g.evaluate("document.documentElement.scrollWidth"); verifica(l <= largo, dove, f"{q} déborde ({l} px)")
+        await pagina(); await g.wait_for_selector(".affiche", timeout=15000); await g.wait_for_timeout(1200)
+        verifica(nome.upper() in (await g.inner_text(".affiche")).upper(), dove, "affiche du match sur la Home")
+        verifica(await g.evaluate("!!window.SALVATO&&JSON.parse(SALVATO)!==null"), dove, "matchs transmis au widget et aux avis")
+        # Chaque rubrique s'affiche et tient dans la largeur.
+        for q, dentro_, almeno in (("accueil", ".mosaico .casella", 3), ("news", "#vue .art", 10), ("tv", "#vue div.tv", 8), ("matchs", "#vue [data-match]", 5), ("classements", "#vue tbody tr, #vue table tr", 18), ("rosa", "#vue .gioc", 15)):
+            await g.evaluate("q=>{E.detail=null;aller(q)}", q); await g.wait_for_timeout(200)
+            n = await g.evaluate("s=>document.querySelectorAll(s).length", dentro_)
+            verifica(n >= almeno and len(await g.inner_text("#vue")) > 80, dove, f"rubrique {q} : {n} éléments"); await stretta(q)
+        # La fiche d'un match à venir et celle d'un match joué.
+        for e in ("pre", "post"):
+            i = await g.evaluate("e=>{const l=M().filter(m=>m.etat===e&&!reporte(m)),m=e==='pre'?l[0]:l.at(-1);if(m){aller('matchs');E.detail=m.id;E.resume=null;rendre();chargerResume()}return m?.id}", e); await g.wait_for_timeout(400)
+            verifica(i and len(await g.inner_text("#vue")) > 80, dove, f"fiche d'un match ({e})"); await stretta("fiche " + e)
+        verifica(await g.evaluate("window.retour()===true&&!E.detail"), dove, "retour depuis une fiche")
+        # Les avis se règlent.
+        await g.evaluate("aller('accueil')"); await g.click("[data-attiva]"); await g.wait_for_timeout(300); verifica('"on":true' in "".join(await g.evaluate("LOG")).replace(" ", ""), dove, "avis activés")
+        await g.click("#campana"); await g.wait_for_timeout(300); await g.click("[data-prova]"); verifica("prova" in await g.evaluate("LOG"), dove, "avis d'essai"); await stretta("avis"); await g.evaluate("window.retour()")
+        # Un direct : but pour nous, penalty contre, but contre son camp en notre faveur.
+        await g.evaluate("window.chargerDirect=async()=>{};aller('accueil')"); a = await g.evaluate(AZIONI)
+        verifica(a["viste"] == ["gol", "rigoreSubito", "gol"], dove, f"animations du direct : {a['viste']}")
+        verifica(re.search(r"2\s?[–-]\s?1|1\s?[–-]\s?2", a["testo"]), dove, f"score du direct : {a['testo'][:60]!r}"); await stretta("direct")
+        # Le jeu : une journée entière, puis le lendemain.
+        await pagina(); await g.wait_for_selector("[data-gioca]", timeout=15000); await g.wait_for_timeout(500); await g.click("[data-gioca]");
+        dentro = "document.querySelector('#gioco').shadowRoot"
+        await attendi(f"!!{dentro}?.querySelector('[data-m=sfida]')"); await g.evaluate(f"{dentro}.querySelector('[data-m=sfida]').click()"); tipi = []
+        for n in range(5):
+            tipi.append(await g.evaluate("Gioco.stato.d.tipo"))
+            verifica(await g.evaluate(f"[...{dentro}.querySelectorAll('.testa,.scheda,.testo,.nome')].every(e=>e.getBoundingClientRect().right<=innerWidth+1&&(!e.matches('.nome')||e.scrollWidth<=e.clientWidth+1))"), dove, f"question {tipi[-1]} trop large")
+            await g.evaluate(f"{dentro}.querySelectorAll('.nome')[Gioco.stato.d.giusta].click()"); await attendi(f"!!{dentro}.querySelector('.foglio .avanti')"); await g.evaluate(f"{dentro}.querySelector('.foglio .avanti').click()")
+        verifica(len(set(tipi)) == 5, dove, f"types du jour : {tipi}")
+        verifica("5/5" in await g.evaluate(f"{dentro}.querySelector('.fine').innerText"), dove, "résultat de la sfida")
+        verifica(await g.evaluate("window.retour();window.retour();document.querySelector('#gioco').hidden"), dove, "retour depuis le jeu")
+        verifica(await g.evaluate("Gioco.oggi(CLUB.nom).fatta"), dove, "sfida notée comme jouée")
+        await g.clock.set_system_time("2026-12-24T12:00:00Z"); verifica(not await g.evaluate("Gioco.oggi(CLUB.nom).fatta"), dove, "nouvelle sfida le lendemain")
+        # Sans réseau, l'app garde ses dernières données.
+        await g.add_init_script("window.FUORI=true"); await pagina(); await g.wait_for_timeout(1200); verifica(await g.query_selector(".affiche"), dove, "Home sans réseau")
+        verifica(not js, dove, f"erreurs dans la page : {js[:3]}"); await x.close(); print(dove, "controllato")
+    await b.close(); s.shutdown()
+
+async def tutto():
+    for f in glob.glob(RADICE + "**/*.json", recursive=True):
+        if "/sortie/" not in f:
+            try: json.load(open(f, encoding="utf-8"))
+            except ValueError as e: verifica(False, os.path.relpath(f, RADICE), e)
+    async with async_playwright() as p:
+        for n, c in enumerate(CLUB):
+            try: await prova(p, c, 8310 + n)
+            except Exception as e: verifica(False, c.capitalize(), f"contrôle interrompu : {type(e).__name__} {str(e)[:400]}")
+    print(f"{fatti - len(errori)} contrôles réussis sur {fatti}"); sys.exit(1 if errori else 0)
+
+asyncio.run(tutto())

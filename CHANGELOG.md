@@ -2,6 +2,10 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.53, 24 décembre 2026
+
+- Chaque version passe maintenant 228 contrôles automatiques avant d'être publiée.
+
 ## Version 1.52, 24 décembre 2026
 
 - « Chi è? » : nouveau dessin d'accueil avec trois figurines, et le maillot de l'app dans les figurines, les questions et l'album.
