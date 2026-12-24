@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.63, 24 décembre 2026
+
+- Partite : les probabili formazioni des deux équipes sur le terrain, d'après la presse ou, à défaut, un calcul sur les dix derniers matchs. Les compositions officielles les remplacent dès leur sortie.
+- Partite : joueurs indisponibles, en doute ou en ballottage.
+
 ## Version 1.62, 24 décembre 2026
 
 - Notizie : les filtres par site laissent place à des sujets, Mercato, Partite, Infortuni, Interviste, Giovani e donne.

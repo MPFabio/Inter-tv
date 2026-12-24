@@ -36,7 +36,7 @@ const json=async u=>JSON.parse(await lire(u));
 const D={};
 // Coupes d'Europe : aucune n'est fixée d'avance, l'app regarde chaque jour où le club est engagé.
 const EUROPE=['uefa.champions','uefa.europa','uefa.europa.conf'],QUALIF=EUROPE.map(l=>l+'_qual');
-const CLES=['matchs','sa','sonde','europe',...EUROPE,'coppa','stats','news','guide','hab','videos','rosa','stagione','voti','teste','arbitri'];
+const CLES=['matchs','sa','sonde','europe',...EUROPE,'coppa','stats','news','guide','hab','videos','rosa','stagione','voti','teste','arbitri','probabili'];
 for(const k of CLES)try{const v=JSON.parse(localStorage.getItem('d_'+k));if(v)D[k]=v}catch(e){}
 // Si la liste des sites a changé (mise à jour de l'app), les news en mémoire sont à recharger tout de suite.
 try{const s=SITES.join()+' 2';if(localStorage.getItem('sites')!==s){if(D.news){D.news.t=0;(D.news.v||[]).forEach(a=>delete a.c)}localStorage.setItem('sites',s)}}catch(e){}
@@ -91,6 +91,7 @@ const ancienne=v=>[...v.t.matchAll(/\b((?:19|20)?\d\d)\/(\d\d)\b/g)].some(([,a,b
 if(D.rosa&&!D.rosa.v.p)D.rosa.t=0;
 async function chargerRosa(){const r=JSON.parse(await lire(DEPOT+CLUB.dossier+'rosa.json'));if(!r.g?.length)throw Error('vide');garder('rosa',r)}
 async function chargerArbitri(){const r=JSON.parse(await lire(DEPOT+'arbitri.json'));if(!r.M)throw Error('vide');garder('arbitri',r.M)}
+async function chargerProbabili(){const r=JSON.parse(await lire(DEPOT+'formazioni.json'));if(!r.M)throw Error('vide');garder('probabili',Object.fromEntries(Object.entries(r.M).map(([i,p])=>[i,{h:p.home,a:p.away}])))}
 async function chargerVoti(){const r=JSON.parse(await lire(DEPOT+CLUB.dossier+'voti.json'));if(!r.P)throw Error('vide');garder('voti',r)}
 async function chargerStagione(){const r=JSON.parse(await lire(DEPOT+CLUB.dossier+'stagione.json'));if(!r.Q)throw Error('vide');garder('stagione',r)}
 async function chargerVideos(){const t=new Map((D.videos?.v||[]).map(v=>[v.id,v]));const r=await Promise.allSettled([(async()=>JSON.parse(await lire(DEPOT+CLUB.dossier+'videos.json')))(),

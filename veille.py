@@ -3,7 +3,7 @@ Chaque robot a un âge maximal, en minutes, pour son dernier passage réussi. Us
 import json, os, urllib.request
 from datetime import datetime, timezone
 
-MAXIMUM = {"guide.yml": 360, "rosa.yml": 540, "videos.yml": 150, "news.yml": 50, "filtri.yml": 8 * 1440, "battito.yml": 60, "stagione.yml": 36 * 60, "voti.yml": 100, "arbitri.yml": 8 * 60}
+MAXIMUM = {"guide.yml": 360, "rosa.yml": 540, "videos.yml": 150, "news.yml": 50, "filtri.yml": 8 * 1440, "battito.yml": 60, "stagione.yml": 36 * 60, "voti.yml": 100, "arbitri.yml": 8 * 60, "formazioni.yml": 150}
 # Un robot en panne n'est pas relancé en boucle : une tentative toutes les demi-heures au plus.
 PAUSE = 30
 API = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/"
