@@ -109,6 +109,11 @@ async def prova(p, club, porta):
             await g.evaluate("o=>{E.ordine=o;E.gio=D.rosa.v.g.find(g=>g.r!=='G'&&mediaVoto(g)&&g.vs?.length>2&&somma(g,'g')).id;rendre()}", o); q = await g.evaluate("([a,b])=>[document.querySelectorAll('.scheda '+a).length,document.querySelectorAll(b.split(',').map(x=>'.scheda '+x).join()).length]", [c, no]); verifica(q[0] > 0 and not q[1], dove, f"fiche du tri {o} : {q}"); await stretta("fiche " + o)
         verifica("Variazione" not in await g.inner_text("#vue") and "Valutazione" in await g.inner_text("#vue"), dove, "onglets de l'effectif")
         await g.evaluate("E.ordine='r';E.gio=''")
+        # Un texte piégé venu d'une source reste du texte, dans chaque rubrique.
+        sporchi = await g.evaluate("""()=>{const v='<img src=x class=trappola onerror=alert(1)>',copia=JSON.stringify([D.matchs.v,D.news?.v,D.sa?.v,D.rosa.v]),sporca=o=>{for(const k in o)if(o[k]&&typeof o[k]==='object')sporca(o[k]);else if(['n','t','nome','lieu','j','tv','club'].includes(k)&&typeof o[k]==='string')o[k]=v};
+          [D.matchs.v,D.news?.v,D.sa?.v,D.rosa.v.g].forEach(o=>o&&sporca(o));const l=[];for(const x of ['accueil','news','tv','matchs','classements','rosa'])try{aller(x);if(document.querySelector('.trappola'))l.push(x)}catch(e){l.push(x+' '+e.message)}
+          const [a,b,c,d]=JSON.parse(copia);D.matchs.v=a;if(b)D.news.v=b;if(c)D.sa.v=c;D.rosa.v=d;aller('accueil');return l}""")
+        verifica(not sporchi, dove, f"texte d'une source pris pour du code : {sporchi}"); verifica(await g.evaluate("cifra('2<b>')==='2b'"), dove, "scores nettoyés")
         # Les avis se règlent.
         await g.evaluate("aller('accueil')"); await g.click("[data-attiva]"); await g.wait_for_timeout(300); verifica('"on":true' in "".join(await g.evaluate("LOG")).replace(" ", ""), dove, "avis activés")
         await g.click("#campana"); await g.wait_for_timeout(300); await g.click("[data-prova]"); verifica("prova" in await g.evaluate("LOG"), dove, "avis d'essai"); await stretta("avis"); await g.evaluate("window.retour()")

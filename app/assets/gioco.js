@@ -2,7 +2,7 @@
 const Gioco=(()=>{
 let R,mio='Inter',D={F:[],M:[],U:[],G:[]},S={},st,esci=()=>{};const K='chie';
 const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
-const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const e=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const salva=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}},vibra=p=>{try{navigator.vibrate?.(p)}catch{}};
 // n: giornate finite; g: giorno dell'ultima; corso: quella lasciata a metà; album: quante volte hai indovinato ognuno
 const leggi=()=>{let T;try{T=JSON.parse(localStorage.getItem(K))}catch{}S=T||{};S[mio]={n:0,g:'',giuste:0,pt:0,perfette:0,rec:0,album:{},...S[mio]}},io=()=>S[mio];

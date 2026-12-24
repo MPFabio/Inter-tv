@@ -21,6 +21,8 @@ const MAILLOTS={Bournemouth:['#da020e','#000','r'],Ferencvaros:['#0a8a4a','#fff'
  Bayern:['#dc0a2d','#fff','u'],Dortmund:['#ffe000','#000','u'],Stuttgart:['#fff','#e0102a','c'],'RB Leipzig':['#fff','#dc0a3c','u'],'Bayer Leverkusen':['#e0102a','#000','u'],Sporting:['#0a8a4a','#fff','c'],'Sporting CP':['#0a8a4a','#fff','c'],Porto:['#1555b5','#fff','r'],Benfica:['#e0102a','#fff','u'],
  'Club Brugge':['#0a62b5','#000','r'],Feyenoord:['#e0102a','#fff','m'],'PSV Eindhoven':['#e0102a','#fff','r'],Ajax:['#fff','#d2122e','u'],Galatasaray:['#fdb912','#a32638','m'],Fenerbahce:['#ffed00','#14264f','r'],'AEK Athens':['#ffd800','#000','u'],Shakhtar:['#f58220','#000','r'],Slovan:['#6cc0ee','#fff','u'],
  'Slavia Prague':['#e0102a','#fff','m'],LASK:['#000','#fff','r'],'Bodo/Glimt':['#ffe000','#000','u'],'Viking FK':['#14264f','#fff','u']};
+/** Un score venu d'une source : quelques caractères sans balise possible. */
+const cifra=s=>s==null?s:String(s).replace(/[^\w+\-., ]/g,'').slice(0,8);
 const court=n=>COURTS[n]||n||'?';
 
 // --- réseau : le téléphone télécharge, puis rappelle __recu ---
@@ -43,7 +45,7 @@ const age=k=>D[k]?Date.now()-D[k].t:Infinity;
 
 // --- matchs ---
 function match(e,lg){const c=e.competitions[0],st=(c.status||e.status||{}),ty=st.type||{};
- const eq=q=>{const x=c.competitors.find(y=>y.homeAway===q)||{},s=x.score;return{id:x.team?.id,n:court(x.team?.displayName),ab:x.team?.abbreviation||'',c:x.team?.color,s:s&&typeof s==='object'?s.displayValue:s,p:x.shootoutScore}};
+ const eq=q=>{const x=c.competitors.find(y=>y.homeAway===q)||{},s=x.score;return{id:x.team?.id,n:court(x.team?.displayName),ab:x.team?.abbreviation||'',c:x.team?.color,s:cifra(s&&typeof s==='object'?s.displayValue:s),p:cifra(x.shootoutScore)}};
  const m={id:e.id,lg,date:e.date,sur:c.timeValid!==false,h:eq('home'),a:eq('away'),etat:ty.state||'pre',st:ty.name||'',min:st.displayClock||'',lieu:c.venue?.fullName||'',tour:(e.season?.slug||'').replace(/^finals$/,'final')};
  if(c.details)m.faits=c.details.filter(d=>(d.scoringPlay||d.redCard||d.yellowCard)&&!d.shootout).map(d=>({m:d.clock?.displayValue||'',eq:d.team?.id,j:d.athletesInvolved?.[0]?.shortName||'',g:!!d.scoringPlay,y:!d.scoringPlay&&!d.redCard,p:!!d.penaltyKick,csc:!!d.ownGoal}));
  return m}
@@ -65,7 +67,7 @@ const enCours=()=>(D.matchs?.v||[]).find(m=>m.etat==='in'||(m.etat==='pre'&&m.su
 
 // --- classements et buteurs ---
 async function chargerTable(k,l){const en=(await json(ESPN2+l+'/standings')).children[0].standings.entries;
- garder(k,en.map(x=>{const s=Object.fromEntries(x.stats.map(y=>[y.name,y.displayValue]));return{id:x.team.id,n:court(x.team.displayName),r:+s.rank,j:s.gamesPlayed,v:s.wins,nu:s.ties,d:s.losses,df:s.pointDifferential,gf:s.pointsFor,gs:s.pointsAgainst,pt:s.points,z:x.note?.description||''}}).sort((a,b)=>a.r-b.r))}
+ garder(k,en.map(x=>{const s=Object.fromEntries(x.stats.map(y=>[y.name,y.displayValue]));return{id:x.team.id,n:court(x.team.displayName),r:+s.rank,j:cifra(s.gamesPlayed),v:cifra(s.wins),nu:cifra(s.ties),d:cifra(s.losses),df:s.pointDifferential,gf:s.pointsFor,gs:s.pointsAgainst,pt:cifra(s.points),z:x.note?.description||''}}).sort((a,b)=>a.r-b.r))}
 async function chargerEurope(){const l=europe(),r=await Promise.allSettled(l.map(x=>chargerTable(x,x)));if(l.length&&r.every(x=>x.status==='rejected'))throw r[0].reason;garder('europe',l)}
 async function chargerStats(){const r={};await Promise.all(['ita.1',...europe(),'ita.coppa_italia'].map(async l=>{let S;try{S=(await json(ESPN+l+'/statistics')).stats||[]}catch(e){if(l==='ita.coppa_italia')return;throw e}for(const c of S){
  const t=c.leaders.map(x=>({j:x.athlete.displayName,e:court(x.athlete.team?.displayName),i:x.athlete.team?.id===CLUB.id,v:x.value}));r[l+(c.name==='goalsLeaders'?'_b':'_p')]={top:t.slice(0,15),inter:t.filter(x=>x.i)}}}));garder('stats',r)}
