@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-24T02:47:18+00:00",
+ "maj": "2026-12-24T09:13:16+00:00",
  "matchs": {
   "2027-01-02T14:00Z": {
    "domicile": "Fiorentina",
@@ -47,8 +47,8 @@
  "sources": {
   "FR1": {
    "ok": true,
-   "programmes": 48567,
-   "jusqu_au": "2026-12-27T03:57:00+00:00",
+   "programmes": 47862,
+   "jusqu_au": "2026-12-28T03:37:00+00:00",
    "trouves": 0
   },
   "IT1": {
@@ -59,8 +59,8 @@
   },
   "DE1": {
    "ok": true,
-   "programmes": 25568,
-   "jusqu_au": "2026-12-27T19:45:00+00:00",
+   "programmes": 21060,
+   "jusqu_au": "2026-12-28T23:35:00+00:00",
    "trouves": 0
   },
   "CH1": {
@@ -77,8 +77,8 @@
   },
   "NL1": {
    "ok": true,
-   "programmes": 21977,
-   "jusqu_au": "2026-12-27T03:01:00+00:00",
+   "programmes": 21903,
+   "jusqu_au": "2026-12-28T03:00:00+00:00",
    "trouves": 0
   },
   "PT1": {
@@ -95,8 +95,8 @@
   },
   "DK1": {
    "ok": true,
-   "programmes": 12814,
-   "jusqu_au": "2026-12-27T04:55:00+00:00",
+   "programmes": 12664,
+   "jusqu_au": "2026-12-28T04:58:00+00:00",
    "trouves": 0
   },
   "NO1": {
@@ -107,8 +107,8 @@
   },
   "SE1": {
    "ok": true,
-   "programmes": 12894,
-   "jusqu_au": "2026-12-27T05:55:00+00:00",
+   "programmes": 12766,
+   "jusqu_au": "2026-12-28T05:59:00+00:00",
    "trouves": 0
   },
   "RO1": {
@@ -131,8 +131,8 @@
   },
   "iptvx (tous pays)": {
    "ok": true,
-   "programmes": 294927,
-   "jusqu_au": "2026-12-25T08:29:00+00:00",
+   "programmes": 288931,
+   "jusqu_au": "2026-12-26T08:29:00+00:00",
    "trouves": 0
   }
  }
