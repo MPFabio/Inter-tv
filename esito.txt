@@ -1,0 +1,5 @@
+version web 1 : inter, lazio, milan
+Inter web webkit controllato
+Lazio web webkit controllato
+Milan web webkit controllato
+89 contrôles réussis sur 89 (version web, webkit)
