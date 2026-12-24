@@ -62,12 +62,14 @@ function corpo(d){const capo=`<p class="capo entra">${e(d.capo)}</p>`,m=d.m;
   if(d.tipo==='formazione'){const u=d.u,c=u[0]==='Italia'?'Italia':u[0],R=u[4].map((r,a)=>[r,a]).reverse();return`<p class="capo entra">${e(d.capo)}</p><p class="quando entra">${e(d.quando)}</p><div class="prato" style="--n:${R.length}">${R.map(([r,a])=>`<div>${r.map((p,b)=>[p,b]).reverse().map(([p,b])=>{const q=d.buco[0]===a&&d.buco[1]===b;return`<span class="${q?'buco':''}">${maglietta(c,q)}<b>${q?'?':e(p[0])}</b></span>`}).join('')}</div>`).join('')}</div>`}
   if(d.tipo==='coperta')return`${capo}<div class="aiuti"></div>`;
   return capo+d.righe.map(riga).join('')}
-// La nazionale quasi dice il nome: arriva per ultima, dopo l'anno e i club. Le iniziali lo direbbero del tutto: mai.
-const LARGHI=['Ha giocato anche','Più partite'],ordinati=a=>a&&a.filter(x=>x[0]!=='Iniziali').sort((x,y)=>(x[0]==='Nazionale')-(y[0]==='Nazionale'));
+// Un indizio aiuta, non dà la risposta: niente nazionale né iniziali. Al loro posto, i suoi numeri nel club o, se mancano o si ripetono, quante squadre ha girato.
+const CON={Inter:"Con l'Inter",Lazio:'Con la Lazio',Milan:'Con il Milan'},LARGHI=['Ha giocato anche','Più partite'],conta=(n,u,p)=>n+' '+(n===1?u:p);
+function indizi(a,x){if(!a)return;const l=a.filter(z=>!['Nazionale','Iniziali'].includes(z[0]));if(!x)return l;const P=x.P.filter(p=>p[0]===mio),n=P.reduce((t,p)=>t+(p[3]||0),0),g=P.reduce((t,p)=>t+(p[4]||0),0),ripete=l.some(z=>z[0]==='Più partite'&&String(z[1]).endsWith(mio));
+  l.splice(1,0,n&&!ripete?[CON[mio],conta(n,'partita','partite')+(g&&x.r!=='P'?', '+g+' gol':'')]:['In carriera',conta(x.club.length,'squadra','squadre')]);return l}
 function scopri(k,d){const A=k.querySelector('.aiuti'),b=$('button','scopri');const dis=()=>{const n=st.aperti;A.innerHTML=d.aiuti.map((a,i)=>i<n?`<div class="${i===n-1?'entra':''}${LARGHI.includes(a[0])?' largo':''}"><small>${a[0]}</small><b>${e(a[1])}</b></div>`:'').join('');b.textContent='Scopri un indizio';if(n<d.aiuti.length)A.append(b)};b.onclick=()=>{if(st.chiuso)return;st.aperti++;vibra(12);dis()};dis()}
 function prossima(){
   if(st.n>=st.Q.length)return fine();
-  const q=st.Q[st.n],d={tipo:q.t,capo:q.c,righe:q.r||[],scelte:q.s.map(n=>({n})),giusta:q.k,x:q.x===undefined?undefined:D.F[q.x],m:q.m===undefined?undefined:D.M[q.m],lato:q.l,quando:q.q,u:q.u===undefined?undefined:D.U[q.u],buco:q.b,aiuti:ordinati(q.a),valori:q.v,club:q.g};st.d=d;st.aperti=1;st.chiuso=false;
+  const q=st.Q[st.n],d={tipo:q.t,capo:q.c,righe:q.r||[],scelte:q.s.map(n=>({n})),giusta:q.k,x:q.x===undefined?undefined:D.F[q.x],m:q.m===undefined?undefined:D.M[q.m],lato:q.l,quando:q.q,u:q.u===undefined?undefined:D.U[q.u],buco:q.b,aiuti:indizi(q.a,q.x===undefined?null:D.F[q.x]),valori:q.v,club:q.g};st.d=d;st.aperti=1;st.chiuso=false;
   schermo();const t=testa(X,'Esci',inizio,caselle(st.esiti));t.append($('div','punti',st.punti.toLocaleString('it')),$('div','serie',st.fila>1?'x'+st.fila:''));
   const g=$('div','gioco'),k=$('div','scheda t-'+d.tipo,`${['descr','coperta'].includes(d.tipo)?'':d.club?`<div class="grossa">${maglia(d.club,d.tipo==='intruso'?'?':'')}</div>`:''}<div class="testo">${corpo(d)}${['descr','coperta'].includes(d.tipo)?`<div class="carta">${coperta_('','?',true)}</div>`:''}</div>`);
   const N=$('div','nomi');d.scelte.forEach((o,i)=>{const b=$('button','nome'+(d.scelte.some(z=>z.n.length>26)?' lungo':''),e(o.n));b.onclick=()=>rispondi(i);N.append(b)});g.append(k,N);R.append(g);if(d.tipo==='coperta')scopri(k,d);st.resto=1}

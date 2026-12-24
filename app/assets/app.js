@@ -116,6 +116,8 @@ function votiDi(g){const d=D.voti?.v,s=d?.G[g.id];if(!s)return'';const l=d.P.fla
   +(s.p?'<p class="dim petit nota9">Posizione in rosa calcolata ogni 90 minuti, tra i giocatori di movimento.</p>':'')}
 /** À droite : ce que l'on trie. Buts, passes ou matchs joués ; la valeur marchande sinon. */
 const CONTA={g:['gol','gol'],a:['assist','assist'],p:['presenza','presenze']};
+/** À égalité : pour les présences, le plus de minutes ; pour les buts et les passes, l'autre statistique puis le moins de minutes. */
+const pari=(k,a,b)=>{const m=g=>minutiDi(g)||0;return k==='p'||k==='v'||k==='voto'?m(b)-m(a):somma(b,k==='g'?'a':'g')-somma(a,k==='g'?'a':'g')||m(a)-m(b)};
 const minutiDi=g=>Object.values(g.s).some(s=>s.min!=null)?somma(g,'min'):null,mila=n=>n.toLocaleString('it-IT');
 const destra=g=>{if(E.ordine==='voto')return mediaVoto(g)?voto(Math.round(mediaVoto(g)*10)/10):'';const c=CONTA[E.ordine];if(c){const n=somma(g,E.ordine);const m=E.ordine==='p'?minutiDi(g):null;return`<b class="conta">${n}</b><small class="dim">${c[n===1?0:1]}</small>${m!=null?`<small class="min">${mila(m)} min</small>`:''}`}return(g.v?euro(g.v):'<span class="dim">n.d.</span>')+freccia(g)};
 function giocatore(g){const p=somma(g,'p'),aperto=E.gio===g.id,r=p?[uno(p,'presenza','presenze'),g.r==='G'?(somma(g,'gs')+' subiti'):somma(g,'g')?uno(somma(g,'g'),'gol','gol'):'',somma(g,'a')?uno(somma(g,'a'),'assist','assist'):''].filter(Boolean).join(', '):g.club&&!g.lega?'Statistiche non disponibili':'Nessuna presenza';
@@ -193,8 +195,8 @@ const V={
   let h=`<div class="riass"><div><b>${l.length}</b><span>giocatori</span></div><div><b>${(eta.reduce((a,b)=>a+b,0)/eta.length).toLocaleString('it-IT',{maximumFractionDigits:1})}</b><span>età media</span></div><div><b>${euro(con.reduce((n,g)=>n+g.v,0)).replace(' €','')}</b><span>€ di valore</span></div></div>`;
   h+=choix([['r','Ruolo'],...D.voti?[['voto','Voto']]:[],['v','Valutazione'],['g','Gol'],['a','Assist'],['p','Presenze']],k,'ordine');
   const num=g=>+g.n||999;if(k==='r')for(const[r,n]of RUOLI){const q=l.filter(g=>g.r===r).sort((a,b)=>num(a)-num(b));if(q.length)h+=`<h3>${n}</h3>`+q.map(giocatore).join('')}
-  else{if(k==='voto')h+=`<p class="dim petit">Media dei voti ${TUTTO}, da almeno tre partite. Tocca un giocatore per i dettagli.</p>`;const f=k==='voto'?g=>mediaVoto(g)||0:k==='v'?g=>g.v||0:g=>somma(g,k);h+=[...l].filter(g=>f(g)>0).sort((a,b)=>f(b)-f(a)||somma(b,'p')-somma(a,'p')).map(giocatore).join('')}
-  const via=D.rosa.v.p||[],ord=k==='r'?(a,b)=>RUOLI.findIndex(x=>x[0]===a.r)-RUOLI.findIndex(x=>x[0]===b.r)||(b.v||0)-(a.v||0):k==='v'?(a,b)=>(b.v||0)-(a.v||0):(a,b)=>somma(b,k)-somma(a,k);
+  else{if(k==='voto')h+=`<p class="dim petit">Media dei voti ${TUTTO}, da almeno tre partite. Tocca un giocatore per i dettagli.</p>`;const f=k==='voto'?g=>mediaVoto(g)||0:k==='v'?g=>g.v||0:g=>somma(g,k);h+=[...l].filter(g=>f(g)>0).sort((a,b)=>f(b)-f(a)||pari(k,a,b)).map(giocatore).join('')}
+  const via=D.rosa.v.p||[],ord=k==='r'?(a,b)=>RUOLI.findIndex(x=>x[0]===a.r)-RUOLI.findIndex(x=>x[0]===b.r)||(b.v||0)-(a.v||0):k==='v'?(a,b)=>(b.v||0)-(a.v||0):(a,b)=>somma(b,k)-somma(a,k)||pari(k,a,b);
   if(via.length&&k!=='voto')h+=`<h3>In prestito ad altri club</h3>`+[...via].sort(ord).map(giocatore).join('');
   return h+`<p class="dim petit">Statistiche della stagione in tutte le competizioni.${ult?` Valori di mercato: Transfermarkt, ultimo dato di ${meseAnno(ult)}.`:''}${via.length?' I giocatori in prestito altrove non contano nei totali in alto; le loro statistiche sono quelle di campionato nel club attuale.':''}</p>`},
 accueil(){const l=M(),vif=enCours(),fini=l.filter(m=>m.etat==='post'&&!reporte(m)),der=fini.at(-1),av=l.filter(m=>m.etat==='pre'&&m!==vif&&!reporte(m)&&Date.parse(m.date)>Date.now()),recent=der&&Date.now()-Date.parse(der.date)<18*36e5,h=vif||(recent?der:av[0]);

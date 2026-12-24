@@ -107,6 +107,8 @@ async def prova(p, club, porta):
         # Chaque tri a sa propre fiche : notes, valeur ou saison.
         for o, c, no in (("voto", ".barre7", ".curva,table"), ("v", ".curva", ".barre7,table"), ("g", "table", ".barre7,.curva")):
             await g.evaluate("o=>{E.ordine=o;E.gio=D.rosa.v.g.find(g=>g.r!=='G'&&mediaVoto(g)&&g.vs?.length>2&&somma(g,'g')).id;rendre()}", o); q = await g.evaluate("([a,b])=>[document.querySelectorAll('.scheda '+a).length,document.querySelectorAll(b.split(',').map(x=>'.scheda '+x).join()).length]", [c, no]); verifica(q[0] > 0 and not q[1], dove, f"fiche du tri {o} : {q}"); await stretta("fiche " + o)
+        await g.evaluate("E.ordine='p';E.gio='';rendre()"); l = await g.evaluate("(()=>{const h3=[...document.querySelectorAll('#vue h3')].find(h=>/prestito/i.test(h.textContent));return[...document.querySelectorAll('#vue .gioc')].filter(b=>!h3||b.compareDocumentPosition(h3)&4).map(b=>{const g=D.rosa.v.g.find(g=>g.id===b.dataset.gio);return[somma(g,'p'),minutiDi(g)||0]})})()")
+        verifica(len(l) > 10 and l == sorted(l, key=lambda x: (-x[0], -x[1])), dove, f"présences puis minutes : {l[:8]}")
         verifica("Variazione" not in await g.inner_text("#vue") and "Valutazione" in await g.inner_text("#vue"), dove, "onglets de l'effectif")
         await g.evaluate("E.ordine='r';E.gio=''")
         # Un texte piégé venu d'une source reste du texte, dans chaque rubrique.
@@ -135,15 +137,20 @@ async def prova(p, club, porta):
         verifica(await g.evaluate("Gioco.oggi(CLUB.nom).fatta"), dove, "sfida notée comme jouée")
         await g.clock.set_system_time("2026-12-24T12:00:00Z"); verifica(not await g.evaluate("Gioco.oggi(CLUB.nom).fatta"), dove, "nouvelle sfida le lendemain")
         await g.clock.set_system_time("2026-12-30T12:00:00Z")
-        # Figurine cachée : la nationale ne vient qu'après les clubs, et rien ne déborde une fois tout découvert.
+        # Figurine cachée : ni nationalité ni initiales, et rien ne déborde une fois tout découvert.
         await g.evaluate("gioca()"); await attendi(f"!!{dentro}?.querySelector('[data-m=sfida]')")
         await g.evaluate("()=>{window.__m=localStorage.getItem('chie');const l=Gioco.dati.G,k=l.findIndex(q=>q.some(z=>z.t==='coperta'&&z.a.length===5)),q=l[k].find(z=>z.t==='coperta'&&z.a.length===5);Gioco.dati.G=l.map(()=>[q,...l[k].filter(z=>z!==q)]);Gioco.dati.sta=[]}")
         await g.evaluate(f"{dentro}.querySelector('[data-m=sfida]').click()")
         while await g.evaluate(f"!!{dentro}.querySelector('.scopri')"): await g.evaluate(f"{dentro}.querySelector('.scopri').click()")
-        indizi = await g.evaluate(f"[...{dentro}.querySelectorAll('.aiuti small')].map(e=>e.textContent)"); verifica(indizi == ["Nato nel", "Ha giocato anche", "Più partite", "Nazionale"], dove, f"ordre des indices : {indizi}")
+        indizi = await g.evaluate(f"[...{dentro}.querySelectorAll('.aiuti small')].map(e=>e.textContent)"); verifica(indizi[0] == "Nato nel" and indizi[1].startswith(("Con ", "In carriera")) and indizi[2:] == ["Ha giocato anche", "Più partite"], dove, f"ordre des indices : {indizi}")
         await g.wait_for_timeout(1200)
         verifica(await g.evaluate(f"(()=>{{const c={dentro}.querySelector('.carta').getBoundingClientRect();return[...{dentro}.querySelectorAll('.aiuti b')].every(b=>{{const r=document.createRange();r.selectNodeContents(b);const q=r.getBoundingClientRect();return q.right<=innerWidth-12&&(q.bottom<=c.top+6||q.right<=c.left+6)}})}})()"), dove, "indices sous la figurine")
         await g.evaluate("window.retour();window.retour();window.__m===null?localStorage.removeItem('chie'):localStorage.setItem('chie',window.__m)")
+        # La phrase de fin suit le score, aussi quand on rouvre une sfida déjà jouée.
+        frasi = await g.evaluate("""()=>{const m=localStorage.getItem('chie'),n=CLUB.nom,d=new Date,o=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),l=[];
+          for(let k=0;k<6;k++){localStorage.setItem('chie',JSON.stringify({[n]:{n:1,g:o,giuste:k,pt:0,perfette:0,rec:0,album:{},u:[0,1,2,3,4].map(i=>i<k),up:0}}));gioca();rendre();const r=document.querySelector('#gioco').shadowRoot;r.querySelector('[data-m=sfida]').click();rendre();l.push(r.querySelector('.numero').textContent+' '+r.querySelector('.cosa').textContent);window.retour();window.retour()}
+          m===null?localStorage.removeItem('chie'):localStorage.setItem('chie',m);return l}""")
+        verifica(frasi == ["0/5 Domani andrà meglio", "1/5 Si può fare di più", "2/5 Così così", "3/5 Bene!", "4/5 Bravissimo!", "5/5 Perfetta!"], dove, f"phrases de fin : {frasi}")
         # Chaque jour, une question de la saison tant qu'il en reste, jamais deux fois la même.
         if nuove:
             viste = []
@@ -157,6 +164,7 @@ async def prova(p, club, porta):
                     verifica(await g.evaluate(f"[...{dentro}.querySelectorAll('.testa,.scheda,.testo,.nome,.prato')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"), dove, f"question {d['s'] or d['t']} déborde")
                     await g.evaluate(f"{dentro}.querySelectorAll('.nome')[Gioco.stato.d.giusta].click()"); await attendi(f"!!{dentro}.querySelector('.foglio .avanti')"); await g.evaluate(f"{dentro}.querySelector('.foglio .avanti').click()")
                 verifica(await g.evaluate(f"{dentro}.querySelector('.numero').textContent+{dentro}.querySelectorAll('.fine .caselle .si').length") == "5/55", dove, "résultat compté malgré les rafraîchissements : " + await g.evaluate(f"{dentro}.querySelector('.numero').textContent"))
+                verifica(await g.evaluate(f"{dentro}.querySelector('.cosa').textContent") == "Perfetta!", dove, "phrase d'un 5/5 : " + await g.evaluate(f"{dentro}.querySelector('.cosa').textContent"))
                 verifica(len(set(tipi)) == 5 and quante == 1, dove, f"types du jour avec la saison : {tipi}, {quante} de la saison"); await g.evaluate("window.retour();window.retour()")
             verifica(len({v for v in viste if v}) == min(4, len(nuove) - 1), dove, f"questions de la saison : {viste}")
         # Sans réseau, l'app garde ses dernières données.

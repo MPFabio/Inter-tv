@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.61, 24 décembre 2026
+
+- « Chi è? », figurine cachée : la nationalité est remplacée par les matchs et les buts du joueur avec le club.
+- Rosa : à égalité de présences, le joueur qui a le plus de minutes passe devant.
+
 ## Version 1.60, 24 décembre 2026
 
 - « Chi è? », figurine cachée : la nationalité n'arrive plus qu'en dernier indice, après l'année et les clubs, et les initiales disparaissent.
