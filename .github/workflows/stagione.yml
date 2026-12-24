@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["stagione.py", ".github/workflows/stagione.yml"]
+    paths: ["stagione.py", "coppa.py", ".github/workflows/stagione.yml"]
 permissions:
   contents: write
 concurrency: stagione
@@ -16,9 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 stagione.py
+      - name: Tableau de la Coppa Italia
+        continue-on-error: true
+        run: python3 coppa.py
       - run: |
           git config user.name "robot-guide"
           git config user.email "robot-guide@users.noreply.github.com"
-          git add stagione.json lazio/stagione.json milan/stagione.json
+          git add coppa.json stagione.json lazio/stagione.json milan/stagione.json
           git commit -m "Mise à jour des questions de la saison" || exit 0
           git pull --rebase && git push

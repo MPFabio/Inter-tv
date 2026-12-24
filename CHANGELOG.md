@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.56, 24 décembre 2026
+
+- Coppa Italia : les adversaires encore inconnus s'affichent avec les équipes possibles (« Milan o Monza »), et les demi-finales montrent les croisements possibles.
+- Rosa : la date à laquelle un joueur a atteint sa valeur maximale.
+
 ## Version 1.55, 24 décembre 2026
 
 - Pagelle Tutto Inter, Tutto Lazio et Tutto Milan : une note sur dix pour chaque joueur après chaque match, dans la fiche du match, avec le meilleur en tête.

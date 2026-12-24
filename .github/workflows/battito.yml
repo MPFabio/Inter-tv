@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
   actions: write
-concurrency: {group: battito, cancel-in-progress: true}
+concurrency: {group: battito, cancel-in-progress: false}
 jobs:
   battito:
     runs-on: ubuntu-latest
