@@ -67,7 +67,7 @@ const enCours=()=>(D.matchs?.v||[]).find(m=>m.etat==='in'||(m.etat==='pre'&&m.su
 async function chargerTable(k,l){const en=(await json(ESPN2+l+'/standings')).children[0].standings.entries;
  garder(k,en.map(x=>{const s=Object.fromEntries(x.stats.map(y=>[y.name,y.displayValue]));return{id:x.team.id,n:court(x.team.displayName),r:+s.rank,j:s.gamesPlayed,v:s.wins,nu:s.ties,d:s.losses,df:s.pointDifferential,pt:s.points,z:x.note?.description||''}}).sort((a,b)=>a.r-b.r))}
 async function chargerEurope(){const l=europe(),r=await Promise.allSettled(l.map(x=>chargerTable(x,x)));if(l.length&&r.every(x=>x.status==='rejected'))throw r[0].reason;garder('europe',l)}
-async function chargerStats(){const r={};await Promise.all(['ita.1',...europe()].map(async l=>{for(const c of (await json(ESPN+l+'/statistics')).stats){
+async function chargerStats(){const r={};await Promise.all(['ita.1',...europe(),'ita.coppa_italia'].map(async l=>{let S;try{S=(await json(ESPN+l+'/statistics')).stats||[]}catch(e){if(l==='ita.coppa_italia')return;throw e}for(const c of S){
  const t=c.leaders.map(x=>({j:x.athlete.displayName,e:court(x.athlete.team?.displayName),i:x.athlete.team?.id===CLUB.id,v:x.value}));r[l+(c.name==='goalsLeaders'?'_b':'_p')]={top:t.slice(0,15),inter:t.filter(x=>x.i)}}}));garder('stats',r)}
 function moisCoppa(){const s=D.matchs?.v?.find(m=>m.lg==='ita.1')?.date.slice(0,4)||new Date().getFullYear();const tutti=[...['08','09','10','11','12'].map(m=>s+m),...['01','02','03','04','05'].map(m=>+s+1+m)];
  // Les premiers tours, une fois connus et joués, ne changent plus : on ne redemande que le mois passé et les suivants.

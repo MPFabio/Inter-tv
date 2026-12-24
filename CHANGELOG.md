@@ -2,6 +2,11 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.43, 24 décembre 2026
+
+- Buteurs et passeurs : un filtre par compétition, comme pour les tours de la Coupe d'Italie. Les buteurs de la Coupe d'Italie sont ajoutés.
+- Résultats : l'équipe gagnante se voit d'un coup d'œil, en gras avec son score sur fond doré, dans les matchs, la Coupe d'Italie et les confrontations passées. Aux tirs au but aussi.
+
 ## Version 1.42, 23 décembre 2026
 
 - Nouveaux logos : l'aigle, le serpent et le diable en gros plan, avec le nom de l'app sur l'icône du téléphone.
