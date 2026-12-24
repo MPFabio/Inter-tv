@@ -2,6 +2,10 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.47, 24 décembre 2026
+
+- Matchs européens : quand la vidéo du club n'est pas visible en France, l'app propose celle de la chaîne officielle de l'adversaire.
+
 ## Version 1.46, 24 décembre 2026
 
 - « GOL! » partout, à l'italienne : animations et notifications.
