@@ -2,6 +2,10 @@
 
 Chaque version concerne les trois apps : Tutto Inter, Tutto Lazio et Tutto Milan. Le premier paragraphe est repris dans la version publiée sur GitHub.
 
+## Version 1.58, 24 décembre 2026
+
+- Sécurité : règles de page plus strictes, scores et classements nettoyés avant affichage, contrôles séparés de la signature des apps.
+
 ## Version 1.57, 24 décembre 2026
 
 - Rosa : chaque onglet ouvre sa propre fiche. « Voto » montre les notes et les statistiques, « Valutazione » la courbe, la valeur et le contrat, les autres la saison et le profil.
