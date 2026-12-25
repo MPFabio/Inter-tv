@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-25T18:16:10+00:00",
+ "maj": "2026-12-25T20:35:21+00:00",
  "matchs": {
   "2027-01-03T11:30Z": {
    "domicile": "Inter",
@@ -131,7 +131,7 @@
   },
   "iptvx (tous pays)": {
    "ok": true,
-   "programmes": 284965,
+   "programmes": 285988,
    "jusqu_au": "2026-12-27T08:29:00+00:00",
    "trouves": 0
   }
