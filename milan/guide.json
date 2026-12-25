@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-25T12:16:14+00:00",
+ "maj": "2026-12-25T18:16:10+00:00",
  "matchs": {
   "2027-01-02T19:45Z": {
    "domicile": "Monza",
@@ -42,6 +42,27 @@
     "Espagne": "DAZN",
     "Portugal": "Sport TV"
    }
+  },
+  "2027-01-09T17:00Z": {
+   "domicile": "Roma",
+   "exterieur": "Milan",
+   "competition": "Serie A",
+   "pays": {},
+   "habituel": {
+    "France": "DAZN",
+    "Italie": "DAZN, Sky (alcune partite)",
+    "Russie": "Match TV",
+    "Norvège": "VG+",
+    "Danemark": "TV 2 Sport",
+    "Suède": "TV4",
+    "Suisse": "DAZN, Sky Sport",
+    "Roumanie": "Digi Sport, Prima Sport",
+    "Pays-Bas": "Ziggo Sport",
+    "Pologne": "Eleven Sports",
+    "Allemagne": "DAZN",
+    "Espagne": "DAZN",
+    "Portugal": "Sport TV"
+   }
   }
  },
  "sources": {
@@ -59,8 +80,8 @@
   },
   "DE1": {
    "ok": true,
-   "programmes": 20861,
-   "jusqu_au": "2026-12-29T05:45:00+00:00",
+   "programmes": 25491,
+   "jusqu_au": "2026-12-29T23:20:00+00:00",
    "trouves": 0
   },
   "CH1": {
@@ -89,20 +110,20 @@
   },
   "PL1": {
    "ok": true,
-   "programmes": 105808,
-   "jusqu_au": "2026-12-29T05:59:00+00:00",
+   "programmes": 107280,
+   "jusqu_au": "2026-12-30T05:59:00+00:00",
    "trouves": 0
   },
   "DK1": {
    "ok": true,
-   "programmes": 12792,
+   "programmes": 12791,
    "jusqu_au": "2026-12-29T04:58:00+00:00",
    "trouves": 0
   },
   "NO1": {
    "ok": true,
-   "programmes": 13726,
-   "jusqu_au": "2026-12-27T23:57:00+00:00",
+   "programmes": 13801,
+   "jusqu_au": "2026-12-28T23:55:00+00:00",
    "trouves": 0
   },
   "SE1": {
@@ -131,7 +152,7 @@
   },
   "iptvx (tous pays)": {
    "ok": true,
-   "programmes": 284259,
+   "programmes": 284965,
    "jusqu_au": "2026-12-27T08:29:00+00:00",
    "trouves": 0
   }
