@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-25T20:35:21+00:00",
+ "maj": "2026-12-26T02:45:37+00:00",
  "matchs": {
   "2027-01-02T14:00Z": {
    "domicile": "Fiorentina",
@@ -53,8 +53,8 @@
   },
   "IT1": {
    "ok": true,
-   "programmes": 20657,
-   "jusqu_au": "2026-12-28T22:05:00+00:00",
+   "programmes": 20777,
+   "jusqu_au": "2026-12-29T22:05:00+00:00",
    "trouves": 0
   },
   "DE1": {
@@ -65,14 +65,14 @@
   },
   "CH1": {
    "ok": true,
-   "programmes": 82031,
-   "jusqu_au": "2026-12-28T04:00:00+00:00",
+   "programmes": 82340,
+   "jusqu_au": "2026-12-29T04:00:00+00:00",
    "trouves": 0
   },
   "ES1": {
    "ok": true,
-   "programmes": 21529,
-   "jusqu_au": "2026-12-27T23:59:00+00:00",
+   "programmes": 21913,
+   "jusqu_au": "2026-12-28T23:59:00+00:00",
    "trouves": 0
   },
   "NL1": {
@@ -83,8 +83,8 @@
   },
   "PT1": {
    "ok": true,
-   "programmes": 21042,
-   "jusqu_au": "2026-12-28T00:00:00+00:00",
+   "programmes": 21025,
+   "jusqu_au": "2026-12-28T23:59:00+00:00",
    "trouves": 0
   },
   "PL1": {
@@ -113,14 +113,14 @@
   },
   "RO1": {
    "ok": true,
-   "programmes": 44928,
-   "jusqu_au": "2026-12-28T04:59:00+00:00",
+   "programmes": 44386,
+   "jusqu_au": "2026-12-29T04:59:00+00:00",
    "trouves": 0
   },
   "RO2": {
    "ok": true,
-   "programmes": 16206,
-   "jusqu_au": "2026-12-28T21:55:00+00:00",
+   "programmes": 16253,
+   "jusqu_au": "2026-12-29T21:50:00+00:00",
    "trouves": 0
   },
   "viva-russia.ru": {
@@ -131,7 +131,7 @@
   },
   "iptvx (tous pays)": {
    "ok": true,
-   "programmes": 285988,
+   "programmes": 286123,
    "jusqu_au": "2026-12-27T08:29:00+00:00",
    "trouves": 0
   }
