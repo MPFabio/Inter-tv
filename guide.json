@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-26T02:45:37+00:00",
+ "maj": "2026-12-26T08:52:12+00:00",
  "matchs": {
   "2027-01-03T11:30Z": {
    "domicile": "Inter",
@@ -47,8 +47,8 @@
  "sources": {
   "FR1": {
    "ok": true,
-   "programmes": 47016,
-   "jusqu_au": "2026-12-29T03:48:00+00:00",
+   "programmes": 46242,
+   "jusqu_au": "2026-12-30T03:47:00+00:00",
    "trouves": 0
   },
   "IT1": {
@@ -59,8 +59,8 @@
   },
   "DE1": {
    "ok": true,
-   "programmes": 25491,
-   "jusqu_au": "2026-12-29T23:20:00+00:00",
+   "programmes": 21356,
+   "jusqu_au": "2026-12-30T05:45:00+00:00",
    "trouves": 0
   },
   "CH1": {
@@ -95,8 +95,8 @@
   },
   "DK1": {
    "ok": true,
-   "programmes": 12791,
-   "jusqu_au": "2026-12-29T04:58:00+00:00",
+   "programmes": 12891,
+   "jusqu_au": "2026-12-30T04:58:00+00:00",
    "trouves": 0
   },
   "NO1": {
@@ -107,8 +107,8 @@
   },
   "SE1": {
    "ok": true,
-   "programmes": 12845,
-   "jusqu_au": "2026-12-29T05:59:00+00:00",
+   "programmes": 12915,
+   "jusqu_au": "2026-12-30T05:59:00+00:00",
    "trouves": 0
   },
   "RO1": {
@@ -131,8 +131,8 @@
   },
   "iptvx (tous pays)": {
    "ok": true,
-   "programmes": 286123,
-   "jusqu_au": "2026-12-27T08:29:00+00:00",
+   "programmes": 237190,
+   "jusqu_au": "2026-12-28T05:59:00+00:00",
    "trouves": 0
   }
  }
