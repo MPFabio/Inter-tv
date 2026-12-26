@@ -27,7 +27,7 @@ Diffuseur habituel, non confirmé : France (DAZN) ; Italie (DAZN, Sky (alcune pa
 | DE1 | ok | 2026-12-30 |
 | CH1 | ok | 2026-12-29 |
 | ES1 | ok | 2026-12-28 |
-| NL1 | ok | 2026-12-29 |
+| NL1 | ok | 2026-12-30 |
 | PT1 | ok | 2026-12-28 |
 | PL1 | ok | 2026-12-30 |
 | DK1 | ok | 2026-12-30 |
